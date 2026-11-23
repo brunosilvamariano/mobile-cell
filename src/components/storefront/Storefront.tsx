@@ -1,6 +1,8 @@
 "use client";
 
 import { CartDrawer } from "@/components/cart/CartDrawer";
+import type { Shipping } from "@/components/cart/ShippingQuote";
+import { emptyCustomer, orderMessage, type Customer } from "@/lib/order";
 import { SiteHeader } from "@/components/storefront/SiteHeader";
 import { Hero } from "@/components/storefront/Hero";
 import { SiteFooter } from "./SiteFooter";
@@ -11,7 +13,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { type Product } from "@/data/catalog";
 import { phone } from "@/config/store";
-import { money, normalize } from "@/lib/format";
+import { normalize } from "@/lib/format";
 
 import { ProductCard } from "@/components/catalog/ProductCard";
 const categories = ["Todos", "Lacrado", "Seminovo", "Apple Watch"];
@@ -32,6 +34,8 @@ export default function Storefront({ products }: { products: Product[] }) {
     window.addEventListener("zenatocell-privacy", handler);
     return () => window.removeEventListener("zenatocell-privacy", handler);
   }, []);
+  const [shipping, setShipping] = useState<Shipping | null>(null);
+  const [customer, setCustomer] = useState<Customer>(emptyCustomer);
   const [loaded, setLoaded] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const catalog = useRef<HTMLElement>(null);
@@ -107,22 +111,7 @@ export default function Storefront({ products }: { products: Product[] }) {
     (sum, product) => sum + (product.price ?? 0) * cart[product.id],
     0,
   );
-  const message = [
-    "Olá, ZenatoCell! Gostaria de confirmar a disponibilidade deste pedido:",
-    "",
-    ...lines.map(
-      (product) =>
-        cart[product.id] +
-        " × " +
-        product.name +
-        " (" +
-        product.category +
-        ") — " +
-        money((product.price ?? 0) * cart[product.id]),
-    ),
-    "",
-    "Subtotal estimado: " + money(subtotal),
-  ].join("\n");
+  const message = orderMessage(lines, cart, subtotal, shipping, customer);
   const checkout =
     phone && count
       ? "https://wa.me/" + phone + "?text=" + encodeURIComponent(message)
@@ -304,6 +293,10 @@ export default function Storefront({ products }: { products: Product[] }) {
         removeProduct={(id) =>
           setCart((previous) => ({ ...previous, [id]: 0 }))
         }
+        shipping={shipping}
+        setShipping={setShipping}
+        customer={customer}
+        setCustomer={setCustomer}
       />
     </>
   );

@@ -1,9 +1,12 @@
 "use client";
-import type { RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import type { Product } from "@/data/catalog";
 import { phone } from "@/config/store";
 import { money } from "@/lib/format";
 import { Icon } from "@/components/ui/Icons";
+import { ShippingQuote, type Shipping } from "@/components/cart/ShippingQuote";
+import { CheckoutForm } from "@/components/cart/CheckoutForm";
+import { addressLines, type Customer } from "@/lib/order";
 import "@/styles/cart-drawer.css";
 
 type Props = {
@@ -15,7 +18,18 @@ type Props = {
   checkout: string | undefined;
   changeQuantity: (id: string, delta: number) => void;
   removeProduct: (id: string) => void;
+  shipping: Shipping | null;
+  setShipping: (shipping: Shipping | null) => void;
+  customer: Customer;
+  setCustomer: (customer: Customer) => void;
 };
+
+type Step = "cart" | "dados" | "revisao";
+const steps: { id: Step; label: string }[] = [
+  { id: "cart", label: "Carrinho" },
+  { id: "dados", label: "Seus dados" },
+  { id: "revisao", label: "Revisão" },
+];
 function Arrow() {
   return (
     <svg
@@ -54,8 +68,38 @@ export function CartDrawer({
   checkout,
   changeQuantity,
   removeProduct,
+  shipping,
+  setShipping,
+  customer,
+  setCustomer,
 }: Props) {
   const close = () => dialog.current?.close();
+  const [step, setStep] = useState<Step>("cart");
+  const [needShipping, setNeedShipping] = useState(false);
+  const body = useRef<HTMLDivElement>(null);
+  const delivery = Boolean(shipping?.cep);
+
+  useEffect(() => {
+    if (!count) setStep("cart");
+  }, [count]);
+  useEffect(() => {
+    if (shipping) setNeedShipping(false);
+    else if (step !== "cart") setStep("cart");
+  }, [shipping]);
+  useEffect(() => {
+    body.current?.scrollTo({ top: 0 });
+  }, [step]);
+
+  function next() {
+    if (!shipping) {
+      setNeedShipping(true);
+      const cep = document.getElementById("pc-cep-input");
+      cep?.scrollIntoView({ block: "center", behavior: "smooth" });
+      cep?.focus({ preventScroll: true });
+      return;
+    }
+    setStep("dados");
+  }
   return (
     <dialog
       ref={dialog}
@@ -95,7 +139,12 @@ export function CartDrawer({
           </button>
           <div className="pc-title">
             <h2 id="cart-title">
-              Seu carrinho<span>.</span>
+              {step === "cart"
+                ? "Seu carrinho"
+                : step === "dados"
+                  ? "Seus dados"
+                  : "Revisão"}
+              <span>.</span>
             </h2>
             <span
               className="pc-count"
@@ -108,14 +157,35 @@ export function CartDrawer({
             </span>
           </div>
           <p id="cart-description">
-            {count
-              ? "Suas escolhas, reunidas em um só lugar. Revise os detalhes antes de falar com a loja."
-              : "Encontre o próximo produto que vai fazer parte do seu dia."}
+            {!count
+              ? "Encontre o próximo produto que vai fazer parte do seu dia."
+              : step === "cart"
+                ? "Suas escolhas, reunidas em um só lugar. Escolha a entrega e continue."
+                : step === "dados"
+                  ? "Preencha seus dados para a loja preparar o pedido."
+                  : "Confira tudo antes de enviar o pedido para a loja."}
           </p>
+          {count > 0 && (
+            <ol className="pc-steps" aria-label="Etapas do pedido">
+              {steps.map((item, index) => (
+                <li
+                  key={item.id}
+                  aria-current={step === item.id ? "step" : undefined}
+                  className={
+                    steps.findIndex((s) => s.id === step) > index ? "done" : undefined
+                  }
+                >
+                  <span>{index + 1}</span>
+                  {item.label}
+                </li>
+              ))}
+            </ol>
+          )}
         </header>
-        <div className="pc-body">
+        <div className="pc-body" ref={body}>
           {lines.length ? (
             <>
+              <div hidden={step !== "cart"}>
               <div className="pc-list-heading">
                 <span>PRODUTOS SELECIONADOS</span>
                 <span>
@@ -190,6 +260,14 @@ export function CartDrawer({
                   </li>
                 ))}
               </ul>
+              <ShippingQuote
+                items={lines.map((product) => ({
+                  id: product.id,
+                  quantity: cart[product.id],
+                }))}
+                selected={shipping}
+                onSelect={setShipping}
+              />
               <div className="pc-support">
                 <WhatsApp />
                 <p>
@@ -200,6 +278,65 @@ export function CartDrawer({
                   </span>
                 </p>
               </div>
+              </div>
+              {step === "dados" && (
+                <CheckoutForm
+                  formId="pc-checkout-form"
+                  customer={customer}
+                  setCustomer={setCustomer}
+                  delivery={delivery}
+                  shippingCep={shipping?.cep}
+                  onEditShipping={() => setStep("cart")}
+                  onDone={() => setStep("revisao")}
+                />
+              )}
+              {step === "revisao" && (
+                <div className="pc-review">
+                  <section>
+                    <h3>Itens</h3>
+                    <ul role="list">
+                      {lines.map((product) => (
+                        <li key={product.id}>
+                          <span>
+                            {cart[product.id]} × {product.name}
+                          </span>
+                          <b>{money((product.price ?? 0) * cart[product.id])}</b>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                  <section>
+                    <h3>Entrega</h3>
+                    <p>
+                      {delivery
+                        ? shipping?.label + " — " + money(shipping?.price ?? 0)
+                        : "Retirada na loja · Rua Blumenau, 1934 · Joinville"}
+                    </p>
+                    {delivery && (
+                      <p>
+                        {addressLines(customer).map((line) => (
+                          <span key={line}>{line}</span>
+                        ))}
+                        {customer.reference && (
+                          <span>Referência: {customer.reference}</span>
+                        )}
+                      </p>
+                    )}
+                  </section>
+                  <section>
+                    <h3>Cliente</h3>
+                    <p>
+                      <span>{customer.name}</span>
+                      <span>CPF {customer.cpf}</span>
+                      <span>WhatsApp {customer.phone}</span>
+                      {customer.email && <span>{customer.email}</span>}
+                    </p>
+                    <button type="button" onClick={() => setStep("dados")}>
+                      Editar dados
+                    </button>
+                  </section>
+                </div>
+              )}
             </>
           ) : (
             <div className="pc-empty">
@@ -234,19 +371,46 @@ export function CartDrawer({
             <>
               <div className="pc-total">
                 <div>
-                  <span>Subtotal estimado</span>
+                  <span>{shipping ? "Total estimado" : "Subtotal estimado"}</span>
                   <small>
                     {count}{" "}
                     {count === 1 ? "produto no pedido" : "produtos no pedido"}
+                    {shipping &&
+                      (shipping.price
+                        ? " + frete " + money(shipping.price)
+                        : " · retirada na loja")}
                   </small>
                 </div>
-                <strong>{money(subtotal)}</strong>
+                <strong>{money(subtotal + (shipping?.price ?? 0))}</strong>
               </div>
               <p className="pc-disclaimer">
                 Valores do catálogo. Disponibilidade e condições confirmadas
                 pela loja antes da compra.
               </p>
-              {checkout ? (
+              {step === "cart" && (
+                <>
+                  {needShipping && (
+                    <p className="pc-shipping-error" role="alert">
+                      Escolha uma opção de entrega para continuar.
+                    </p>
+                  )}
+                  <button type="button" className="pc-checkout" onClick={next}>
+                    <span>
+                      <small>PRÓXIMO PASSO</small>Continuar para seus dados
+                    </span>
+                    <Arrow />
+                  </button>
+                </>
+              )}
+              {step === "dados" && (
+                <button type="submit" form="pc-checkout-form" className="pc-checkout">
+                  <span>
+                    <small>PRÓXIMO PASSO</small>Revisar pedido
+                  </span>
+                  <Arrow />
+                </button>
+              )}
+              {step === "revisao" && (checkout ? (
                 <a
                   className="pc-checkout"
                   href={checkout}
@@ -255,7 +419,7 @@ export function CartDrawer({
                 >
                   <WhatsApp />
                   <span>
-                    <small>PRÓXIMO PASSO</small>Continuar pelo WhatsApp
+                    <small>ÚLTIMO PASSO</small>Enviar pedido pelo WhatsApp
                   </span>
                   <Arrow />
                 </a>
@@ -263,10 +427,20 @@ export function CartDrawer({
                 <button className="pc-checkout" disabled>
                   WhatsApp indisponível
                 </button>
+              ))}
+              {step === "cart" ? (
+                <button type="button" className="pc-continue" onClick={close}>
+                  Continuar comprando <Arrow />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="pc-continue"
+                  onClick={() => setStep(step === "revisao" ? "dados" : "cart")}
+                >
+                  Voltar
+                </button>
               )}
-              <button type="button" className="pc-continue" onClick={close}>
-                Continuar comprando <Arrow />
-              </button>
               {!phone && <p>WhatsApp da loja ainda não configurado.</p>}
             </>
           ) : (
