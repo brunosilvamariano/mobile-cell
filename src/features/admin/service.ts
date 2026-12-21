@@ -1,4 +1,6 @@
 import { getSupabase } from "@/lib/supabase/browser";
+import { withCurrentProductImages } from "@/lib/product-images";
+import type { NewMemberInput } from "./member-input";
 import type {
   AdminProduct,
   Entry,
@@ -23,7 +25,7 @@ export async function loadAdmin() {
     throw new Error("Seu usuário ainda não tem acesso ao painel.");
   const finance = member.role !== "staff";
   const results = await Promise.all([
-    client.from("products").select("*").order("name"),
+    finance ? client.from("products").select("*").order("name") : client.from("staff_products").select("*").order("name"),
     client.from("orders").select("*").order("created_at", { ascending: false }),
     finance
       ? client
@@ -36,20 +38,18 @@ export async function loadAdmin() {
       .select("*")
       .order("created_at", { ascending: false })
       .limit(100),
-    member.role === "superadmin"
+    finance
       ? client.from("members").select("*")
       : Promise.resolve({ data: [], error: null }),
   ]);
-  const { data: items, error: itemError } = await client
-    .from("order_items")
-    .select("*");
+  const { data: items, error: itemError } = finance ? await client.from("order_items").select("*") : await client.from("staff_order_items").select("*");
   if (itemError) throw new Error(itemError.message);
   const failure = results.find((result) => result.error);
   if (failure?.error) throw new Error(failure.error.message);
   return {
     member: member as Member,
     items: items as OrderItem[],
-    products: results[0].data as AdminProduct[],
+    products: (results[0].data as AdminProduct[]).map(p=>({...p,...withCurrentProductImages(p)})),
     orders: results[1].data as Order[],
     entries: results[2].data as Entry[],
     movements: results[3].data as Movement[],
@@ -66,4 +66,25 @@ export async function mutate<N extends keyof Functions>(
   if (!client) throw new Error("Banco ainda não configurado.");
   const { error } = await client.rpc(name, values);
   if (error) throw new Error(error.message);
+}
+
+export async function createMember(input: NewMemberInput) {
+  const client = getSupabase();
+  if (!client) throw new Error("Banco ainda não configurado.");
+  const { data, error } = await client.auth.getSession();
+  if (error || !data.session) throw new Error("Entre novamente para continuar.");
+  let response: Response;
+  try {
+    response = await fetch("/api/admin/members", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
+      body: JSON.stringify(input),
+      cache: "no-store",
+    });
+  } catch {
+    throw new Error("Não foi possível confirmar o cadastro. Confira a equipe antes de tentar novamente.");
+  }
+  const result = await response.json().catch(() => null);
+  if (!response.ok || result?.ok !== true)
+    throw new Error(typeof result?.error === "string" ? result.error : "Não foi possível confirmar o cadastro. Confira a equipe antes de tentar novamente.");
 }

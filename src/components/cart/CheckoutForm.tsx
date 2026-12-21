@@ -240,7 +240,7 @@ export function CheckoutForm({
         </fieldset>
       ) : (
         <p className="pc-pickup-note">
-          Retirada na loja: Rua Blumenau, 1934 · Joinville. A equipe combina o
+          Retirada na loja: Alameda das Palmeiras, 240 · Joinville. A equipe combina o
           horário com você pelo WhatsApp.
         </p>
       )}

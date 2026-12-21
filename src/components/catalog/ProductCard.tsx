@@ -1,137 +1,65 @@
 "use client";
+import Link from "next/link";
+import { useState } from "react";
 import type { Product } from "@/data/catalog";
 import { phone } from "@/config/store";
-import { money } from "@/lib/format";
 import { Icon } from "@/components/ui/Icons";
-import { ProductPhotos } from "./ProductPhotos";
-export function ProductCard({
-  product,
-  animate = false,
-  quantity,
-  changeQuantity,
-  onAdd,
-}: {
-  product: Product;
-  animate?: boolean;
-  quantity: number;
-  changeQuantity: (id: string, delta: number) => void;
-  onAdd: (product: Product) => void;
-}) {
+import { useCart } from "@/components/cart/CartProvider";
+import { money } from "@/lib/format";
+import { cartKey, changeCartQuantity, batteryHealthLabel, colorDescription, colorHex, colorPhotoMap, photosForColor, productColors, startingVariant, variantLabel, type ProductGroup } from "@/lib/product-models";
+
+export function ProductCard({ group, animate = false, onAdd, ready }: { group: ProductGroup; animate?: boolean; onAdd: (product: Product, color: string, quantity: number) => void; ready: boolean }) {
+  const [selectedId, setSelectedId] = useState(startingVariant(group).id);
+  const product = group.variants.find(p => p.id === selectedId) ?? startingVariant(group);
+  const [color, setColor] = useState("");
+  const [error, setError] = useState("");
+  const { cart, setCart } = useCart();
+  const href = "/produtos/" + group.slug + "?variante=" + encodeURIComponent(product.id);
+  const colors = productColors(product);
+  const selectedColor = colors.includes(color) || color === "Sem preferência" ? color : colors.length ? "" : "Sem preferência";
+  const photo = photosForColor(product, selectedColor)[0];
+  const hasColorPhoto = Boolean(selectedColor && colorPhotoMap(product)[selectedColor]);
+  const key = cartKey(product.id, selectedColor);
+  const quantity = selectedColor ? cart[key] || 0 : 0;
+  const totalForVersion = Object.entries(cart).reduce((sum, [id, amount]) => sum + (id.split("::")[0] === product.id ? amount : 0), 0);
+  const detailsHref = href + (selectedColor ? "&cor=" + encodeURIComponent(selectedColor) : "");
   return (
-    <article
-      key={product.id}
-      style={
-        animate
-          ? {
-              viewTransitionName:
-                "catalog-" + product.id.replace(/[^a-z0-9-]/g, ""),
-            }
-          : undefined
-      }
-    >
-      <ProductPhotos product={product} />
+    <article className="catalog-card" style={animate ? {viewTransitionName: "catalog-" + group.slug} : undefined}>
+      <Link href={detailsHref} className="product-thumbnail product-cover" aria-label={"Ver detalhes de " + group.name + " " + group.category}>
+        <img src={photo} alt={group.name + (hasColorPhoto ? " · " + selectedColor : " · imagem de referência do modelo")} width={1200} height={750} loading="lazy" />
+        <span className="product-cover-link" aria-hidden="true">↗</span>
+      </Link>
       <div className="product-info">
         <div className="product-identity">
-          <span className="product-condition" data-condition={product.category}>
-            {product.category}
-          </span>
-          <h3>{product.name}</h3>
+          <div className="product-labels"><span className="product-condition" data-condition={group.category}>{group.category}</span><span className="product-specification">{group.variants.length > 1 ? group.variants.length + " opções" : variantLabel(product)}</span></div>
+          <h3><Link href={detailsHref}>{group.name}</Link></h3>
+          <p className="product-description">{group.category === "Apple Watch" ? "Conexão e praticidade no seu pulso." : "Encontre a versão que combina com você."}</p>
         </div>
-        <div className="product-payment">
-          <div className="product-prices">
-            <strong>
-              {product.price === null ? "Sob consulta" : money(product.price)}
-            </strong>
-            {product.price !== null && (
-              <small>
-                {product.category === "Apple Watch" ? "no catálogo" : "à vista"}
-              </small>
-            )}
-          </div>
-          {product.installment !== null && (
-            <p className="installments">
-              <strong>
-                {product.months}× de {money(product.installment)}
-              </strong>
-              <span>
-                {product.category === "Apple Watch" ? "sem juros" : "no cartão"}
-              </span>
-            </p>
-          )}
+        <div className="card-variants" role="group" aria-label={"Versões de " + group.name}>
+          {group.variants.map(variant => <button type="button" key={variant.id} aria-pressed={variant.id === product.id} onClick={() => setSelectedId(variant.id)}>{variantLabel(variant)}</button>)}
         </div>
-        {product.warranty && (
-          <span className="product-warranty">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              aria-hidden="true"
-            >
-              <path d="M12 3 5 6v5c0 4.5 2.8 7.9 7 10 4.2-2.1 7-5.5 7-10V6l-7-3Z" />
-              <path d="m9 11 2 2 4-4" />
-            </svg>
-            {product.warranty}
-          </span>
-        )}
-        <small className="product-availability">Consulte cor e estoque</small>
-        {product.price === null ? (
-          <a
-            className="red"
-            href={
-              "https://wa.me/" +
-              phone +
-              "?text=" +
-              encodeURIComponent(
-                "Olá, gostaria de confirmar o valor de " + product.name,
-              )
-            }
-            target="_blank"
-            rel="noreferrer"
-          >
-            Consultar valor
-          </a>
-        ) : null}
-        {product.price === null ? null : quantity > 0 ? (
-          <div
-            className="card-quantity"
-            role="group"
-            aria-label={"Quantidade de " + product.name + " no carrinho"}
-          >
-            <button
-              aria-label={"Diminuir quantidade de " + product.name}
-              onClick={() => changeQuantity(product.id, -1)}
-            >
-              −
-            </button>
-            <span>
-              <small>No carrinho</small>
-              <strong>{quantity}</strong>
-            </span>
-            <button
-              aria-label={"Aumentar quantidade de " + product.name}
-              disabled={quantity >= 99}
-              onClick={() => changeQuantity(product.id, 1)}
-            >
-              +
-            </button>
+        {colors.length > 0 && <fieldset className="card-color-swatches">
+          <legend>{group.category === "Apple Watch" ? "Cor da pulseira" : "Cor"} <span>{selectedColor || "Escolha a sua"}</span></legend>
+          <div className="card-swatch-options">
+            {colors.map(choice => <button type="button" key={choice} title={choice} aria-label={choice} aria-pressed={selectedColor === choice} onClick={() => {setColor(choice); setError("");}}><i aria-hidden="true" style={{background: colorHex(choice, product)}} /></button>)}
           </div>
-        ) : (
-          <button
-            className="red product-add"
-            aria-label={"Adicionar " + product.name + " ao carrinho"}
-            onClick={() => {
-              onAdd(product);
-            }}
-          >
-            <Icon kind="bag" />
-            <span>
-              Adicionar<span className="add-label-extra"> ao carrinho</span>
-            </span>
-          </button>
-        )}
+          <button type="button" className="card-color-any" aria-pressed={selectedColor === "Sem preferência"} onClick={() => {setColor("Sem preferência");setError("");}}>Sem preferência</button>
+          {colorDescription(product, selectedColor) && <p className="card-finish-note">{colorDescription(product, selectedColor)}</p>}
+        </fieldset>}
+        <div className="product-payment" aria-live="polite" aria-atomic="true">
+          <div className="product-prices"><strong>{product.price === null ? "Sob consulta" : money(product.price)}</strong>{product.price !== null && <small>à vista</small>}</div>
+          {product.installment !== null && <p className="installments"><strong>{product.months}× de {money(product.installment)}</strong><span>{group.category === "Apple Watch" ? "sem juros" : "no cartão"}</span></p>}
+        </div>
+        {batteryHealthLabel(product) && <span className="product-battery" data-measured={product.battery_health != null}>{batteryHealthLabel(product)}</span>}
+        {product.warranty && <span className="product-warranty">✓ {product.warranty}</span>}
+        {product.price !== null ? quantity > 0 ? (
+          <div className="card-quantity" role="group" aria-label={"Quantidade de " + product.name + " " + selectedColor + " no carrinho"}>
+            <button type="button" aria-label={"Diminuir quantidade de " + product.name + " " + selectedColor} onClick={() => setCart(previous => changeCartQuantity(previous, key, -1))}>−</button>
+            <span><small>No carrinho</small><strong>{quantity}</strong></span>
+            <button type="button" aria-label={"Aumentar quantidade de " + product.name + " " + selectedColor} disabled={totalForVersion >= 99} onClick={() => setCart(previous => changeCartQuantity(previous, key, 1))}>+</button>
+          </div>
+        ) : <button type="button" className="red product-add" disabled={!ready || totalForVersion >= 99} aria-label={"Adicionar " + group.name + " " + variantLabel(product) + " " + selectedColor + " ao carrinho"} onClick={() => {if (!selectedColor) {setError("Selecione uma cor para adicionar ao carrinho.");return;} onAdd(product, selectedColor, 1);setError("");}}><Icon kind="bag" /><span>Adicionar<span className="add-label-extra"> ao carrinho</span></span></button> : <a className="red product-add" href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Olá, gostaria de consultar " + product.name + ". Cor desejada: " + (selectedColor || "a definir"))} target="_blank" rel="noreferrer">Consultar valor ↗</a>}
+        {error && <p className="card-choice-error" role="alert">{error}</p>}
       </div>
     </article>
   );

@@ -14,9 +14,9 @@ export type StoreBrand = {
   logoUrl: string;
 };
 const fallback: StoreBrand = {
-  displayName: "ZenatoCell",
+  displayName: "Áuria Mobile",
   logoPath: null,
-  logoUrl: "/zenatocell/zenatocell.svg",
+  logoUrl: "/auria-mobile/icon.svg",
 };
 type Context = {
   brand: StoreBrand;
@@ -51,9 +51,9 @@ export function BrandProvider({ children }: { children: ReactNode }) {
         return;
       }
       setBrand({
-        displayName: data.display_name,
-        logoPath: data.logo_path,
-        logoUrl: data.logo_path
+        displayName: data.display_name === "ZenatoCell" ? fallback.displayName : data.display_name,
+        logoPath: data.display_name === "ZenatoCell" ? null : data.logo_path,
+        logoUrl: data.logo_path && data.display_name !== "ZenatoCell"
           ? client.storage.from("brand-assets").getPublicUrl(data.logo_path)
               .data.publicUrl
           : fallback.logoUrl,

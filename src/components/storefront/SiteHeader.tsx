@@ -1,5 +1,6 @@
 "use client";
 import { useRef } from "react";
+import Link from "next/link";
 import { instagram } from "@/config/store";
 import { Icon, InstagramIcon } from "@/components/ui/Icons";
 const categories = ["Todos", "Lacrado", "Seminovo", "Apple Watch"];
@@ -32,9 +33,9 @@ export function SiteHeader({
           </span>
           <span className="top-catalog">
             iPhones e acessórios{" "}
-            <a href="#catalogo">
+            <Link href="/#catalogo">
               Ver catálogo <span aria-hidden="true">↗</span>
-            </a>
+            </Link>
           </span>
           <a
             href={instagram}
@@ -47,14 +48,14 @@ export function SiteHeader({
         </div>
       </div>
       <header className="wrap masthead" id="inicio">
-        <a className="brand" href="#inicio">
+        <Link className="brand" href="/">
           <img
-            src="/zenatocell/zenatocell.svg"
-            alt="Zenato Cell"
-            width="76"
-            height="76"
+            src="/auria-mobile/logo.svg"
+            alt="Áuria Mobile"
+            width="224"
+            height="80"
           />
-        </a>
+        </Link>
         <form
           className="search"
           role="search"
@@ -123,7 +124,7 @@ export function SiteHeader({
                 if (menu) menu.open = false;
               }}
             >
-              <a href="#inicio">Início</a>
+              <Link href="/">Início</Link>
               <button
                 aria-pressed={category === "Lacrado"}
                 onClick={() => filter("Lacrado")}
@@ -145,12 +146,12 @@ export function SiteHeader({
             </div>
           </details>
           <div className="nav-links">
-            <a
-              href="#inicio"
+            <Link
+              href="/"
               aria-current={category === "Todos" ? "page" : undefined}
             >
               Início
-            </a>
+            </Link>
             <button
               aria-pressed={category === "Lacrado"}
               onClick={() => filter("Lacrado")}
@@ -173,7 +174,7 @@ export function SiteHeader({
           <a
             className="contact-link nav-phone"
             href="tel:+5547991597258"
-            aria-label="Ligar para a ZenatoCell no (47) 99159-7258"
+            aria-label="Ligar para a Áuria Mobile no (47) 99159-7258"
           >
             <svg
               width="18"

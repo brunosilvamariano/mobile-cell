@@ -21,6 +21,6 @@ export const reviews = [
     photo:
       "https://lh3.googleusercontent.com/a-/ALV-UjWxK5FMiYkhX7GfKzwc_Y4pGW4znfHtlz2PnZT9OFq58wg7yvSV=s120-c-rp-mo-br100",
     summary:
-      "Comprou um iPhone na ZenatoCell e recomendou a loja pelo atendimento e pela qualidade dos produtos.",
+      "Comprou um iPhone na Áuria Mobile e recomendou a loja pelo atendimento e pela qualidade dos produtos.",
   },
 ];

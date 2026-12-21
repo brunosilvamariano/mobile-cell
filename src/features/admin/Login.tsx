@@ -18,64 +18,10 @@ export default function Login({
     [capsLock, setCapsLock] = useState(false),
     [help, setHelp] = useState(false);
   return (
-    <main className="auth-login">
-      <section className="auth-story" aria-label="Sua central de gestão">
-        <img
-          className="auth-story-image"
-          src="/zenatocell/admin-boutique.webp"
-          alt=""
-          width={1122}
-          height={1402}
-          fetchPriority="high"
-        />
-        <div className="auth-story-shade" />
-        <a
-          className="auth-story-brand"
-          href="/"
-          aria-label={"Visitar a loja " + brand.displayName}
-        >
-          <BrandIdentity />
-        </a>
-        <div className="auth-story-copy">
-          <span className="auth-story-eyebrow">
-            <i />
-            Sua loja, conectada ao futuro
-          </span>
-          <h2>
-            Seu negócio.
-            <br />
-            Seu próximo
-            <br />
-            <em>capítulo.</em>
-          </h2>
-          <p>
-            Mais clareza para decidir.
-            <br />
-            Mais espaço para crescer.
-          </p>
-        </div>
-        <div className="auth-story-bottom">
-          <span className="auth-story-line" />
-          <div>
-            <span>
-              <AdminIcon name="products" />
-              Catálogo
-            </span>
-            <span>
-              <AdminIcon name="stock" />
-              Estoque
-            </span>
-            <span>
-              <AdminIcon name="finance" />
-              Financeiro
-            </span>
-          </div>
-          <p>Uma central à altura da sua loja.</p>
-        </div>
-      </section>
+    <main className="auth-login studio-login">
       <section className="auth-content" aria-labelledby="auth-title">
         <header className="auth-topline">
-          <span className="auth-access-label">
+          <a className="studio-login-brand" href="/" aria-label={brand.displayName}><BrandIdentity/></a><span className="auth-access-label">
             <AdminIcon name="lock" />
             Área administrativa
           </span>
@@ -86,16 +32,9 @@ export default function Login({
         </header>
         <div className="auth-form-wrap">
           <div className="auth-form-heading">
-            <span className="auth-kicker">O seu dia começa por aqui</span>
-            <h1 id="auth-title">
-              Bem-vindo
-              <br /> de volta<span>.</span>
-            </h1>
-            <p>
-              Acesse sua conta para continuar
-              <br className="auth-desktop-break" /> a gestão da{" "}
-              <strong>{brand.displayName}</strong>.
-            </p>
+
+            <h1 id="auth-title">Acesse sua loja.</h1>
+            <p>Entre com seu acesso individual para continuar.</p>
           </div>
           <form
             className="auth-form"

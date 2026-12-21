@@ -12,79 +12,44 @@ import { flushSync } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 
 import { type Product } from "@/data/catalog";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useCart } from "@/components/cart/CartProvider";
+import { cartKey, cartProducts, changeCartQuantity, groupProducts } from "@/lib/product-models";
+import { ProductDetails } from "@/components/catalog/ProductDetails";
 import { phone } from "@/config/store";
 import { normalize } from "@/lib/format";
 
 import { ProductCard } from "@/components/catalog/ProductCard";
 const categories = ["Todos", "Lacrado", "Seminovo", "Apple Watch"];
-export default function Storefront({ products }: { products: Product[] }) {
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("Todos");
+export default function Storefront({ products, detailSlug, initialVariant, initialColor, initialQuery = "", initialCategory = "Todos" }: { products: Product[]; detailSlug?: string; initialVariant?: string; initialColor?: string; initialQuery?: string; initialCategory?: string }) {
+  const router = useRouter();
+  const {cart, setCart, loaded} = useCart();
+  const groups = groupProducts(products);
+  const detailGroup = groups.find(group => group.slug === detailSlug);
+  const [query, setQuery] = useState(initialQuery);
+  const [category, setCategory] = useState(initialCategory);
   const [notice, setNotice] = useState<{ name: string } | null>(null);
   useEffect(() => {
     if (!notice) return;
     const timeout = window.setTimeout(() => setNotice(null), 4500);
     return () => window.clearTimeout(timeout);
   }, [notice]);
-  const [cart, setCart] = useState<Record<string, number>>({});
-  const [rememberCart, setRememberCart] = useState(false);
-  useEffect(() => {
-    const handler = (event: Event) =>
-      setRememberCart((event as CustomEvent<boolean>).detail);
-    window.addEventListener("zenatocell-privacy", handler);
-    return () => window.removeEventListener("zenatocell-privacy", handler);
-  }, []);
   const [shipping, setShipping] = useState<Shipping | null>(null);
   const [customer, setCustomer] = useState<Customer>(emptyCustomer);
-  const [loaded, setLoaded] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const catalog = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    try {
-      // A persistência do carrinho depende da preferência salva pelo visitante.
-      const allowed =
-        JSON.parse(localStorage.getItem("zenatocell-privacy-v1") || "null")
-          ?.rememberCart === true;
-      setRememberCart(allowed);
-      const saved = allowed
-        ? JSON.parse(localStorage.getItem("zenatocell-cart") || "{}")
-        : {};
-      setCart(
-        Object.fromEntries(
-          products.flatMap(({ id }) =>
-            Number.isInteger(saved?.[id]) && saved[id] > 0
-              ? [[id, Math.min(99, saved[id])]]
-              : [],
-          ),
-        ),
-      );
-    } catch {}
-    setLoaded(true);
-  }, []);
-  useEffect(() => {
-    if (loaded && rememberCart) {
-      try {
-        localStorage.setItem("zenatocell-cart", JSON.stringify(cart));
-      } catch {}
-    }
-  }, [cart, loaded, rememberCart]);
-
-  const visible = products.filter(
-    (product) =>
-      (category === "Todos" || product.category === category) &&
-      normalize(product.name + " " + product.category).includes(
-        normalize(query.trim()),
-      ),
+  const catalogItems = groups.filter(group =>
+    (category === "Todos" || group.category === category) &&
+    normalize(group.variants.map(p => p.name + " " + p.category).join(" ")).includes(normalize(query.trim()))
   );
-  const lines = products.filter((product) => cart[product.id] > 0);
+  const lines = cartProducts(products, cart);
   const count = lines.reduce((sum, product) => sum + cart[product.id], 0);
-  const offerItems = products
-    .filter((product) => product.category === "Lacrado")
-    .slice(0, 4);
-  const catalogItems = visible;
+  const offerItems = groups.filter(group => group.category === "Lacrado").slice(0, 3);
 
   function filter(value: string, scroll = true) {
+    if (detailSlug) { router.push("/?categoria=" + encodeURIComponent(value) + "#catalogo"); return; }
     const update = () => {
       setCategory(value);
       setQuery("");
@@ -98,14 +63,13 @@ export default function Storefront({ products }: { products: Product[] }) {
     if (scroll) catalog.current?.scrollIntoView();
   }
   function changeQuantity(id: string, delta: number) {
-    setCart((previous) => ({
-      ...previous,
-      [id]: Math.min(99, Math.max(0, (previous[id] || 0) + delta)),
-    }));
+    setCart(previous => changeCartQuantity(previous, id, delta));
   }
-  function addProduct(product: Product) {
-    changeQuantity(product.id, 1);
-    setNotice({ name: product.name });
+  function addProduct(product: Product, color: string, quantity: number) {
+    const key = cartKey(product.id, color);
+    changeQuantity(key, quantity);
+    setShipping(null);
+    setNotice({ name: product.name + " · " + color });
   }
   const subtotal = lines.reduce(
     (sum, product) => sum + (product.price ?? 0) * cart[product.id],
@@ -119,9 +83,9 @@ export default function Storefront({ products }: { products: Product[] }) {
 
   return (
     <>
-      <a className="skip" href="#catalogo">
+      <Link className="skip" href={detailSlug ? "/#catalogo" : "#catalogo"}>
         Ir para o catálogo
-      </a>
+      </Link>
       <SiteHeader
         category={category}
         query={query}
@@ -130,9 +94,10 @@ export default function Storefront({ products }: { products: Product[] }) {
         filter={filter}
         openCart={() => dialog.current?.showModal()}
         count={count}
-        scrollCatalog={() => catalog.current?.scrollIntoView()}
+        scrollCatalog={() => detailSlug ? router.push("/?busca=" + encodeURIComponent(query) + "#catalogo") : catalog.current?.scrollIntoView()}
       />
       <main>
+        {detailGroup ? <ProductDetails key={detailGroup.slug} group={detailGroup} initialVariant={initialVariant} initialColor={initialColor} onAdd={addProduct} ready={loaded} /> : <>
         <Hero filter={filter} products={products} />
         <section className="wrap catalog offers" id="ofertas">
           <div className="section-heading">
@@ -144,21 +109,13 @@ export default function Storefront({ products }: { products: Product[] }) {
             </button>
           </div>
           <div className="products">
-            {offerItems.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                quantity={cart[product.id] || 0}
-                changeQuantity={changeQuantity}
-                onAdd={addProduct}
-              />
-            ))}
+            {offerItems.map(group => <ProductCard key={group.slug} group={group} onAdd={addProduct} ready={loaded} />)}
           </div>
         </section>
         <section className="wrap promos" aria-label="Categorias em destaque">
           <article>
-            <img src="/zenatocell/celular.webp" alt="" loading="lazy" />
-            <div>
+            <div className="promo-media"><img src="/products/iphone-16-v2.webp" alt="iPhones em diferentes cores" loading="lazy" /></div>
+            <div className="promo-copy">
               <h2>Encontre seu próximo celular</h2>
               <p>Compare modelos e opções de armazenamento.</p>
               <button className="red" onClick={() => filter("Lacrado")}>
@@ -167,15 +124,15 @@ export default function Storefront({ products }: { products: Product[] }) {
             </div>
           </article>
           <article>
-            <img
+            <div className="promo-media"><img
               src={
                 products.find((product) => product.category === "Apple Watch")
                   ?.photos[0]
               }
               alt="Apple Watch do catálogo"
               loading="lazy"
-            />
-            <div>
+            /></div>
+            <div className="promo-copy">
               <h2>Apple Watch</h2>
               <p>Compare tamanhos e versões do catálogo.</p>
               <button className="red" onClick={() => filter("Apple Watch")}>
@@ -215,20 +172,12 @@ export default function Storefront({ products }: { products: Product[] }) {
             <p>Até 21× no cartão com taxas. Consulte as condições.</p>
           )}
           <div className="products">
-            {catalogItems.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                animate
-                quantity={cart[product.id] || 0}
-                changeQuantity={changeQuantity}
-                onAdd={addProduct}
-              />
-            ))}
+            {catalogItems.map(group => <ProductCard key={group.slug} group={group} animate onAdd={addProduct} ready={loaded} />)}
           </div>
           {!catalogItems.length && <p>Nenhum produto encontrado.</p>}
         </section>
         <CustomerReviews />
+        </>}
       </main>
       <SiteFooter category={category} filter={filter} />
       <div className="cart-notice" role="status">

@@ -1,0 +1,602 @@
+[
+  {
+    "model": "iPhone 11",
+    "color": "Amarelo",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone11-yellow-select-2019?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-11-yellow-v2.webp"
+  },
+  {
+    "model": "iPhone 11",
+    "color": "Roxo",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone11-purple-select-2019?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-11-purple-v2.webp"
+  },
+  {
+    "model": "iPhone 11",
+    "color": "Preto",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone11-black-select-2019?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-11-black-v2.webp"
+  },
+  {
+    "model": "iPhone 11",
+    "color": "Branco",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone11-white-select-2019?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-11-white-v2.webp"
+  },
+  {
+    "model": "iPhone 11",
+    "color": "Verde",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone11-green-select-2019?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-11-green-v2.webp"
+  },
+  {
+    "model": "iPhone 11",
+    "color": "Vermelho",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone11-red-select-2019?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-11-red-v2.webp"
+  },
+  {
+    "model": "iPhone 12",
+    "color": "Roxo",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-12-purple-select-2021?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-12-purple-v2.webp"
+  },
+  {
+    "model": "iPhone 12",
+    "color": "Preto",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-12-black-select-2020?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-12-black-v2.webp"
+  },
+  {
+    "model": "iPhone 12",
+    "color": "Branco",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-12-white-select-2020?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-12-white-v2.webp"
+  },
+  {
+    "model": "iPhone 12",
+    "color": "Verde",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-12-green-select-2020?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-12-green-v2.webp"
+  },
+  {
+    "model": "iPhone 12",
+    "color": "Azul",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-12-blue-select-2020?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-12-blue-v2.webp"
+  },
+  {
+    "model": "iPhone 12",
+    "color": "Vermelho",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-12-red-select-2020?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-12-red-v2.webp"
+  },
+  {
+    "model": "iPhone 13",
+    "color": "Estelar",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-13-starlight-select-2021?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-13-starlight-v2.webp"
+  },
+  {
+    "model": "iPhone 13",
+    "color": "Meia-noite",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-13-midnight-select-2021?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-13-midnight-v2.webp"
+  },
+  {
+    "model": "iPhone 13",
+    "color": "Azul",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-13-blue-select-2021?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-13-blue-v2.webp"
+  },
+  {
+    "model": "iPhone 13",
+    "color": "Rosa",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-13-pink-select-2021?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-13-pink-v2.webp"
+  },
+  {
+    "model": "iPhone 13 Pro",
+    "color": "Grafite",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-13-pro-graphite-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-13-pro-graphite-v2.webp"
+  },
+  {
+    "model": "iPhone 13 Pro",
+    "color": "Prateado",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-13-pro-silver-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-13-pro-silver-v2.webp"
+  },
+  {
+    "model": "iPhone 13 Pro",
+    "color": "Dourado",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-13-pro-gold-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-13-pro-gold-v2.webp"
+  },
+  {
+    "model": "iPhone 13 Pro Max",
+    "color": "Grafite",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-13-pro-max-graphite-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-13-pro-max-graphite-v2.webp"
+  },
+  {
+    "model": "iPhone 13 Pro Max",
+    "color": "Prateado",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-13-pro-max-silver-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-13-pro-max-silver-v2.webp"
+  },
+  {
+    "model": "iPhone 13 Pro Max",
+    "color": "Dourado",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-13-pro-max-gold-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-13-pro-max-gold-v2.webp"
+  },
+  {
+    "model": "iPhone 14",
+    "color": "Estelar",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-14-starlight-select-202209?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-14-starlight-v2.webp"
+  },
+  {
+    "model": "iPhone 14",
+    "color": "Meia-noite",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-14-midnight-select-202209?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-14-midnight-v2.webp"
+  },
+  {
+    "model": "iPhone 14",
+    "color": "Amarelo",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-14-yellow-select-202303?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-14-yellow-v2.webp"
+  },
+  {
+    "model": "iPhone 14",
+    "color": "Roxo",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-14-purple-select-202209?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-14-purple-v2.webp"
+  },
+  {
+    "model": "iPhone 14",
+    "color": "Azul",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-14-blue-select-202209?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-14-blue-v2.webp"
+  },
+  {
+    "model": "iPhone 14",
+    "color": "Vermelho",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-14-red-select-202209?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-14-red-v2.webp"
+  },
+  {
+    "model": "iPhone 14 Pro",
+    "color": "Preto espacial",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-14-pro-spaceblack-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-14-pro-spaceblack-v2.webp"
+  },
+  {
+    "model": "iPhone 14 Pro",
+    "color": "Roxo profundo",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-14-pro-deeppurple-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-14-pro-deeppurple-v2.webp"
+  },
+  {
+    "model": "iPhone 14 Pro",
+    "color": "Prateado",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-14-pro-silver-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-14-pro-silver-v2.webp"
+  },
+  {
+    "model": "iPhone 14 Pro",
+    "color": "Dourado",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-14-pro-gold-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-14-pro-gold-v2.webp"
+  },
+  {
+    "model": "iPhone 14 Pro Max",
+    "color": "Preto espacial",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-14-pro-max-spaceblack-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-14-pro-max-spaceblack-v2.webp"
+  },
+  {
+    "model": "iPhone 14 Pro Max",
+    "color": "Roxo profundo",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-14-pro-max-deeppurple-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-14-pro-max-deeppurple-v2.webp"
+  },
+  {
+    "model": "iPhone 14 Pro Max",
+    "color": "Prateado",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-14-pro-max-silver-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-14-pro-max-silver-v2.webp"
+  },
+  {
+    "model": "iPhone 14 Pro Max",
+    "color": "Dourado",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-14-pro-max-gold-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-14-pro-max-gold-v2.webp"
+  },
+  {
+    "model": "iPhone 15",
+    "color": "Amarelo",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-yellow-select-202309?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-15-yellow-v2.webp"
+  },
+  {
+    "model": "iPhone 15",
+    "color": "Preto",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-black-select-202309?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-15-black-v2.webp"
+  },
+  {
+    "model": "iPhone 15",
+    "color": "Verde",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-green-select-202309?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-15-green-v2.webp"
+  },
+  {
+    "model": "iPhone 15",
+    "color": "Azul",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-blue-select-202309?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-15-blue-v2.webp"
+  },
+  {
+    "model": "iPhone 15",
+    "color": "Rosa",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-pink-select-202309?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-15-pink-v2.webp"
+  },
+  {
+    "model": "iPhone 15 Pro",
+    "color": "Titânio natural",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-pro-naturaltitanium-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-15-pro-naturaltitanium-v2.webp"
+  },
+  {
+    "model": "iPhone 15 Pro",
+    "color": "Titânio preto",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-pro-blacktitanium-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-15-pro-blacktitanium-v2.webp"
+  },
+  {
+    "model": "iPhone 15 Pro",
+    "color": "Titânio branco",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-pro-whitetitanium-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-15-pro-whitetitanium-v2.webp"
+  },
+  {
+    "model": "iPhone 15 Pro",
+    "color": "Titânio azul",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-pro-bluetitanium-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-15-pro-bluetitanium-v2.webp"
+  },
+  {
+    "model": "iPhone 15 Pro Max",
+    "color": "Titânio natural",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-pro-max-naturaltitanium-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-15-pro-max-naturaltitanium-v2.webp"
+  },
+  {
+    "model": "iPhone 15 Pro Max",
+    "color": "Titânio preto",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-pro-max-blacktitanium-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-15-pro-max-blacktitanium-v2.webp"
+  },
+  {
+    "model": "iPhone 15 Pro Max",
+    "color": "Titânio branco",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-pro-max-whitetitanium-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-15-pro-max-whitetitanium-v2.webp"
+  },
+  {
+    "model": "iPhone 15 Pro Max",
+    "color": "Titânio azul",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-pro-max-bluetitanium-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-15-pro-max-bluetitanium-v2.webp"
+  },
+  {
+    "model": "iPhone 16",
+    "color": "Ultramarino",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-16-ultramarine-select-202409?wid=940&hei=1112&fmt=png-alpha&.v=aWI5aGdudlZCalMrV3A2QU5NeUlaUS9CQ2hhaHB3cVp0QldQUmg0R3F6NURreFIvckpMM0RHVW1acklsZHpObDJpdkFkeXRGenVzczlmSUZMYlgrMHBJQzFqek53VEVRN3NLQnhtYWpXTnYrNUdoc3VSMTlEQkd4dTVQR01rblc",
+    "local": "/products/colors/iphone-16-ultramarine-v2.webp"
+  },
+  {
+    "model": "iPhone 16",
+    "color": "Preto",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-16-black-select-202409?wid=940&hei=1112&fmt=png-alpha&.v=Y1l1MmFiWkNUWmJ0WXkrVTNiMnhxZlFHMjdmeEI3ZzNwbjk3M1hjdHArTkVmYXROc2VyRmc4OUROSkdENVpoOTAzOVFHb3N0MkVmS01ZcFh0d1Y4R3NOVllIRERCYjlmaTdvMDdrWGVkSm8",
+    "local": "/products/colors/iphone-16-black-v2.webp"
+  },
+  {
+    "model": "iPhone 16",
+    "color": "Branco",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-16-white-select-202409?wid=940&hei=1112&fmt=png-alpha&.v=MkE3NkkvUnNnYkI2clJibUlEOUdsL1FHMjdmeEI3ZzNwbjk3M1hjdHArTkVmYXROc2VyRmc4OUROSkdENVpoOTAzOVFHb3N0MkVmS01ZcFh0d1Y4R3MwbnBaMVNXWi9NZWc5bnFQbm5ncFE",
+    "local": "/products/colors/iphone-16-white-v2.webp"
+  },
+  {
+    "model": "iPhone 16",
+    "color": "Rosa",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-16-pink-select-202409?wid=940&hei=1112&fmt=png-alpha&.v=UVNpeHhuaEtmVmFjT28wSWtUWE40Z1V5N29UUE5sYkU5bzFjbnV4MlZFK3h5cTNsSm9CeDJ4ZzdnY0xHQkpkNm53M0FRZHBXNTh1U1lFVEtSR2YzTm5BTWNTTDd0aXhNTTNzYjcxKzVuY2M",
+    "local": "/products/colors/iphone-16-pink-v2.webp"
+  },
+  {
+    "model": "iPhone 16",
+    "color": "Verde-acinzentado",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-16-teal-select-202409?wid=940&hei=1112&fmt=png-alpha&.v=ZWQwWE02eFY3dENRdXRQQkhqUUNjZ1V5N29UUE5sYkU5bzFjbnV4MlZFK3h5cTNsSm9CeDJ4ZzdnY0xHQkpkNm53M0FRZHBXNTh1U1lFVEtSR2YzTmlKalFROW1uRVl3NkN0RVV1bzVNSHc",
+    "local": "/products/colors/iphone-16-teal-v2.webp"
+  },
+  {
+    "model": "iPhone 16 Pro",
+    "color": "Titânio natural",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-16-pro-finish-select-202409-6-3inch-naturaltitanium?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-16-pro-naturaltitanium-v2.webp"
+  },
+  {
+    "model": "iPhone 16 Pro",
+    "color": "Titânio deserto",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-16-pro-finish-select-202409-6-3inch-deserttitanium?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-16-pro-deserttitanium-v2.webp"
+  },
+  {
+    "model": "iPhone 16 Pro",
+    "color": "Titânio preto",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-16-pro-finish-select-202409-6-3inch-blacktitanium?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-16-pro-blacktitanium-v2.webp"
+  },
+  {
+    "model": "iPhone 16 Pro",
+    "color": "Titânio branco",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-16-pro-finish-select-202409-6-3inch-whitetitanium?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-16-pro-whitetitanium-v2.webp"
+  },
+  {
+    "model": "iPhone 18 Pro",
+    "color": "Bordô",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-finish-select-burgundy-202609?wid=940&hei=1112&fmt=png-alpha&.v=ODB3TEdtbk8ybkd3clM3dWVML3VCVmtqbnQyNWMvcld5Yy9DTnQyVUlQYWlwUGhxdXZuRTRGejlubW1oYWpjbUJ2MUJtQ2VhYWlBc1UxbHhMSzFTQjhlcC9qYU9xUXZmS1NmbGxtTVBCNVAvWncyUEszSEVwdS9nWVBDSFpPZmY",
+    "local": "/products/colors/iphone-18-pro-burgundy-v2.webp"
+  },
+  {
+    "model": "iPhone 18 Pro",
+    "color": "Glacial",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-finish-select-glacier-202609?wid=940&hei=1112&fmt=png-alpha&.v=ODB3TEdtbk8ybkd3clM3dWVML3VCZFJQQXM4NUJneHhVVGhBeWh4RFRuMmd4MlArR3d3Tzc0cVhQN3J0NEdPb1gyaWxBVG1PRTU2YzhCN2c2emhzWHZ5ZTZTY3RKM0U0VzN2UzRGTGtzQ3BSTWlHRk01TzQ3QWhsMHdBb0NQZkk",
+    "local": "/products/colors/iphone-18-pro-glacier-v2.webp"
+  },
+  {
+    "model": "iPhone 18 Pro",
+    "color": "Prateado",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-finish-select-silver-202609?wid=940&hei=1112&fmt=png-alpha&.v=ODB3TEdtbk8ybkd3clM3dWVML3VCVGJOdEdsYjE3KzExOGFjT0NXdW5CRXlFVTNWQ2NHZnVQZ1ZHVERRSkREclQ5NVJ4OStiQklybHZqYkJwOUI0UWdxbzNTY3U5ODZDSkhYT1hNS1JHaWNmOVR5UGFsc2xtOXNhVml5ZmhaTkg",
+    "local": "/products/colors/iphone-18-pro-silver-v2.webp"
+  },
+  {
+    "model": "iPhone 18 Pro",
+    "color": "Preto",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-finish-select-black-202609?wid=940&hei=1112&fmt=png-alpha&.v=ODB3TEdtbk8ybkd3clM3dWVML3VCWEQvUEQ2K0RlZDNJelh6T1hiakdBdytYcDJJakhmeWdzWGE3eWZweldlbU01ZlZDa0xRSGNsZGN2cGtrRCtsV0tMSEdWSm02WG9JS0VxaEpJQnZwSFF4aU04bVBaVGpXenUzcE1tZ0JTTWk",
+    "local": "/products/colors/iphone-18-pro-black-v2.webp"
+  },
+  {
+    "model": "iPhone 18 Pro Max",
+    "color": "Bordô",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-max-finish-select-burgundy-202609?wid=940&hei=1112&fmt=png-alpha&.v=UmkydCsrWUVqOXF2VEM2dzB6cklhWUQ2cmRnWCtSNmVDd2t4cWxWSnIvNUx6WCtoaUlSYjRxQWg5OHYwMGU3Y0V3S0grNWRDVTNuaVhuc2dPbTQ4Q0V1RGVGY05iMGVCVXhlTE1BQUZjMDAxTm1nZUsxSHRZRDZzS3RtMVpRd0Q",
+    "local": "/products/colors/iphone-18-pro-max-burgundy-v2.webp"
+  },
+  {
+    "model": "iPhone 18 Pro Max",
+    "color": "Glacial",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-max-finish-select-glacier-202609?wid=940&hei=1112&fmt=png-alpha&.v=UmkydCsrWUVqOXF2VEM2dzB6cklhWUQ2cmRnWCtSNmVDd2t4cWxWSnIvNlIrVGhreVd3bkM2T2VVUFVFWDlxYWV5ZElERWRzQWhyQ0Rwckl6Y1pkWnBzc0VHaDlyWnc3WFg1a2VpT21xTVVSTFY0UkdPZmR4RjZFWCtGdUNoa2E",
+    "local": "/products/colors/iphone-18-pro-max-glacier-v2.webp"
+  },
+  {
+    "model": "iPhone 18 Pro Max",
+    "color": "Prateado",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-max-finish-select-silver-202609?wid=940&hei=1112&fmt=png-alpha&.v=UmkydCsrWUVqOXF2VEM2dzB6cklhWUQ2cmRnWCtSNmVDd2t4cWxWSnIvNWtvNWRUSnBraGdtbVpoaEhCcStEZ1JIMnJUYkhxeFlQUFF6U1JnK1dZZmROL1VCcUxMZGhIeWpHS1Y3Y0ZmQnB1TDcrSFk1dTh4UW5LRWFTUk84MUg",
+    "local": "/products/colors/iphone-18-pro-max-silver-v2.webp"
+  },
+  {
+    "model": "iPhone 18 Pro Max",
+    "color": "Preto",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-max-finish-select-black-202609?wid=940&hei=1112&fmt=png-alpha&.v=UmkydCsrWUVqOXF2VEM2dzB6cklhWUQ2cmRnWCtSNmVDd2t4cWxWSnIvNmxIMGwrWFVjeE1VUlRMRWVWaXVleHNjcXQ1U2FBY2RzWU80SEN4Z1NYZXA4TndFSGFWdWZMa21CRXlrUm45elpxZTk0czYvTGlFaFJ6MUo4NytKelc",
+    "local": "/products/colors/iphone-18-pro-max-black-v2.webp"
+  },
+  {
+    "model": "iPhone 13",
+    "color": "Verde",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-13-green-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-13-green-v2.webp"
+  },
+  {
+    "model": "iPhone 13",
+    "color": "Vermelho",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-13-product-red-select-2021?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-13-red-v2.webp"
+  },
+  {
+    "model": "iPhone 13 Pro",
+    "color": "Azul Sierra",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-13-pro-blue-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-13-pro-sierrablue-v2.webp"
+  },
+  {
+    "model": "iPhone 13 Pro",
+    "color": "Verde alpino",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-13-pro-green-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-13-pro-alpinegreen-v2.webp"
+  },
+  {
+    "model": "iPhone 13 Pro Max",
+    "color": "Azul Sierra",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-13-pro-max-blue-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-13-pro-max-sierrablue-v2.webp"
+  },
+  {
+    "model": "iPhone 13 Pro Max",
+    "color": "Verde alpino",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-13-pro-max-green-select?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-13-pro-max-alpinegreen-v2.webp"
+  },
+  {
+    "model": "iPhone 16 Pro Max",
+    "color": "Titânio natural",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-16-pro-finish-select-202409-6-9inch-naturaltitanium?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-16-pro-max-naturaltitanium-v2.webp"
+  },
+  {
+    "model": "iPhone 16 Pro Max",
+    "color": "Titânio deserto",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-16-pro-finish-select-202409-6-9inch-deserttitanium?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-16-pro-max-deserttitanium-v2.webp"
+  },
+  {
+    "model": "iPhone 16 Pro Max",
+    "color": "Titânio preto",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-16-pro-finish-select-202409-6-9inch-blacktitanium?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-16-pro-max-blacktitanium-v2.webp"
+  },
+  {
+    "model": "iPhone 16 Pro Max",
+    "color": "Titânio branco",
+    "source": "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-16-pro-finish-select-202409-6-9inch-whitetitanium?wid=1000&hei=1000&fmt=png-alpha",
+    "local": "/products/colors/iphone-16-pro-max-whitetitanium-v2.webp"
+  },
+  {
+    "model": "Apple Watch SE 2",
+    "color": "Estelar",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-44-se-nc-alum-starlight-sport-band-starlight?wid=1200&hei=1200&fmt=png-alpha",
+    "local": "/products/colors/apple-watch-se-2-estelar-band-v3.webp",
+    "caseColor": "Estelar",
+    "bandColor": "Estelar"
+  },
+  {
+    "model": "Apple Watch SE 2",
+    "color": "Meia-noite",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-44-se-nc-alum-midnight-sport-band-midnight?wid=1200&hei=1200&fmt=png-alpha",
+    "local": "/products/colors/apple-watch-se-2-meia-noite-band-v3.webp",
+    "caseColor": "Meia-noite",
+    "bandColor": "Meia-noite"
+  },
+  {
+    "model": "Apple Watch SE 2",
+    "color": "Azul",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-44-se-nc-alum-silver-sport-band-denim?wid=1200&hei=1200&fmt=png-alpha",
+    "local": "/products/colors/apple-watch-se-2-prateado-band-v3.webp",
+    "caseColor": "Prateado",
+    "bandColor": "Azul"
+  },
+  {
+    "model": "Apple Watch Series 9",
+    "color": "Estelar",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-45-nc-alum-starlight-sport-band-starlight-s9?wid=1200&hei=1200&fmt=png-alpha",
+    "local": "/products/colors/apple-watch-series-9-estelar-band-v3.webp",
+    "caseColor": "Estelar",
+    "bandColor": "Estelar"
+  },
+  {
+    "model": "Apple Watch Series 9",
+    "color": "Meia-noite",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-45-nc-alum-midnight-sport-band-midnight-s9?wid=1200&hei=1200&fmt=png-alpha",
+    "local": "/products/colors/apple-watch-series-9-meia-noite-band-v3.webp",
+    "caseColor": "Meia-noite",
+    "bandColor": "Meia-noite"
+  },
+  {
+    "model": "Apple Watch Series 9",
+    "color": "Preto",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-45-stainless-graphite-sport-band-midnight-s9?wid=1200&hei=1200&fmt=png-alpha",
+    "local": "/products/colors/apple-watch-series-9-grafite-band-v3.webp",
+    "caseColor": "Grafite",
+    "bandColor": "Preto"
+  },
+  {
+    "model": "Apple Watch Series 9",
+    "color": "Azul",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-45-nc-alum-silver-sport-band-storm-blue-s9?wid=1200&hei=1200&fmt=png-alpha",
+    "local": "/products/colors/apple-watch-series-9-prateado-band-v3.webp",
+    "caseColor": "Prateado",
+    "bandColor": "Azul"
+  },
+  {
+    "model": "Apple Watch Series 9",
+    "color": "Rosa",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-45-nc-alum-pink-sport-band-light-pink-s9?wid=1200&hei=1200&fmt=png-alpha",
+    "local": "/products/colors/apple-watch-series-9-rosa-band-v3.webp",
+    "caseColor": "Rosa",
+    "bandColor": "Rosa"
+  },
+  {
+    "model": "Apple Watch Series 9",
+    "color": "Argila",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-45-stainless-gold-sport-band-clay-s9?wid=1200&hei=1200&fmt=png-alpha",
+    "local": "/products/colors/apple-watch-series-9-dourado-band-v3.webp",
+    "caseColor": "Dourado",
+    "bandColor": "Argila"
+  },
+  {
+    "model": "Apple Watch Series 9",
+    "color": "Vermelho",
+    "source": "https://cdn.bestdenki.com.sg/media/catalog/product/m/r/mrxh3zp-1_1.jpg",
+    "local": "/products/colors/apple-watch-series-9-vermelho-band-v3.webp",
+    "caseColor": "Vermelho",
+    "bandColor": "Vermelho"
+  },
+  {
+    "model": "Apple Watch Series 10",
+    "color": "Preto · caixa preta",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-46-s10-alum-jet-black-sport-band-black?wid=1200&hei=1200&fmt=png-alpha",
+    "local": "/products/colors/apple-watch-series-10-preto-brilhante-band-v3.webp",
+    "caseColor": "Preto brilhante",
+    "bandColor": "Preto"
+  },
+  {
+    "model": "Apple Watch Series 10",
+    "color": "Rosa",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-46-s10-alum-rose-sport-band-blush?wid=1200&hei=1200&fmt=png-alpha",
+    "local": "/products/colors/apple-watch-series-10-ouro-rosa-band-v3.webp",
+    "caseColor": "Ouro rosa",
+    "bandColor": "Rosa"
+  },
+  {
+    "model": "Apple Watch Series 10",
+    "color": "Cinza",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-46-s10-titanium-natural-sport-band-stone-gray?wid=1200&hei=1200&fmt=png-alpha",
+    "local": "/products/colors/apple-watch-series-10-natural-band-v3.webp",
+    "caseColor": "Natural",
+    "bandColor": "Cinza"
+  },
+  {
+    "model": "Apple Watch Series 10",
+    "color": "Azul",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-46-s10-alum-silver-sport-band-denim?wid=1200&hei=1200&fmt=png-alpha",
+    "local": "/products/colors/apple-watch-series-10-prateado-band-v3.webp",
+    "caseColor": "Prateado",
+    "bandColor": "Azul"
+  },
+  {
+    "model": "Apple Watch Series 10",
+    "color": "Preto · caixa ardósia",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-46-s10-titanium-slate-sport-band-black?wid=1200&hei=1200&fmt=png-alpha",
+    "local": "/products/colors/apple-watch-series-10-ardosia-band-v3.webp",
+    "caseColor": "Ardósia",
+    "bandColor": "Preto"
+  },
+  {
+    "model": "Apple Watch Series 10",
+    "color": "Estelar",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-46-s10-titanium-gold-sport-band-starlight?wid=1200&hei=1200&fmt=png-alpha",
+    "local": "/products/colors/apple-watch-series-10-dourado-band-v3.webp",
+    "caseColor": "Dourado",
+    "bandColor": "Estelar"
+  },
+  {
+    "model": "Apple Watch Ultra 2",
+    "color": "Branco",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-49-cell-titanium-ocean-white-ultra?wid=1200&hei=1200&fmt=png-alpha",
+    "local": "/products/colors/apple-watch-ultra-2-natural-band-v3.webp",
+    "caseColor": "Natural",
+    "bandColor": "Branco"
+  },
+  {
+    "model": "Apple Watch Ultra 2",
+    "color": "Preto",
+    "source": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-49-ultra-black-titanium-ocean-black?wid=1200&hei=1200&fmt=png-alpha",
+    "local": "/products/colors/apple-watch-ultra-2-preto-band-v3.webp",
+    "caseColor": "Preto",
+    "bandColor": "Preto"
+  }
+]

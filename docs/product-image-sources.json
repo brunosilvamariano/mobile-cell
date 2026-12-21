@@ -1,0 +1,179 @@
+[
+  {
+    "slug": "iphone-11",
+    "model": "iPhone 11",
+    "page": "https://support.apple.com/en-us/108044",
+    "image": "https://cdsassets.apple.com/live/7WUAS350/images/iphone/identify-iphone-11-colors.jpg",
+    "rights": "Apple copyrighted product imagery. Public availability is not a redistribution license; confirm permission for public commercial use.",
+    "local": "/products/iphone-11-v2.webp"
+  },
+  {
+    "slug": "iphone-12",
+    "model": "iPhone 12",
+    "page": "https://support.apple.com/en-us/108044",
+    "title": "iPhone 12 - Technical Specifications",
+    "image": "https://cdsassets.apple.com/live/7WUAS350/images/iphone/2021-iphone12-colors.png",
+    "rights": "Apple copyrighted product imagery. Public availability is not a redistribution license; confirm permission for public commercial use.",
+    "local": "/products/iphone-12-v2.webp"
+  },
+  {
+    "slug": "iphone-13",
+    "model": "iPhone 13",
+    "page": "https://support.apple.com/en-us/111872",
+    "title": "iPhone 13 - Tech Specs",
+    "image": "https://cdsassets.apple.com/live/SZLF0YNV/images/sp/111872_iphone13-colors-480.png",
+    "rights": "Apple copyrighted product imagery. Public availability is not a redistribution license; confirm permission for public commercial use.",
+    "local": "/products/iphone-13-v2.webp"
+  },
+  {
+    "slug": "iphone-13-pro",
+    "model": "iPhone 13 Pro",
+    "page": "https://support.apple.com/en-us/111871",
+    "title": "iPhone 13 Pro - Technical Specifications",
+    "image": "https://cdsassets.apple.com/live/SZLF0YNV/images/sp/111871_iphone13-pro-colors-480.png",
+    "rights": "Apple copyrighted product imagery. Public availability is not a redistribution license; confirm permission for public commercial use.",
+    "local": "/products/iphone-13-pro-v2.webp"
+  },
+  {
+    "slug": "iphone-13-pro-max",
+    "model": "iPhone 13 Pro Max",
+    "page": "https://support.apple.com/en-us/111870",
+    "title": "iPhone 13 Pro Max - Technical Specifications",
+    "image": "https://cdsassets.apple.com/live/SZLF0YNV/images/sp/111870_iphone13-pro-max-colors-480.png",
+    "rights": "Apple copyrighted product imagery. Public availability is not a redistribution license; confirm permission for public commercial use.",
+    "local": "/products/iphone-13-pro-max-v2.webp"
+  },
+  {
+    "slug": "iphone-14",
+    "model": "iPhone 14",
+    "page": "https://support.apple.com/en-us/111850",
+    "title": "iPhone 14 - Tech Specs",
+    "image": "https://cdsassets.apple.com/live/SZLF0YNV/images/sp/111850_iphone-14_1.png",
+    "rights": "Apple copyrighted product imagery. Public availability is not a redistribution license; confirm permission for public commercial use.",
+    "local": "/products/iphone-14-v2.webp"
+  },
+  {
+    "slug": "iphone-14-pro",
+    "model": "iPhone 14 Pro",
+    "page": "https://support.apple.com/en-us/111849",
+    "title": "iPhone 14 Pro - Technical Specifications",
+    "image": "https://cdsassets.apple.com/live/SZLF0YNV/images/sp/111846_sp875-sp876-iphone14-pro-promax.png",
+    "rights": "Apple copyrighted product imagery. Public availability is not a redistribution license; confirm permission for public commercial use.",
+    "local": "/products/iphone-14-pro-v2.webp"
+  },
+  {
+    "slug": "iphone-14-pro-max",
+    "model": "iPhone 14 Pro Max",
+    "page": "https://support.apple.com/en-us/111846",
+    "title": "iPhone 14 Pro Max - Technical Specifications",
+    "image": "https://cdsassets.apple.com/live/SZLF0YNV/images/sp/111846_sp875-sp876-iphone14-pro-promax.png",
+    "rights": "Apple copyrighted product imagery. Public availability is not a redistribution license; confirm permission for public commercial use.",
+    "local": "/products/iphone-14-pro-max-v2.webp"
+  },
+  {
+    "slug": "iphone-15",
+    "model": "iPhone 15",
+    "page": "https://support.apple.com/en-us/111831",
+    "title": "iPhone 15 - Tech Specs",
+    "image": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/iphone_15_hero.png",
+    "rights": "Apple copyrighted product imagery. Public availability is not a redistribution license; confirm permission for public commercial use.",
+    "local": "/products/iphone-15-v2.webp"
+  },
+  {
+    "slug": "iphone-15-pro",
+    "model": "iPhone 15 Pro",
+    "page": "https://support.apple.com/en-us/111829",
+    "title": "iPhone 15 Pro - Tech Specs",
+    "image": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/iphone_15_pro.png",
+    "rights": "Apple copyrighted product imagery. Public availability is not a redistribution license; confirm permission for public commercial use.",
+    "local": "/products/iphone-15-pro-v2.webp"
+  },
+  {
+    "slug": "iphone-15-pro-max",
+    "model": "iPhone 15 Pro Max",
+    "page": "https://support.apple.com/en-us/111828",
+    "title": "iPhone 15 Pro Max - Tech Specs",
+    "image": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/iphone-15-pro-max.png",
+    "rights": "Apple copyrighted product imagery. Public availability is not a redistribution license; confirm permission for public commercial use.",
+    "local": "/products/iphone-15-pro-max-v2.webp"
+  },
+  {
+    "slug": "iphone-16",
+    "model": "iPhone 16",
+    "page": "https://support.apple.com/en-us/121029",
+    "title": "iPhone 16 - Tech Specs",
+    "image": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/iphone-16.png",
+    "rights": "Apple copyrighted product imagery. Public availability is not a redistribution license; confirm permission for public commercial use.",
+    "local": "/products/iphone-16-v2.webp"
+  },
+  {
+    "slug": "iphone-16-pro",
+    "model": "iPhone 16 Pro",
+    "page": "https://support.apple.com/en-us/121031",
+    "title": "iPhone 16 Pro - Tech Specs",
+    "image": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/121031-iphone-16-pro.png",
+    "rights": "Apple copyrighted product imagery. Public availability is not a redistribution license; confirm permission for public commercial use.",
+    "local": "/products/iphone-16-pro-v2.webp"
+  },
+  {
+    "slug": "iphone-16-pro-max",
+    "model": "iPhone 16 Pro Max",
+    "page": "https://support.apple.com/en-us/121032",
+    "title": "iPhone 16 Pro Max - Tech Specs",
+    "image": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/121032-iphone-16-pro-max.png",
+    "rights": "Apple copyrighted product imagery. Public availability is not a redistribution license; confirm permission for public commercial use.",
+    "local": "/products/iphone-16-pro-max-v2.webp"
+  },
+  {
+    "slug": "iphone-18-pro",
+    "model": "iPhone 18 Pro",
+    "page": "https://support.apple.com/en-us/148590",
+    "title": "iPhone 18 Pro - Tech Specs",
+    "image": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/iphone-18-pro.png",
+    "rights": "Apple copyrighted product imagery. Public availability is not a redistribution license; confirm permission for public commercial use.",
+    "local": "/products/iphone-18-pro-v2.webp"
+  },
+  {
+    "slug": "iphone-18-pro-max",
+    "model": "iPhone 18 Pro Max",
+    "page": "https://support.apple.com/en-us/148591",
+    "title": "iPhone 18 Pro Max - Tech Specs",
+    "image": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/iphone-18-pro-max.png",
+    "rights": "Apple copyrighted product imagery. Public availability is not a redistribution license; confirm permission for public commercial use.",
+    "local": "/products/iphone-18-pro-max-v2.webp"
+  },
+  {
+    "slug": "apple-watch-ultra-2",
+    "model": "Apple Watch Ultra 2",
+    "page": "https://support.apple.com/en-us/111832",
+    "title": "Apple Watch Ultra 2 - Tech Specs",
+    "image": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/111832-watch-ultra-2.png",
+    "rights": "Apple copyrighted product imagery. Public availability is not a redistribution license; confirm permission for public commercial use.",
+    "local": "/products/apple-watch-ultra-2-v2.webp"
+  },
+  {
+    "slug": "apple-watch-se-2",
+    "model": "Apple Watch SE (2nd generation)",
+    "page": "https://support.apple.com/en-us/111853",
+    "title": "Apple Watch SE (2nd generation) - Tech Specs",
+    "image": "https://cdsassets.apple.com/live/SZLF0YNV/images/sp/111853_apple-watch-se-2nd-gen.png",
+    "rights": "Apple copyrighted product imagery. Public availability is not a redistribution license; confirm permission for public commercial use.",
+    "local": "/products/apple-watch-se-2-v2.webp"
+  },
+  {
+    "slug": "apple-watch-series-9",
+    "model": "Apple Watch Series 9",
+    "page": "https://support.apple.com/en-us/111833",
+    "image": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/apple-watch-series-9.png",
+    "rights": "Apple copyrighted product imagery. Public availability is not a redistribution license; confirm permission for public commercial use.",
+    "local": "/products/apple-watch-series-9-v2.webp"
+  },
+  {
+    "slug": "apple-watch-series-10",
+    "model": "Apple Watch Series 10",
+    "page": "https://support.apple.com/en-us/121202",
+    "image": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/121202-apple-watch-series-10.png",
+    "rights": "Apple copyrighted product imagery. Public availability is not a redistribution license; confirm permission for public commercial use.",
+    "local": "/products/apple-watch-series-10-v2.webp"
+  }
+]

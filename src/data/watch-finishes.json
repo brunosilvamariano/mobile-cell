@@ -1,0 +1,100 @@
+{
+  "Apple Watch SE 2": {
+    "Estelar": {
+      "caseColor": "Estelar",
+      "bandColor": "Estelar",
+      "legacyColor": "Estelar"
+    },
+    "Meia-noite": {
+      "caseColor": "Meia-noite",
+      "bandColor": "Meia-noite",
+      "legacyColor": "Meia-noite"
+    },
+    "Azul": {
+      "caseColor": "Prateado",
+      "bandColor": "Azul",
+      "legacyColor": "Prateado"
+    }
+  },
+  "Apple Watch Series 9": {
+    "Estelar": {
+      "caseColor": "Estelar",
+      "bandColor": "Estelar",
+      "legacyColor": "Estelar"
+    },
+    "Meia-noite": {
+      "caseColor": "Meia-noite",
+      "bandColor": "Meia-noite",
+      "legacyColor": "Meia-noite"
+    },
+    "Preto": {
+      "caseColor": "Grafite",
+      "bandColor": "Preto",
+      "legacyColor": "Grafite"
+    },
+    "Azul": {
+      "caseColor": "Prateado",
+      "bandColor": "Azul",
+      "legacyColor": "Prateado"
+    },
+    "Rosa": {
+      "caseColor": "Rosa",
+      "bandColor": "Rosa",
+      "legacyColor": "Rosa"
+    },
+    "Argila": {
+      "caseColor": "Dourado",
+      "bandColor": "Argila",
+      "legacyColor": "Dourado"
+    },
+    "Vermelho": {
+      "caseColor": "Vermelho",
+      "bandColor": "Vermelho",
+      "legacyColor": "Vermelho"
+    }
+  },
+  "Apple Watch Series 10": {
+    "Preto · caixa preta": {
+      "caseColor": "Preto brilhante",
+      "bandColor": "Preto",
+      "legacyColor": "Preto brilhante"
+    },
+    "Rosa": {
+      "caseColor": "Ouro rosa",
+      "bandColor": "Rosa",
+      "legacyColor": "Ouro rosa"
+    },
+    "Cinza": {
+      "caseColor": "Natural",
+      "bandColor": "Cinza",
+      "legacyColor": "Natural"
+    },
+    "Azul": {
+      "caseColor": "Prateado",
+      "bandColor": "Azul",
+      "legacyColor": "Prateado"
+    },
+    "Preto · caixa ardósia": {
+      "caseColor": "Ardósia",
+      "bandColor": "Preto",
+      "legacyColor": "Ardósia"
+    },
+    "Estelar": {
+      "caseColor": "Dourado",
+      "bandColor": "Estelar",
+      "legacyColor": "Dourado"
+    }
+  },
+  "Apple Watch Ultra 2": {
+    "Branco": {
+      "caseColor": "Natural",
+      "bandColor": "Branco",
+      "legacyColor": "Natural"
+    },
+    "Preto": {
+      "caseColor": "Preto",
+      "bandColor": "Preto",
+      "legacyColor": "Preto"
+    }
+  }
+}

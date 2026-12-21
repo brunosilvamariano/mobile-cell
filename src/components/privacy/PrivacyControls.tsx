@@ -156,7 +156,7 @@ export default function PrivacyControls() {
               <h3>Atendimento e direitos</h3>
               <p>
                 Para tratar de acesso, correção ou exclusão de dados fornecidos
-                durante o atendimento, entre em contato com a ZenatoCell.
+                durante o atendimento, entre em contato com a Áuria Mobile.
                 Informações necessárias ao cumprimento de obrigações legais
                 podem ser mantidas pelo prazo aplicável.
               </p>

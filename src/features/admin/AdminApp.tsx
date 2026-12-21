@@ -1,10 +1,10 @@
 "use client";
-import AdminSelect from "./AdminSelect";
 import { useCallback, useEffect, useState } from "react";
 import { products as initialCatalog } from "@/data/catalog";
 import { money } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase/browser";
-import { loadAdmin, mutate } from "./service";
+import { createMember, loadAdmin, mutate } from "./service";
+import type { NewMemberInput } from "./member-input";
 import type { AdminProduct, Order } from "./types";
 import Login from "./Login";
 import BrandSettings from "./branding/BrandSettings";
@@ -21,21 +21,19 @@ import ProductHistory from "./ProductHistory";
 import FinancialEntryEditor from "./FinancialEntryEditor";
 import OrderEditor from "./OrderEditor";
 import OrderDetails from "./OrderDetails";
+import OrdersPanel from "./OrdersPanel";
+import CustomersPanel from "./CustomersPanel";
+import TeamPanel from "./TeamPanel";
 
 type Snapshot = Awaited<ReturnType<typeof loadAdmin>>;
 const titles: Record<Tab, string> = {
   overview: "Sua loja, em perspectiva.",
-  products: "Catálogo de produtos",
-  orders: "Central de pedidos",
-  finance: "Movimentação financeira",
-  members: "Acessos da equipe",
-  settings: "Configuração da operação",
-};
-const statuses: Record<string, string> = {
-  pending: "Aguardando",
-  confirmed: "Confirmado",
-  paid: "Pago",
-  cancelled: "Cancelado",
+  products: "Produtos",
+  orders: "Pedidos",
+  customers: "Clientes",
+  finance: "Financeiro",
+  members: "Equipe",
+  settings: "Configurações",
 };
 export default function AdminApp() {
   const client = getSupabase(),
@@ -56,6 +54,7 @@ export default function AdminApp() {
   const [historyProduct, setHistoryProduct] = useState<AdminProduct | null>(
     null,
   );
+  const [productFocus,setProductFocus] = useState("all");
   const [productSearchRevision, setProductSearchRevision] = useState(0);
   const refresh = useCallback(async () => {
     try {
@@ -103,13 +102,30 @@ export default function AdminApp() {
       await mutate(name, values);
       await refresh();
       setMessage("Alteração salva.");
+      return true;
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "Não foi possível concluir.");
+      return false;
     } finally {
       setBusy(false);
     }
   }
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  async function addMember(input: NewMemberInput) {
+    setBusy(true);
+    setMessage("");
+    try {
+      await createMember(input);
+      await refresh();
+      setMessage("Acesso criado. A pessoa já pode entrar com o próprio e-mail e senha.");
+      return true;
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Não foi possível criar o acesso.");
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
   const role = snapshot?.member.role;
   const canManage = Boolean(snapshot && role !== "staff"),
     canOperate = Boolean(snapshot);
@@ -161,13 +177,9 @@ export default function AdminApp() {
       member={snapshot?.member || null}
       pending={orders.filter((order) => order.status === "pending").length}
       onTab={(next) => {
+        if(next==="products") setProductFocus("all");
         setTab(next);
         setSearch("");
-      }}
-      onSearch={(query) => {
-        setTab("products");
-        setSearch(query);
-        setProductSearchRevision((value) => value + 1);
       }}
       onLogout={() => void client?.auth.signOut()}
     >
@@ -199,15 +211,15 @@ export default function AdminApp() {
             {tab === "overview"
               ? "Acompanhe os dados da operação e as próximas ações."
               : tab === "products"
-                ? "Cadastro, preços, estoque e movimentações de cada produto."
-                : "Informações organizadas para o dia a dia da loja."}
+                ? "Cada detalhe do seu catálogo, no lugar."
+                : tab === "orders" ? "Acompanhe cada atendimento, do pedido ao pagamento." : tab === "customers" ? "Contatos e histórico de atendimento." : tab === "members" ? "Pessoas e acessos da sua loja." : tab === "finance" ? "Entradas, saídas e saldo registrado." : "A identidade da sua loja."}
           </p>
         </div>
         {tab === "products" && (
           <div className="admin-product-heading-actions">
             <button
               className="admin-quiet"
-              disabled={!canOperate}
+              disabled={!canManage}
               onClick={() => setStockProduct(null)}
             >
               Registrar movimentação
@@ -217,7 +229,7 @@ export default function AdminApp() {
             </button>
           </div>
         )}
-        {tab === "finance" && (
+        {tab === "finance" && canManage && (
           <button disabled={!canManage} onClick={() => setAction("finance")}>
             Novo lançamento
           </button>
@@ -236,11 +248,13 @@ export default function AdminApp() {
       {tab === "overview" && (
         <Dashboard
           products={rows}
+          items={snapshot?.items || []}
+          onOrder={setSelectedOrder}
           orders={orders}
           entries={entries}
           member={snapshot?.member || null}
           onOrders={() => setTab("orders")}
-          onProducts={() => setTab("products")}
+          onProducts={(focus="all") => {setProductFocus(focus);setProductSearchRevision(v=>v+1);setTab("products");}}
           onNewOrder={() => setAction("order")}
           onFinance={() => setTab("finance")}
         />
@@ -254,113 +268,16 @@ export default function AdminApp() {
           onSearch={setSearch}
           connected={canOperate}
           canManage={canManage}
+          initialFocus={productFocus}
+          onSaved={refresh}
           onEdit={setEditor}
           onMove={setStockProduct}
           onHistory={setHistoryProduct}
         />
       )}
-      {tab === "orders" && (
-        <section className="admin-panel">
-          <div className="admin-table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Pedido / cliente</th>
-                  <th>Data</th>
-                  <th>Situação</th>
-                  <th>Total</th>
-                  <th>Próxima ação</th>
-                </tr>
-              </thead>
-              <tbody>
-                {orders.map((order) => (
-                  <tr key={order.id}>
-                    <td>
-                      <strong>{order.customer}</strong>
-                      <small className="admin-code">
-                        {order.id.slice(0, 8)}
-                      </small>
-                      {order.contact}
-                    </td>
-                    <td>
-                      {new Date(order.created_at).toLocaleDateString("pt-BR")}
-                    </td>
-                    <td>
-                      <span className="admin-status">
-                        {statuses[order.status]}
-                      </span>
-                    </td>
-                    <td>{money(order.total)}</td>
-                    <td>
-                      <div className="admin-row-actions">
-                        <button
-                          className="admin-quiet"
-                          onClick={() => setSelectedOrder(order)}
-                        >
-                          Ver itens
-                        </button>
-                        {order.status === "pending" && (
-                          <button
-                            disabled={busy}
-                            onClick={() =>
-                              void run("transition_order", {
-                                p_id: order.id,
-                                p_status: "confirmed",
-                              })
-                            }
-                          >
-                            Confirmar
-                          </button>
-                        )}
-                        {order.status === "confirmed" && canManage && (
-                          <button
-                            disabled={busy}
-                            onClick={() =>
-                              void run("transition_order", {
-                                p_id: order.id,
-                                p_status: "paid",
-                              })
-                            }
-                          >
-                            Registrar pagamento
-                          </button>
-                        )}
-                        {order.status !== "cancelled" &&
-                          (order.status !== "paid" || canManage) && (
-                            <button
-                              className="admin-quiet"
-                              disabled={busy}
-                              onClick={() => {
-                                if (
-                                  window.confirm(
-                                    "Cancelar este pedido? O estoque será restituído e, se pago, o estorno será registrado.",
-                                  )
-                                )
-                                  void run("transition_order", {
-                                    p_id: order.id,
-                                    p_status: "cancelled",
-                                  });
-                              }}
-                            >
-                              Cancelar
-                            </button>
-                          )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {!orders.length && (
-            <div className="admin-empty">
-              <h3>Nenhum pedido registrado.</h3>
-              <p>Acompanhe o atendimento e confirme cada venda no painel.</p>
-            </div>
-          )}
-        </section>
-      )}
-      {tab === "finance" && (
+      {tab === "orders" && <OrdersPanel orders={orders} manager={canManage} busy={busy} onOpen={setSelectedOrder} onTransition={(id,status)=>void run("transition_order",{p_id:id,p_status:status})}/>}
+      {tab === "customers" && <CustomersPanel orders={orders} manager={canManage} onOrder={setSelectedOrder}/>}
+      {tab === "finance" && canManage && (
         <>
           <div className="admin-metrics">
             <article>
@@ -416,72 +333,8 @@ export default function AdminApp() {
           </section>
         </>
       )}
-      {tab === "members" && (
-        <section className="admin-panel">
-          <header>
-            <h2>Permissões por pessoa</h2>
-          </header>
-          <p className="admin-panel-copy">
-            O primeiro superadmin é vinculado pelo responsável pela instalação.
-            Novos acessos exigem uma conta de autenticação previamente criada no
-            Supabase.
-          </p>
-          {snapshot?.members.map((member) => (
-            <div className="admin-member" key={member.user_id}>
-              <div>
-                <strong>{member.email}</strong>
-                <small>
-                  {member.role} · {member.active ? "Ativo" : "Suspenso"}
-                </small>
-              </div>
-              {member.user_id !== snapshot.member.user_id && (
-                <button
-                  disabled={busy}
-                  className="admin-quiet"
-                  onClick={() =>
-                    void run("set_member", {
-                      p_user_id: member.user_id,
-                      p_role: member.role,
-                      p_active: !member.active,
-                    })
-                  }
-                >
-                  {member.active ? "Suspender" : "Ativar"}
-                </button>
-              )}
-            </div>
-          ))}
-          {role === "superadmin" && (
-            <form
-              className="admin-inline-form"
-              onSubmit={async (event) => {
-                event.preventDefault();
-                const form = new FormData(event.currentTarget);
-                await run("set_member", {
-                  p_user_id: String(form.get("user_id")),
-                  p_role: String(form.get("role")),
-                  p_active: true,
-                });
-              }}
-            >
-              <label>
-                ID do usuário no Supabase
-                <input name="user_id" required pattern="[0-9a-fA-F-]{36}" />
-              </label>
-              <label>
-                Perfil
-                <AdminSelect name="role">
-                  <option value="owner">Proprietário</option>
-                  <option value="staff">Funcionário</option>
-                  <option value="superadmin">Superadmin</option>
-                </AdminSelect>
-              </label>
-              <button disabled={busy}>Liberar acesso</button>
-            </form>
-          )}
-        </section>
-      )}
-      {tab === "settings" &&
+      {tab === "members" && canManage && <TeamPanel message={message} members={snapshot?.members||[]} current={snapshot?.member||null} busy={busy} onCreate={addMember} onSave={change=>run("configure_member",change)}/>}
+      {tab === "settings" && role !== "staff" &&
         (snapshot ? (
           <BrandSettings />
         ) : (
@@ -529,7 +382,7 @@ export default function AdminApp() {
           onClose={() => setSelectedOrder(null)}
         />
       )}
-      {editor !== undefined && (
+      {editor !== undefined && canManage && (
         <ProductEditor
           product={editor}
           onClose={() => setEditor(undefined)}
@@ -539,11 +392,12 @@ export default function AdminApp() {
       {action === "order" && (
         <OrderEditor
           products={rows}
+          member={snapshot?.member||null}
           onClose={() => setAction(null)}
           onSaved={refresh}
         />
       )}
-      {stockProduct !== undefined && (
+      {stockProduct !== undefined && canManage && (
         <StockMovementEditor
           products={rows}
           product={stockProduct}
@@ -551,7 +405,7 @@ export default function AdminApp() {
           onSaved={refresh}
         />
       )}
-      {historyProduct && (
+      {historyProduct && canManage && (
         <ProductHistory
           product={historyProduct}
           onClose={() => setHistoryProduct(null)}

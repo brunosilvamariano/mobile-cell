@@ -1,5 +1,6 @@
 "use client";
 import PrivacyControls from "@/components/privacy/PrivacyControls";
+import Link from "next/link";
 import { directions, instagram, phone } from "@/config/store";
 import { GoogleIcon, InstagramIcon } from "@/components/ui/Icons";
 
@@ -14,8 +15,8 @@ export function SiteFooter({
     <footer id="contato">
       <div className="wrap footer-banner">
         <div>
-          <h2>Visite a ZenatoCell</h2>
-          <p>Rua Blumenau, 1934 · América, Joinville–SC</p>
+          <h2>Visite a Áuria Mobile</h2>
+          <p>Alameda das Palmeiras, 240 · Centro, Joinville–SC</p>
         </div>
         <div className="footer-banner-actions">
           <a className="red" href={directions} target="_blank" rel="noreferrer">
@@ -34,16 +35,16 @@ export function SiteFooter({
       <div className="wrap footer-grid">
         <section className="footer-brand">
           <img
-            src="/zenatocell/zenatocell.svg"
-            alt="Zenato Cell"
-            width="100"
-            height="100"
+            src="/auria-mobile/logo.svg"
+            alt="Áuria Mobile"
+            width="224"
+            height="80"
           />
           <p>iPhones lacrados, seminovos e Apple Watch em Joinville.</p>
         </section>
         <section>
           <h2>Loja</h2>
-          <a href="#inicio">Início</a>
+          <Link href="/">Início</Link>
           <button
             aria-pressed={category === "Lacrado"}
             onClick={() => filter("Lacrado")}
@@ -65,7 +66,7 @@ export function SiteFooter({
         </section>
         <section>
           <h2>Atendimento</h2>
-          <a href="#help-title">Avaliações</a>
+          <Link href="/#help-title">Avaliações</Link>
           <a
             href={instagram}
             target="_blank"
@@ -88,14 +89,14 @@ export function SiteFooter({
             target="_blank"
             rel="noreferrer"
           >
-            Fale com a ZenatoCell ↗
+            Fale com a Áuria Mobile ↗
           </a>
         </section>
       </div>
       <PrivacyControls />
       <div className="footer-bottom">
         <div className="wrap">
-          <span>© ZenatoCell. Todos os direitos reservados.</span>
+          <span>© Áuria Mobile. Todos os direitos reservados.</span>
           <a
             className="developer-credit"
             href="https://brunomarianosilva.com.br/"

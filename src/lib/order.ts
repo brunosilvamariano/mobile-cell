@@ -49,7 +49,7 @@ export function orderMessage(
   customer: Customer | null,
 ) {
   const text = [
-    "Olá, ZenatoCell! Gostaria de fazer este pedido:",
+    "Olá, Áuria Mobile! Gostaria de fazer este pedido:",
     "",
     ...lines.map(
       (product) =>

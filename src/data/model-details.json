@@ -1,0 +1,684 @@
+{
+  "iPhone 11": {
+    "source": "https://support.apple.com/en-us/111865",
+    "colors": [
+      "Amarelo",
+      "Roxo",
+      "Preto",
+      "Branco",
+      "Verde",
+      "Vermelho"
+    ],
+    "specs": [
+      [
+        "Tela",
+        "6,1″ · Liquid Retina HD"
+      ],
+      [
+        "Processador",
+        "A13 Bionic"
+      ],
+      [
+        "Câmeras",
+        "Duas câmeras de 12 MP"
+      ],
+      [
+        "Conexão",
+        "4G LTE, Wi-Fi e Bluetooth"
+      ],
+      [
+        "Conector",
+        "Lightning"
+      ],
+      [
+        "Autenticação",
+        "Face ID"
+      ]
+    ]
+  },
+  "iPhone 12": {
+    "source": "https://support.apple.com/en-us/111876",
+    "colors": [
+      "Roxo",
+      "Preto",
+      "Branco",
+      "Verde",
+      "Azul",
+      "Vermelho"
+    ],
+    "specs": [
+      [
+        "Tela",
+        "6,1″ · Super Retina XDR OLED"
+      ],
+      [
+        "Processador",
+        "A14 Bionic"
+      ],
+      [
+        "Câmeras",
+        "Duas câmeras de 12 MP"
+      ],
+      [
+        "Conexão",
+        "5G, Wi-Fi e Bluetooth"
+      ],
+      [
+        "Conector",
+        "Lightning"
+      ],
+      [
+        "Autenticação",
+        "Face ID"
+      ]
+    ]
+  },
+  "iPhone 13": {
+    "source": "https://support.apple.com/en-us/111872",
+    "colors": [
+      "Estelar",
+      "Meia-noite",
+      "Verde",
+      "Azul",
+      "Rosa",
+      "Vermelho"
+    ],
+    "specs": [
+      [
+        "Tela",
+        "6,1″ · Super Retina XDR OLED"
+      ],
+      [
+        "Processador",
+        "A15 Bionic"
+      ],
+      [
+        "Câmeras",
+        "Duas câmeras de 12 MP"
+      ],
+      [
+        "Conexão",
+        "5G, Wi-Fi e Bluetooth"
+      ],
+      [
+        "Conector",
+        "Lightning"
+      ],
+      [
+        "Autenticação",
+        "Face ID"
+      ]
+    ]
+  },
+  "iPhone 13 Pro": {
+    "source": "https://support.apple.com/en-us/111871",
+    "colors": [
+      "Verde alpino",
+      "Azul Sierra",
+      "Grafite",
+      "Prateado",
+      "Dourado"
+    ],
+    "specs": [
+      [
+        "Tela",
+        "6,1″ · Super Retina XDR OLED com ProMotion"
+      ],
+      [
+        "Processador",
+        "A15 Bionic"
+      ],
+      [
+        "Câmeras",
+        "Sistema Pro de três câmeras de 12 MP"
+      ],
+      [
+        "Conexão",
+        "5G, Wi-Fi e Bluetooth"
+      ],
+      [
+        "Conector",
+        "Lightning"
+      ],
+      [
+        "Autenticação",
+        "Face ID"
+      ]
+    ]
+  },
+  "iPhone 13 Pro Max": {
+    "source": "https://support.apple.com/en-us/111870",
+    "colors": [
+      "Verde alpino",
+      "Azul Sierra",
+      "Grafite",
+      "Prateado",
+      "Dourado"
+    ],
+    "specs": [
+      [
+        "Tela",
+        "6,7″ · Super Retina XDR OLED com ProMotion"
+      ],
+      [
+        "Processador",
+        "A15 Bionic"
+      ],
+      [
+        "Câmeras",
+        "Sistema Pro de três câmeras de 12 MP"
+      ],
+      [
+        "Conexão",
+        "5G, Wi-Fi e Bluetooth"
+      ],
+      [
+        "Conector",
+        "Lightning"
+      ],
+      [
+        "Autenticação",
+        "Face ID"
+      ]
+    ]
+  },
+  "iPhone 14": {
+    "source": "https://support.apple.com/en-us/111850",
+    "colors": [
+      "Estelar",
+      "Meia-noite",
+      "Amarelo",
+      "Roxo",
+      "Azul",
+      "Vermelho"
+    ],
+    "specs": [
+      [
+        "Tela",
+        "6,1″ · Super Retina XDR OLED"
+      ],
+      [
+        "Processador",
+        "A15 Bionic"
+      ],
+      [
+        "Câmeras",
+        "Duas câmeras de 12 MP"
+      ],
+      [
+        "Conexão",
+        "5G, Wi-Fi e Bluetooth"
+      ],
+      [
+        "Conector",
+        "Lightning"
+      ],
+      [
+        "Autenticação",
+        "Face ID"
+      ]
+    ]
+  },
+  "iPhone 14 Pro": {
+    "source": "https://support.apple.com/en-us/111849",
+    "colors": [
+      "Preto espacial",
+      "Roxo profundo",
+      "Prateado",
+      "Dourado"
+    ],
+    "specs": [
+      [
+        "Tela",
+        "6,1″ · Super Retina XDR OLED com ProMotion"
+      ],
+      [
+        "Processador",
+        "A16 Bionic"
+      ],
+      [
+        "Câmeras",
+        "Sistema Pro de câmeras com sensor principal de 48 MP"
+      ],
+      [
+        "Conexão",
+        "5G, Wi-Fi e Bluetooth"
+      ],
+      [
+        "Conector",
+        "Lightning"
+      ],
+      [
+        "Autenticação",
+        "Face ID"
+      ]
+    ]
+  },
+  "iPhone 14 Pro Max": {
+    "source": "https://support.apple.com/en-us/111846",
+    "colors": [
+      "Preto espacial",
+      "Roxo profundo",
+      "Prateado",
+      "Dourado"
+    ],
+    "specs": [
+      [
+        "Tela",
+        "6,7″ · Super Retina XDR OLED com ProMotion"
+      ],
+      [
+        "Processador",
+        "A16 Bionic"
+      ],
+      [
+        "Câmeras",
+        "Sistema Pro de câmeras com sensor principal de 48 MP"
+      ],
+      [
+        "Conexão",
+        "5G, Wi-Fi e Bluetooth"
+      ],
+      [
+        "Conector",
+        "Lightning"
+      ],
+      [
+        "Autenticação",
+        "Face ID"
+      ]
+    ]
+  },
+  "iPhone 15": {
+    "source": "https://support.apple.com/en-us/111831",
+    "colors": [
+      "Amarelo",
+      "Preto",
+      "Verde",
+      "Azul",
+      "Rosa"
+    ],
+    "specs": [
+      [
+        "Tela",
+        "6,1″ · Super Retina XDR OLED"
+      ],
+      [
+        "Processador",
+        "A16 Bionic"
+      ],
+      [
+        "Câmeras",
+        "Câmera principal de 48 MP e ultra-angular"
+      ],
+      [
+        "Conexão",
+        "5G, Wi-Fi e Bluetooth"
+      ],
+      [
+        "Conector",
+        "USB-C"
+      ],
+      [
+        "Autenticação",
+        "Face ID"
+      ]
+    ]
+  },
+  "iPhone 15 Pro": {
+    "source": "https://support.apple.com/en-us/111829",
+    "colors": [
+      "Titânio natural",
+      "Titânio preto",
+      "Titânio branco",
+      "Titânio azul"
+    ],
+    "specs": [
+      [
+        "Tela",
+        "6,1″ · Super Retina XDR OLED com ProMotion"
+      ],
+      [
+        "Processador",
+        "A17 Pro"
+      ],
+      [
+        "Câmeras",
+        "Sistema Pro de câmeras com sensor principal de 48 MP"
+      ],
+      [
+        "Conexão",
+        "5G, Wi-Fi e Bluetooth"
+      ],
+      [
+        "Conector",
+        "USB-C"
+      ],
+      [
+        "Autenticação",
+        "Face ID"
+      ]
+    ]
+  },
+  "iPhone 15 Pro Max": {
+    "source": "https://support.apple.com/en-us/111828",
+    "colors": [
+      "Titânio natural",
+      "Titânio preto",
+      "Titânio branco",
+      "Titânio azul"
+    ],
+    "specs": [
+      [
+        "Tela",
+        "6,7″ · Super Retina XDR OLED com ProMotion"
+      ],
+      [
+        "Processador",
+        "A17 Pro"
+      ],
+      [
+        "Câmeras",
+        "Sistema Pro de câmeras com sensor principal de 48 MP"
+      ],
+      [
+        "Conexão",
+        "5G, Wi-Fi e Bluetooth"
+      ],
+      [
+        "Conector",
+        "USB-C"
+      ],
+      [
+        "Autenticação",
+        "Face ID"
+      ]
+    ]
+  },
+  "iPhone 16": {
+    "source": "https://support.apple.com/en-us/121029",
+    "colors": [
+      "Ultramarino",
+      "Preto",
+      "Branco",
+      "Rosa",
+      "Verde-acinzentado"
+    ],
+    "specs": [
+      [
+        "Tela",
+        "6,1″ · Super Retina XDR OLED"
+      ],
+      [
+        "Processador",
+        "A18"
+      ],
+      [
+        "Câmeras",
+        "Câmera principal de 48 MP e ultra-angular"
+      ],
+      [
+        "Conexão",
+        "5G, Wi-Fi e Bluetooth"
+      ],
+      [
+        "Conector",
+        "USB-C"
+      ],
+      [
+        "Autenticação",
+        "Face ID"
+      ]
+    ]
+  },
+  "iPhone 16 Pro": {
+    "source": "https://support.apple.com/en-us/121031",
+    "colors": [
+      "Titânio natural",
+      "Titânio deserto",
+      "Titânio preto",
+      "Titânio branco"
+    ],
+    "specs": [
+      [
+        "Tela",
+        "6,3″ · Super Retina XDR OLED com ProMotion"
+      ],
+      [
+        "Processador",
+        "A18 Pro"
+      ],
+      [
+        "Câmeras",
+        "Sistema Pro de câmeras com sensor principal de 48 MP"
+      ],
+      [
+        "Conexão",
+        "5G, Wi-Fi e Bluetooth"
+      ],
+      [
+        "Conector",
+        "USB-C"
+      ],
+      [
+        "Autenticação",
+        "Face ID"
+      ]
+    ]
+  },
+  "iPhone 16 Pro Max": {
+    "source": "https://support.apple.com/en-us/121032",
+    "colors": [
+      "Titânio natural",
+      "Titânio deserto",
+      "Titânio preto",
+      "Titânio branco"
+    ],
+    "specs": [
+      [
+        "Tela",
+        "6,9″ · Super Retina XDR OLED com ProMotion"
+      ],
+      [
+        "Processador",
+        "A18 Pro"
+      ],
+      [
+        "Câmeras",
+        "Sistema Pro de câmeras com sensor principal de 48 MP"
+      ],
+      [
+        "Conexão",
+        "5G, Wi-Fi e Bluetooth"
+      ],
+      [
+        "Conector",
+        "USB-C"
+      ],
+      [
+        "Autenticação",
+        "Face ID"
+      ]
+    ]
+  },
+  "iPhone 18 Pro": {
+    "source": "https://support.apple.com/en-us/148590",
+    "colors": [
+      "Bordô",
+      "Glacial",
+      "Prateado",
+      "Preto"
+    ],
+    "specs": [
+      [
+        "Tela",
+        "6,3″ · Super Retina XDR OLED com ProMotion"
+      ],
+      [
+        "Processador",
+        "A20 Pro"
+      ],
+      [
+        "Câmeras",
+        "Sistema Pro de câmeras com sensor principal de 48 MP"
+      ],
+      [
+        "Conexão",
+        "5G, Wi-Fi e Bluetooth"
+      ],
+      [
+        "Conector",
+        "USB-C"
+      ],
+      [
+        "Autenticação",
+        "Face ID"
+      ]
+    ]
+  },
+  "iPhone 18 Pro Max": {
+    "source": "https://support.apple.com/en-us/148591",
+    "colors": [
+      "Bordô",
+      "Glacial",
+      "Prateado",
+      "Preto"
+    ],
+    "specs": [
+      [
+        "Tela",
+        "6,9″ · Super Retina XDR OLED com ProMotion"
+      ],
+      [
+        "Processador",
+        "A20 Pro"
+      ],
+      [
+        "Câmeras",
+        "Sistema Pro de câmeras com sensor principal de 48 MP"
+      ],
+      [
+        "Conexão",
+        "5G, Wi-Fi e Bluetooth"
+      ],
+      [
+        "Conector",
+        "USB-C"
+      ],
+      [
+        "Autenticação",
+        "Face ID"
+      ]
+    ]
+  },
+  "Apple Watch Ultra 2": {
+    "source": "https://support.apple.com/en-us/111832",
+    "colors": [
+      "Branco",
+      "Preto"
+    ],
+    "specs": [
+      [
+        "Tela",
+        "Retina OLED sempre ativa"
+      ],
+      [
+        "Processador",
+        "S9"
+      ],
+      [
+        "Conectividade",
+        "GPS, Wi-Fi e Bluetooth"
+      ],
+      [
+        "Compatibilidade",
+        "Requer iPhone compatível"
+      ]
+    ]
+  },
+  "Apple Watch SE 2": {
+    "source": "https://support.apple.com/en-us/111853",
+    "colors": [
+      "Estelar",
+      "Meia-noite",
+      "Azul"
+    ],
+    "specs": [
+      [
+        "Tela",
+        "Retina OLED"
+      ],
+      [
+        "Processador",
+        "S8"
+      ],
+      [
+        "Conectividade",
+        "GPS, Wi-Fi e Bluetooth"
+      ],
+      [
+        "Compatibilidade",
+        "Requer iPhone compatível"
+      ]
+    ]
+  },
+  "Apple Watch Series 9": {
+    "source": "https://support.apple.com/en-us/111833",
+    "colors": [
+      "Estelar",
+      "Meia-noite",
+      "Preto",
+      "Azul",
+      "Rosa",
+      "Argila",
+      "Vermelho"
+    ],
+    "specs": [
+      [
+        "Tela",
+        "Retina OLED sempre ativa"
+      ],
+      [
+        "Processador",
+        "S9"
+      ],
+      [
+        "Conectividade",
+        "GPS, Wi-Fi e Bluetooth"
+      ],
+      [
+        "Compatibilidade",
+        "Requer iPhone compatível"
+      ]
+    ]
+  },
+  "Apple Watch Series 10": {
+    "source": "https://support.apple.com/en-us/121202",
+    "colors": [
+      "Preto · caixa preta",
+      "Rosa",
+      "Cinza",
+      "Azul",
+      "Preto · caixa ardósia",
+      "Estelar"
+    ],
+    "specs": [
+      [
+        "Tela",
+        "Retina OLED LTPO3 sempre ativa"
+      ],
+      [
+        "Processador",
+        "S10"
+      ],
+      [
+        "Conectividade",
+        "GPS, Wi-Fi e Bluetooth"
+      ],
+      [
+        "Compatibilidade",
+        "Requer iPhone compatível"
+      ]
+    ]
+  }
+}

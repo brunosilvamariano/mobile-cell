@@ -1,0 +1,2 @@
+import fs from 'node:fs';import sharp from 'sharp';
+const list=JSON.parse(fs.readFileSync('docs/product-image-sources.json'));const tiles=await Promise.all(list.map(async(s,i)=>({input:await sharp('public'+s.local).resize(220,138).flatten({background:'#e9edf3'}).png().toBuffer(),left:i%5*220,top:Math.floor(i/5)*138})));await sharp({create:{width:1100,height:552,channels:3,background:'#e9edf3'}}).composite(tiles).png().toFile('.next/general-products-audit.png');

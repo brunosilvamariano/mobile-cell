@@ -8,7 +8,10 @@
     "build": "next build --webpack",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
-    "test:db": "node tests/admin.database.mjs"
+    "test:catalog": "node tests/catalog.variants.mjs",
+    "test:db": "node tests/admin.database.mjs",
+    "test:members": "node tests/admin.members.mjs",
+    "test:images": "node tests/catalog.images.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.1",

@@ -13,7 +13,7 @@ export function CustomerReviews() {
           <span className="google-badge">
             <GoogleIcon /> Google
           </span>
-          <h2 id="help-title">A confiança de quem já escolheu a ZenatoCell</h2>
+          <h2 id="help-title">A confiança de quem já escolheu a Áuria Mobile</h2>
           <div className="review-rating">
             <strong>
               4,7<span>/5</span>

@@ -2,15 +2,17 @@
 import AdminSelect from "./AdminSelect";
 import { useState } from "react";
 import AdminDialog from "./AdminDialog";
-import type { AdminProduct } from "./types";
+import AdminDrawerHeader from "./AdminDrawerHeader";
+import type { AdminProduct, Member } from "./types";
 import { mutate } from "./service";
 import { money } from "@/lib/format";
 type Props = {
+  member: Member | null;
   products: AdminProduct[];
   onClose: () => void;
   onSaved: () => Promise<void>;
 };
-export default function OrderEditor({ products, onClose, onSaved }: Props) {
+export default function OrderEditor({ products, member, onClose, onSaved }: Props) {
   const available = products.filter((product) => product.price !== null);
   const [lines, setLines] = useState([
     {
@@ -29,14 +31,21 @@ export default function OrderEditor({ products, onClose, onSaved }: Props) {
     0,
   );
   return (
-    <AdminDialog onClose={onClose} labelledBy="order-title">
+    <AdminDialog
+      onClose={() => {
+        if (!busy) onClose();
+      }}
+      labelledBy="order-title"
+    >
       <div className="admin-modal-inner">
-        <header>
-          <h2 id="order-title">Novo pedido</h2>
-          <button type="button" className="admin-quiet" onClick={onClose}>
-            Fechar
-          </button>
-        </header>
+        <AdminDrawerHeader
+          titleId="order-title"
+          title="Novo pedido"
+          eyebrow="ATENDIMENTO"
+          description="Reúna o cliente e os produtos em um só atendimento."
+          busy={busy}
+          onClose={onClose}
+        />
         <form
           onSubmit={async (event) => {
             event.preventDefault();
@@ -66,19 +75,42 @@ export default function OrderEditor({ products, onClose, onSaved }: Props) {
             }
           }}
         >
+          <div className="premium-order-owner">
+            <span>Responsável por esta venda</span>
+            <strong>
+              {member?.display_name ||
+                member?.email.split("@")[0] ||
+                "Seu acesso individual"}
+            </strong>
+            <small>
+              O responsável é registrado automaticamente e permanece no histórico.
+            </small>
+          </div>
           <div className="admin-form-grid">
             <label>
               Nome do cliente
-              <input name="customer" required minLength={2} maxLength={160} />
+              <input
+                name="customer"
+                placeholder="Nome completo"
+                autoComplete="name"
+                required
+                minLength={2}
+                maxLength={160}
+                disabled={busy}
+              />
             </label>
             <label>
               Telefone / WhatsApp
               <input
                 name="contact"
                 type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="(47) 99999-9999"
                 required
                 minLength={5}
                 maxLength={60}
+                disabled={busy}
               />
             </label>
           </div>
@@ -91,6 +123,7 @@ export default function OrderEditor({ products, onClose, onSaved }: Props) {
                   <AdminSelect
                     value={line.product_id}
                     required
+                    disabled={busy}
                     onChange={(event) =>
                       setLines((previous) =>
                         previous.map((item) =>
@@ -115,6 +148,8 @@ export default function OrderEditor({ products, onClose, onSaved }: Props) {
                     min={1}
                     max={99}
                     required
+                    inputMode="numeric"
+                    disabled={busy}
                     value={line.quantity}
                     onChange={(event) =>
                       setLines((previous) =>
@@ -131,7 +166,7 @@ export default function OrderEditor({ products, onClose, onSaved }: Props) {
                   type="button"
                   aria-label={"Remover item " + (index + 1)}
                   className="admin-quiet"
-                  disabled={lines.length === 1}
+                  disabled={busy || lines.length === 1}
                   onClick={() =>
                     setLines((previous) =>
                       previous.filter((item) => item.key !== line.key),
@@ -145,7 +180,7 @@ export default function OrderEditor({ products, onClose, onSaved }: Props) {
             <button
               type="button"
               className="admin-quiet"
-              disabled={!available.length || lines.length >= 100}
+              disabled={busy || !available.length || lines.length >= 100}
               onClick={() =>
                 setLines((previous) => [
                   ...previous,
@@ -162,24 +197,40 @@ export default function OrderEditor({ products, onClose, onSaved }: Props) {
           </fieldset>
           <label>
             Observações
-            <textarea name="notes" rows={3} maxLength={2000} />
+            <textarea
+              name="notes"
+              rows={3}
+              maxLength={2000}
+              placeholder="Preferências do cliente ou detalhes do atendimento."
+              disabled={busy}
+            />
           </label>
           <div className="admin-order-total">
             <span>Total à vista</span>
             <strong>{money(total)}</strong>
           </div>
           <p className="admin-panel-copy">
-            O pedido começa como aguardando. O estoque será baixado ao confirmar
-            a venda. O valor final é calculado novamente pelo banco.
+            O pedido começa como aguardando. O estoque será atualizado ao
+            confirmar a venda. O total é conferido com os preços do catálogo.
           </p>
           {error && (
             <p role="alert" className="admin-error">
               {error}
             </p>
           )}
-          <button disabled={busy || !available.length}>
-            {busy ? "Criando…" : "Criar pedido"}
-          </button>
+          <footer className="admin-drawer-actions">
+            <button
+              type="button"
+              className="admin-quiet"
+              disabled={busy}
+              onClick={onClose}
+            >
+              Cancelar
+            </button>
+            <button type="submit" disabled={busy || !available.length}>
+              {busy ? "Criando…" : "Criar pedido"}
+            </button>
+          </footer>
         </form>
       </div>
     </AdminDialog>

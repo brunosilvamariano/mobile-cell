@@ -2,6 +2,7 @@
 import AdminSelect from "./AdminSelect";
 import { useState } from "react";
 import AdminDialog from "./AdminDialog";
+import AdminDrawerHeader from "./AdminDrawerHeader";
 import { mutate } from "./service";
 export default function FinancialEntryEditor({
   onClose,
@@ -20,12 +21,14 @@ export default function FinancialEntryEditor({
       labelledBy="finance-entry-title"
     >
       <div className="admin-modal-inner">
-        <header>
-          <h2 id="finance-entry-title">Lançamento financeiro</h2>
-          <button className="admin-quiet" disabled={busy} onClick={onClose}>
-            Fechar
-          </button>
-        </header>
+        <AdminDrawerHeader
+          titleId="finance-entry-title"
+          title="Lançamento financeiro"
+          eyebrow="FINANCEIRO"
+          description="Registre uma entrada ou saída da loja."
+          busy={busy}
+          onClose={onClose}
+        />
         <form
           onSubmit={async (event) => {
             event.preventDefault();
@@ -54,26 +57,45 @@ export default function FinancialEntryEditor({
         >
           <label>
             Tipo
-            <AdminSelect name="kind">
+            <AdminSelect name="kind" disabled={busy}>
               <option value="expense">Saída / despesa</option>
               <option value="income">Entrada</option>
             </AdminSelect>
           </label>
-          <label>
-            Valor (R$)
-            <input name="amount" type="number" min=".01" step=".01" required />
-          </label>
+          <div className="admin-form-grid">
+            <label>
+              Valor (R$)
+              <input
+                name="amount"
+                type="number"
+                inputMode="decimal"
+                min=".01"
+                step=".01"
+                placeholder="0,00"
+                required
+                disabled={busy}
+              />
+            </label>
+            <label>
+              Data
+              <input
+                name="date"
+                type="date"
+                defaultValue={new Date().toLocaleDateString("sv-SE")}
+                required
+                disabled={busy}
+              />
+            </label>
+          </div>
           <label>
             Descrição
-            <input name="description" minLength={3} required maxLength={250} />
-          </label>
-          <label>
-            Data
             <input
-              name="date"
-              type="date"
-              defaultValue={new Date().toLocaleDateString("sv-SE")}
+              name="description"
+              minLength={3}
               required
+              maxLength={250}
+              placeholder="Ex.: pagamento de fornecedor"
+              disabled={busy}
             />
           </label>
           {error && (
@@ -81,9 +103,19 @@ export default function FinancialEntryEditor({
               {error}
             </p>
           )}
-          <button disabled={busy}>
-            {busy ? "Salvando…" : "Salvar lançamento"}
-          </button>
+          <footer className="admin-drawer-actions">
+            <button
+              type="button"
+              className="admin-quiet"
+              disabled={busy}
+              onClick={onClose}
+            >
+              Cancelar
+            </button>
+            <button type="submit" disabled={busy}>
+              {busy ? "Salvando…" : "Salvar lançamento"}
+            </button>
+          </footer>
         </form>
       </div>
     </AdminDialog>

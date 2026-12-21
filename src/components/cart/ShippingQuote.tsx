@@ -139,7 +139,7 @@ export function ShippingQuote({ items, selected, onSelect }: Props) {
           />
           <span>
             <strong>Retirar na loja</strong>
-            <small>Rua Blumenau, 1934 · Joinville</small>
+            <small>Alameda das Palmeiras, 240 · Joinville</small>
           </span>
           <b>Grátis</b>
         </label>

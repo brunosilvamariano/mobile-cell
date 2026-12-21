@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/Icons";
 import { ShippingQuote, type Shipping } from "@/components/cart/ShippingQuote";
 import { CheckoutForm } from "@/components/cart/CheckoutForm";
 import { addressLines, type Customer } from "@/lib/order";
+import { shippingItems } from "@/lib/product-models";
 import "@/styles/cart-drawer.css";
 
 type Props = {
@@ -117,7 +118,7 @@ export function CartDrawer({
               <Icon kind="bag" />
             </span>
             <div>
-              <small>ZENATOCELL</small>
+              <small>ÁURIA MOBILE</small>
               <p>Sua próxima escolha começa aqui</p>
             </div>
           </div>
@@ -261,10 +262,7 @@ export function CartDrawer({
                 ))}
               </ul>
               <ShippingQuote
-                items={lines.map((product) => ({
-                  id: product.id,
-                  quantity: cart[product.id],
-                }))}
+                items={shippingItems(lines, cart)}
                 selected={shipping}
                 onSelect={setShipping}
               />
@@ -310,7 +308,7 @@ export function CartDrawer({
                     <p>
                       {delivery
                         ? shipping?.label + " — " + money(shipping?.price ?? 0)
-                        : "Retirada na loja · Rua Blumenau, 1934 · Joinville"}
+                        : "Retirada na loja · Alameda das Palmeiras, 240 · Joinville"}
                     </p>
                     {delivery && (
                       <p>

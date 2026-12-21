@@ -1,4 +1,5 @@
 export type Member = {
+  display_name?: string | null;
   user_id: string;
   email: string;
   role: "superadmin" | "owner" | "staff";
@@ -10,6 +11,9 @@ export type AdminProduct = {
   category: string;
   photos: string[];
   description: string;
+  colors?: string[] | null;
+  color_photos?: Record<string, string> | null;
+  battery_health?: number | null;
   price: number | null;
   cost: number;
   stock: number;
@@ -19,6 +23,8 @@ export type AdminProduct = {
   active: boolean;
 };
 export type Order = {
+  created_by?: string | null;
+  seller_name?: string | null;
   id: string;
   customer: string;
   contact: string;
@@ -27,6 +33,7 @@ export type Order = {
   created_at: string;
   notes: string;
 };
+export type OrderEvent = { id: string; order_id: string; actor_name: string; previous_status: string | null; status: string; created_at: string };
 export type Entry = {
   id: string;
   kind: "income" | "expense";

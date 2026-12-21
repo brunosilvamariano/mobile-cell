@@ -1,0 +1,4 @@
+import fs from 'node:fs';
+const sources=JSON.parse(fs.readFileSync('docs/product-image-sources.json'));const records={};
+const clean=s=>s.replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
+for(const source of sources){const page=source.slug==='iphone-11'?'https://support.apple.com/en-us/111865':source.slug==='iphone-12'?'https://support.apple.com/en-us/111876':source.page;const html=await(await fetch(page)).text();const parts=html.split(/<h[23][^>]*>/);const sections={};for(const part of parts){const split=part.match(/^([\s\S]*?)<\/h[23]>([\s\S]*)$/);if(split&&/^(Finish|Chip|Display|Camera|Material and Finish|Size and Weight|Charging and Expansion)$/.test(clean(split[1]))) sections[clean(split[1])]=clean(split[2]).slice(0,600);}records[source.model]={page,sections};console.log(source.model,JSON.stringify(sections));fs.writeFileSync('.next/model-specifications-source.json',JSON.stringify(records,null,2));}

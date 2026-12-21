@@ -1,0 +1,136 @@
+{
+  "iPhone 11": {
+    "Amarelo": "/products/colors/iphone-11-yellow-v2.webp",
+    "Roxo": "/products/colors/iphone-11-purple-v2.webp",
+    "Preto": "/products/colors/iphone-11-black-v2.webp",
+    "Branco": "/products/colors/iphone-11-white-v2.webp",
+    "Verde": "/products/colors/iphone-11-green-v2.webp",
+    "Vermelho": "/products/colors/iphone-11-red-v2.webp"
+  },
+  "iPhone 12": {
+    "Roxo": "/products/colors/iphone-12-purple-v2.webp",
+    "Preto": "/products/colors/iphone-12-black-v2.webp",
+    "Branco": "/products/colors/iphone-12-white-v2.webp",
+    "Verde": "/products/colors/iphone-12-green-v2.webp",
+    "Azul": "/products/colors/iphone-12-blue-v2.webp",
+    "Vermelho": "/products/colors/iphone-12-red-v2.webp"
+  },
+  "iPhone 13": {
+    "Estelar": "/products/colors/iphone-13-starlight-v2.webp",
+    "Meia-noite": "/products/colors/iphone-13-midnight-v2.webp",
+    "Azul": "/products/colors/iphone-13-blue-v2.webp",
+    "Rosa": "/products/colors/iphone-13-pink-v2.webp",
+    "Verde": "/products/colors/iphone-13-green-v2.webp",
+    "Vermelho": "/products/colors/iphone-13-red-v2.webp"
+  },
+  "iPhone 13 Pro": {
+    "Grafite": "/products/colors/iphone-13-pro-graphite-v2.webp",
+    "Prateado": "/products/colors/iphone-13-pro-silver-v2.webp",
+    "Dourado": "/products/colors/iphone-13-pro-gold-v2.webp",
+    "Azul Sierra": "/products/colors/iphone-13-pro-sierrablue-v2.webp",
+    "Verde alpino": "/products/colors/iphone-13-pro-alpinegreen-v2.webp"
+  },
+  "iPhone 13 Pro Max": {
+    "Grafite": "/products/colors/iphone-13-pro-max-graphite-v2.webp",
+    "Prateado": "/products/colors/iphone-13-pro-max-silver-v2.webp",
+    "Dourado": "/products/colors/iphone-13-pro-max-gold-v2.webp",
+    "Azul Sierra": "/products/colors/iphone-13-pro-max-sierrablue-v2.webp",
+    "Verde alpino": "/products/colors/iphone-13-pro-max-alpinegreen-v2.webp"
+  },
+  "iPhone 14": {
+    "Estelar": "/products/colors/iphone-14-starlight-v2.webp",
+    "Meia-noite": "/products/colors/iphone-14-midnight-v2.webp",
+    "Amarelo": "/products/colors/iphone-14-yellow-v2.webp",
+    "Roxo": "/products/colors/iphone-14-purple-v2.webp",
+    "Azul": "/products/colors/iphone-14-blue-v2.webp",
+    "Vermelho": "/products/colors/iphone-14-red-v2.webp"
+  },
+  "iPhone 14 Pro": {
+    "Preto espacial": "/products/colors/iphone-14-pro-spaceblack-v2.webp",
+    "Roxo profundo": "/products/colors/iphone-14-pro-deeppurple-v2.webp",
+    "Prateado": "/products/colors/iphone-14-pro-silver-v2.webp",
+    "Dourado": "/products/colors/iphone-14-pro-gold-v2.webp"
+  },
+  "iPhone 14 Pro Max": {
+    "Preto espacial": "/products/colors/iphone-14-pro-max-spaceblack-v2.webp",
+    "Roxo profundo": "/products/colors/iphone-14-pro-max-deeppurple-v2.webp",
+    "Prateado": "/products/colors/iphone-14-pro-max-silver-v2.webp",
+    "Dourado": "/products/colors/iphone-14-pro-max-gold-v2.webp"
+  },
+  "iPhone 15": {
+    "Amarelo": "/products/colors/iphone-15-yellow-v2.webp",
+    "Preto": "/products/colors/iphone-15-black-v2.webp",
+    "Verde": "/products/colors/iphone-15-green-v2.webp",
+    "Azul": "/products/colors/iphone-15-blue-v2.webp",
+    "Rosa": "/products/colors/iphone-15-pink-v2.webp"
+  },
+  "iPhone 15 Pro": {
+    "Titânio natural": "/products/colors/iphone-15-pro-naturaltitanium-v2.webp",
+    "Titânio preto": "/products/colors/iphone-15-pro-blacktitanium-v2.webp",
+    "Titânio branco": "/products/colors/iphone-15-pro-whitetitanium-v2.webp",
+    "Titânio azul": "/products/colors/iphone-15-pro-bluetitanium-v2.webp"
+  },
+  "iPhone 15 Pro Max": {
+    "Titânio natural": "/products/colors/iphone-15-pro-max-naturaltitanium-v2.webp",
+    "Titânio preto": "/products/colors/iphone-15-pro-max-blacktitanium-v2.webp",
+    "Titânio branco": "/products/colors/iphone-15-pro-max-whitetitanium-v2.webp",
+    "Titânio azul": "/products/colors/iphone-15-pro-max-bluetitanium-v2.webp"
+  },
+  "iPhone 16": {
+    "Ultramarino": "/products/colors/iphone-16-ultramarine-v2.webp",
+    "Preto": "/products/colors/iphone-16-black-v2.webp",
+    "Branco": "/products/colors/iphone-16-white-v2.webp",
+    "Rosa": "/products/colors/iphone-16-pink-v2.webp",
+    "Verde-acinzentado": "/products/colors/iphone-16-teal-v2.webp"
+  },
+  "iPhone 16 Pro": {
+    "Titânio natural": "/products/colors/iphone-16-pro-naturaltitanium-v2.webp",
+    "Titânio deserto": "/products/colors/iphone-16-pro-deserttitanium-v2.webp",
+    "Titânio preto": "/products/colors/iphone-16-pro-blacktitanium-v2.webp",
+    "Titânio branco": "/products/colors/iphone-16-pro-whitetitanium-v2.webp"
+  },
+  "iPhone 16 Pro Max": {
+    "Titânio natural": "/products/colors/iphone-16-pro-max-naturaltitanium-v2.webp",
+    "Titânio deserto": "/products/colors/iphone-16-pro-max-deserttitanium-v2.webp",
+    "Titânio preto": "/products/colors/iphone-16-pro-max-blacktitanium-v2.webp",
+    "Titânio branco": "/products/colors/iphone-16-pro-max-whitetitanium-v2.webp"
+  },
+  "iPhone 18 Pro": {
+    "Bordô": "/products/colors/iphone-18-pro-burgundy-v2.webp",
+    "Glacial": "/products/colors/iphone-18-pro-glacier-v2.webp",
+    "Prateado": "/products/colors/iphone-18-pro-silver-v2.webp",
+    "Preto": "/products/colors/iphone-18-pro-black-v2.webp"
+  },
+  "iPhone 18 Pro Max": {
+    "Bordô": "/products/colors/iphone-18-pro-max-burgundy-v2.webp",
+    "Glacial": "/products/colors/iphone-18-pro-max-glacier-v2.webp",
+    "Prateado": "/products/colors/iphone-18-pro-max-silver-v2.webp",
+    "Preto": "/products/colors/iphone-18-pro-max-black-v2.webp"
+  },
+  "Apple Watch SE 2": {
+    "Estelar": "/products/colors/apple-watch-se-2-estelar-band-v3.webp",
+    "Meia-noite": "/products/colors/apple-watch-se-2-meia-noite-band-v3.webp",
+    "Azul": "/products/colors/apple-watch-se-2-prateado-band-v3.webp"
+  },
+  "Apple Watch Series 9": {
+    "Estelar": "/products/colors/apple-watch-series-9-estelar-band-v3.webp",
+    "Meia-noite": "/products/colors/apple-watch-series-9-meia-noite-band-v3.webp",
+    "Preto": "/products/colors/apple-watch-series-9-grafite-band-v3.webp",
+    "Azul": "/products/colors/apple-watch-series-9-prateado-band-v3.webp",
+    "Rosa": "/products/colors/apple-watch-series-9-rosa-band-v3.webp",
+    "Argila": "/products/colors/apple-watch-series-9-dourado-band-v3.webp",
+    "Vermelho": "/products/colors/apple-watch-series-9-vermelho-band-v3.webp"
+  },
+  "Apple Watch Series 10": {
+    "Preto · caixa preta": "/products/colors/apple-watch-series-10-preto-brilhante-band-v3.webp",
+    "Rosa": "/products/colors/apple-watch-series-10-ouro-rosa-band-v3.webp",
+    "Cinza": "/products/colors/apple-watch-series-10-natural-band-v3.webp",
+    "Azul": "/products/colors/apple-watch-series-10-prateado-band-v3.webp",
+    "Preto · caixa ardósia": "/products/colors/apple-watch-series-10-ardosia-band-v3.webp",
+    "Estelar": "/products/colors/apple-watch-series-10-dourado-band-v3.webp"
+  },
+  "Apple Watch Ultra 2": {
+    "Branco": "/products/colors/apple-watch-ultra-2-natural-band-v3.webp",
+    "Preto": "/products/colors/apple-watch-ultra-2-preto-band-v3.webp"
+  }
+}

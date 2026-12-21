@@ -65,7 +65,7 @@ export async function POST(request: Request) {
         "Content-Type": "application/json",
         Authorization: "Bearer " + token,
         "User-Agent":
-          "ZenatoCell (" + (process.env.MELHOR_ENVIO_EMAIL || "contato@zenatocell.com.br") + ")",
+          "Áuria Mobile (" + (process.env.MELHOR_ENVIO_EMAIL || "contato@auriamobile.example") + ")",
       },
       body: JSON.stringify({
         from: { postal_code: originCep },

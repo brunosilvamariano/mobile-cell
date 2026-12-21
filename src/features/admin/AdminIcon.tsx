@@ -1,5 +1,8 @@
 export default function AdminIcon({ name }: { name: string }) {
   const paths: Record<string, string> = {
+    image: "M3 3h18v18H3zM3 16l5-5 5 5 3-3 5 5M16 7h.01",
+    logout: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
+    customers: "M20 21v-2a7 7 0 0 0-14 0v2M17 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M3 8v6M0 11h6",
     branding: "m12 3 9 5v8l-9 5-9-5V8l9-5ZM12 3v18M3 8l9 5 9-5",
     upload: "M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6",
     lock: "M6 10h12v11H6zM8 10V6a4 4 0 0 1 8 0v4M12 14v3",

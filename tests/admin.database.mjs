@@ -28,6 +28,9 @@ await db.exec(
     "utf8",
   ),
 );
+await db.exec(fs.readFileSync(root + "/supabase/migrations/005_product_colors.sql", "utf8"));
+await db.exec(fs.readFileSync(root + "/supabase/migrations/006_product_color_photos.sql", "utf8"));
+await db.exec(fs.readFileSync(root + "/supabase/migrations/007_battery_health.sql", "utf8"));
 const owner = "00000000-0000-4000-8000-000000000001",
   staff = "00000000-0000-4000-8000-000000000002",
   outsider = "00000000-0000-4000-8000-000000000003";
@@ -555,5 +558,78 @@ await rejects(
   ["Cliente QA", "00000000000", ""],
   "missing order items rejected",
 );
+await db.query("select public.save_product($1::jsonb)", [JSON.stringify({...qaProduct, colors:["Azul", "Preto", "Azul"]})]);
+ok((await db.query("select colors from public.products where id='qa-device'")).rows[0].colors.length === 2, "color preferences saved and deduplicated");
+await saveQA();
+ok((await db.query("select colors from public.products where id='qa-device'")).rows[0].colors.length === 2, "legacy product update preserves colors");
+await rejects("select public.save_product($1::jsonb)", [JSON.stringify({...qaProduct, colors:[null]})], "null color rejected");
+await rejects("select public.save_product($1::jsonb)", [JSON.stringify({...qaProduct, colors:[" "]})], "blank color rejected");
+await rejects("select public.save_product($1::jsonb)", [JSON.stringify({...qaProduct, colors:"Azul"})], "non-array colors rejected");
+await db.exec("reset role; set role anon");
+ok((await db.query("select colors from public.store_products where id='qa-device'")).rows[0].colors.length === 2, "public product view exposes color choices");
+await identity(owner);
+await db.query("select public.save_product($1::jsonb)", [JSON.stringify({...qaProduct,color_photos:{Azul:'https://example.com/blue.webp'}})]);
+ok((await db.query("select color_photos from public.products where id='qa-device'")).rows[0].color_photos.Azul === 'https://example.com/blue.webp', "per-color photo saved");
+await saveQA();
+ok((await db.query("select color_photos from public.products where id='qa-device'")).rows[0].color_photos.Azul === 'https://example.com/blue.webp', "legacy update preserves color photos");
+await rejects("select public.save_product($1::jsonb)", [JSON.stringify({...qaProduct,color_photos:[]})], "color photos must be an object");
+await rejects("select public.save_product($1::jsonb)", [JSON.stringify({...qaProduct,color_photos:{Azul:'javascript:alert(1)'}})], "invalid color photo URL rejected");
+await rejects("select public.save_product($1::jsonb)", [JSON.stringify({...qaProduct,color_photos:{Azul:null}})], "null color photo URL rejected");
+await db.query("select public.save_product($1::jsonb)", [JSON.stringify({...qaProduct,battery_health:89})]);
+ok((await db.query("select battery_health from public.products where id='qa-device'")).rows[0].battery_health === 89, "measured battery health saved");
+await saveQA();
+ok((await db.query("select battery_health from public.products where id='qa-device'")).rows[0].battery_health === 89, "legacy save preserves battery health");
+for(const battery_health of [-1,101,89.5,"90",true]) await rejects("select public.save_product($1::jsonb)",[JSON.stringify({...qaProduct,battery_health})],"invalid battery health rejected: "+battery_health);
+await db.exec("reset role; set role anon");
+ok((await db.query("select battery_health from public.store_products where id='qa-device'")).rows[0].battery_health === 89, "public view exposes battery health");
+await identity(owner);
+await db.query("select public.save_product($1::jsonb)", [JSON.stringify({...qaProduct,battery_health:null})]);
+ok((await db.query("select battery_health from public.products where id='qa-device'")).rows[0].battery_health === null, "unverified battery health can be cleared");
+await db.exec("reset role");
+await db.exec(fs.readFileSync(root + "/supabase/migrations/008_individual_sellers.sql", "utf8"));
+const staffTwo="00000000-0000-4000-8000-000000000004";
+await db.query("insert into auth.users(id,email) values($1,'seller-two@test.invalid')",[staffTwo]);
+await identity(owner);
+await db.query("select public.configure_member('staff@test.invalid','Ana Vendedora','staff',true)");
+await db.query("select public.configure_member('seller-two@test.invalid','Bia Vendedora','staff',true)");
+await db.query("select public.adjust_stock('qa-device',10,'Entrada para testar equipe')");
+await identity(staff);
+const ownOrder=await createQA();
+ok((await db.query("select created_by,seller_name from public.orders where id=$1",[ownOrder])).rows[0].created_by===staff,"seller identity assigned from session");
+ok((await db.query("select seller_name from public.orders where id=$1",[ownOrder])).rows[0].seller_name==='Ana Vendedora',"seller name recorded automatically");
+ok((await db.query("select count(*)::int as n from public.order_events where order_id=$1",[ownOrder])).rows[0].n===1,"order creation has immutable history");
+await identity(staffTwo);
+const otherOrder=await createQA();
+ok((await db.query("select * from public.orders where id=$1",[ownOrder])).rows.length===0,"second seller cannot read first seller customer details");
+ok((await db.query("select * from public.order_events where order_id=$1",[ownOrder])).rows.length===0,"second seller cannot read first seller history");
+ok((await db.query("select * from public.staff_order_items where order_id=$1",[ownOrder])).rows.length===0,"second seller cannot read first seller items");
+await rejects("select public.transition_order($1,'confirmed')",[ownOrder],"second seller cannot change first seller order");
+await rejects("select public.adjust_stock('qa-device',1,'Unauthorized manual change')",[],"seller cannot manually change shared stock");
+ok((await db.query("select * from public.products")).rows.length===0,"seller cannot read private product costs");
+ok((await db.query("select * from public.staff_products")).rows.every(p=>Number(p.cost)===0),"seller catalog view contains no private costs");
+ok((await db.query("select * from public.order_items")).rows.length===0,"seller cannot read raw cost snapshots");
+ok((await db.query("select * from public.staff_order_items where order_id=$1",[otherOrder])).rows.every(i=>Number(i.unit_cost)===0),"seller item view hides purchase costs");
+ok((await db.query("select * from public.members")).rows.length===1,"seller cannot list colleague accounts");
+await rejects("select public.configure_member('staff@test.invalid','Changed','owner',true)",[],"seller cannot grant access or change colleague identity");
+await db.query("select public.transition_order($1,'confirmed')",[otherOrder]);
+ok((await db.query("select actor_name,status from public.order_events where order_id=$1 and status='confirmed'",[otherOrder])).rows[0].actor_name==='Bia Vendedora',"own order changes identify the real actor");
+await identity(owner);
+ok((await db.query("select * from public.orders where id in ($1,$2)",[ownOrder,otherOrder])).rows.length===2,"manager can read both sellers customers");
+await db.query("select public.transition_order($1,'paid')",[otherOrder]);
+ok((await db.query("select seller_name from public.orders where id=$1",[otherOrder])).rows[0].seller_name==='Bia Vendedora',"manager payment preserves original salesperson");
+await db.query("select public.configure_member('seller-two@test.invalid','Bia Silva','staff',true)");
+ok((await db.query("select seller_name from public.orders where id=$1",[otherOrder])).rows[0].seller_name==='Bia Vendedora',"renaming member preserves sale attribution snapshot");
+await rejects("update public.orders set created_by=$1 where id=$2",[owner,otherOrder],"direct authorship tampering denied");
+await rejects("update public.order_events set actor_name='Forged' where order_id=$1",[otherOrder],"direct history tampering denied");
+await identity(outsider);
+await rejects("select public.configure_member('staff@test.invalid','Ana','owner',true)",[],"owner cannot promote staff into management");
+await db.query("select public.configure_member('staff@test.invalid','Ana Vendedora','staff',false)");
+await identity(staff);
+ok((await db.query("select * from public.orders")).rows.length===0,"suspended seller loses customer access");
+ok((await db.query("select * from public.staff_products")).rows.length===0,"suspended seller loses catalog view access");
+await rejects("select public.create_order($1,$2,$3,$4::jsonb)",["Customer","47900000000","",JSON.stringify([{product_id:"qa-device",quantity:1}])],"suspended seller cannot record sales");
+await db.exec("reset role;set role anon");
+await rejects("select * from public.staff_products",[],"anonymous cannot read internal catalog");
+await rejects("select * from public.order_events",[],"anonymous cannot read customer history");
 console.log(assertions + " database assertions passed");
 await db.close();

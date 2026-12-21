@@ -6,6 +6,7 @@ import type {
   Entry,
   Movement,
   OrderItem,
+  OrderEvent,
 } from "@/features/admin/types";
 type Table<T> = {
   Row: T;
@@ -19,18 +20,22 @@ export type Database = {
       store_branding: Table<BrandRow>;
       products: Table<AdminProduct>;
       order_items: Table<OrderItem>;
+      order_events: Table<OrderEvent>;
       members: Table<Member>;
       orders: Table<Order>;
       financial_entries: Table<Entry>;
       stock_movements: Table<Movement>;
     };
     Views: {
+      staff_products: { Row: AdminProduct; Relationships: [] };
+      staff_order_items: { Row: OrderItem; Relationships: [] };
       store_products: {
-        Row: Omit<AdminProduct, "description" | "cost" | "stock" | "active">;
+        Row: Omit<AdminProduct, "cost" | "stock" | "active">;
         Relationships: [];
       };
     };
     Functions: {
+      configure_member: { Args: {p_email:string;p_display_name:string;p_role:string;p_active:boolean}; Returns: undefined };
       save_branding: {
         Args: { p_display_name: string; p_logo_path: string | null };
         Returns: undefined;

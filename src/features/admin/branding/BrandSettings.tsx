@@ -93,7 +93,7 @@ export default function BrandSettings() {
             <img
               src={
                 preview ||
-                (original ? "/zenatocell/zenatocell.svg" : brand.logoUrl)
+                (original ? "/auria-mobile/icon.svg" : brand.logoUrl)
               }
               alt="Prévia da logo da loja"
             />
