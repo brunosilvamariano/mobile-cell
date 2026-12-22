@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { CartProvider } from "@/components/cart/CartProvider";
 import "@/styles/store.css";
+import "@/styles/store-header.css";
 
 export const metadata: Metadata = {
   icons: { icon: { url: "/auria-mobile/icon.svg", type: "image/svg+xml" } },

@@ -87,7 +87,8 @@ export default function Storefront({ products, detailSlug, initialVariant, initi
         Ir para o catálogo
       </Link>
       <SiteHeader
-        category={category}
+        category={detailGroup?.category ?? category}
+        isProductPage={Boolean(detailGroup)}
         query={query}
         setQuery={setQuery}
         setCategory={setCategory}

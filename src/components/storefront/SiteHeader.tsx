@@ -1,9 +1,27 @@
 "use client";
-import { useRef } from "react";
 import Link from "next/link";
-import { instagram } from "@/config/store";
-import { Icon, InstagramIcon } from "@/components/ui/Icons";
-const categories = ["Todos", "Lacrado", "Seminovo", "Apple Watch"];
+import { instagram, phone } from "@/config/store";
+import { Icon } from "@/components/ui/Icons";
+
+function WhatsAppIcon() {
+  return (
+    <svg
+      width="28"
+      height="28"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.4-4.7a8.5 8.5 0 1 1 16.1-4.2Z" />
+      <path d="m8.3 7.5 1.3-.3 1.2 2.6-1.1 1a7.2 7.2 0 0 0 3.5 3.2l1-1.2 2.5 1.2-.3 1.4c-.2 1-1.3 1.5-2.2 1.2a11.2 11.2 0 0 1-7-6.8c-.3-1 .2-2.1 1.1-2.3Z" />
+    </svg>
+  );
+}
+
 export function SiteHeader({
   category,
   query,
@@ -13,6 +31,7 @@ export function SiteHeader({
   openCart,
   count,
   scrollCatalog,
+  isProductPage = false,
 }: {
   category: string;
   query: string;
@@ -22,20 +41,25 @@ export function SiteHeader({
   openCart: () => void;
   count: number;
   scrollCatalog: () => void;
+  isProductPage?: boolean;
 }) {
-  const categoryMenu = useRef<HTMLDetailsElement>(null);
+  const whatsapp = "https://wa.me/" + phone;
+  function resetHome() {
+    if (isProductPage) return;
+    setCategory("Todos");
+    setQuery("");
+    window.scrollTo({ top: 0 });
+  }
   return (
     <>
-      <div className="top">
+      <div className="top store-top">
         <div className="wrap">
           <span className="top-label">
-            <Icon kind="bag" /> Loja em Joinville, SC
-          </span>
-          <span className="top-catalog">
-            iPhones e acessórios{" "}
-            <Link href="/#catalogo">
-              Ver catálogo <span aria-hidden="true">↗</span>
-            </Link>
+            <svg width="16" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
+              <circle cx="12" cy="10" r="2.5" />
+            </svg>
+            Loja em Joinville, SC
           </span>
           <a
             href={instagram}
@@ -43,12 +67,17 @@ export function SiteHeader({
             rel="noreferrer"
             className="instagram-link"
           >
-            <InstagramIcon /> Instagram
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="5" />
+              <circle cx="12" cy="12" r="4" />
+              <circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none" />
+            </svg>
+            <span>Instagram</span>
           </a>
         </div>
       </div>
-      <header className="wrap masthead" id="inicio">
-        <Link className="brand" href="/">
+      <header className="wrap masthead store-masthead" id="inicio">
+        <Link className="brand" href="/" onNavigate={resetHome}>
           <img
             src="/auria-mobile/logo.svg"
             alt="Áuria Mobile"
@@ -73,98 +102,60 @@ export function SiteHeader({
               setCategory("Todos");
             }}
           />
-          <button aria-label="Buscar">
+          <button type="submit" aria-label="Buscar">
             <Icon kind="search" />
           </button>
         </form>
-        <button
-          className="cart-button"
-          aria-label={"Seu carrinho, " + count + " itens"}
-          onClick={() => openCart()}
-        >
-          <span>
-            <Icon kind="bag" />
-            <b>{count}</b>
-          </span>{" "}
-          Seu carrinho
-        </button>
+        <div className="header-actions">
+          <a
+            className="mobile-whatsapp"
+            href={whatsapp}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Fale com a Áuria Mobile pelo WhatsApp"
+          >
+            <WhatsAppIcon />
+          </a>
+          <button
+            className="cart-button"
+            type="button"
+            aria-label={"Seu carrinho, " + count + " itens"}
+            onClick={openCart}
+          >
+            <span className="cart-icon">
+              <Icon kind="bag" />
+              <b>{count}</b>
+            </span>
+            <span className="cart-label">Seu carrinho</span>
+          </button>
+        </div>
       </header>
-      <nav className="nav" aria-label="Menu principal">
+      <nav className="nav store-nav" aria-label="Menu principal">
         <div className="wrap nav-inner">
-          <details ref={categoryMenu}>
-            <summary>
-              <Icon kind="grid" /> Todas as categorias
-            </summary>
-            <div className="category-menu">
-              {categories.map((item) => (
-                <button key={item} onClick={() => filter(item)}>
-                  {item}
-                </button>
-              ))}
-            </div>
-          </details>
-          <details className="mobile-menu">
-            <summary aria-label="Abrir menu">
-              <svg
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-hidden="true"
-              >
-                <path d="M3 6h18M3 12h18M3 18h18" />
-              </svg>
-            </summary>
-            <div
-              className="category-menu"
-              onClick={(event) => {
-                const menu = event.currentTarget.closest("details");
-                if (menu) menu.open = false;
-              }}
-            >
-              <Link href="/">Início</Link>
-              <button
-                aria-pressed={category === "Lacrado"}
-                onClick={() => filter("Lacrado")}
-              >
-                Lacrados
-              </button>
-              <button
-                aria-pressed={category === "Seminovo"}
-                onClick={() => filter("Seminovo")}
-              >
-                Seminovos
-              </button>
-              <button
-                aria-pressed={category === "Apple Watch"}
-                onClick={() => filter("Apple Watch")}
-              >
-                Apple Watch
-              </button>
-            </div>
-          </details>
           <div className="nav-links">
             <Link
               href="/"
-              aria-current={category === "Todos" ? "page" : undefined}
+              onNavigate={resetHome}
+              aria-current={!isProductPage && category === "Todos" ? "page" : undefined}
             >
               Início
             </Link>
             <button
+              type="button"
               aria-pressed={category === "Lacrado"}
               onClick={() => filter("Lacrado")}
             >
-              Lacrados
+              iPhones lacrados
             </button>
             <button
+              type="button"
               aria-pressed={category === "Seminovo"}
               onClick={() => filter("Seminovo")}
             >
               Seminovos
             </button>
             <button
+              type="button"
               aria-pressed={category === "Apple Watch"}
               onClick={() => filter("Apple Watch")}
             >
@@ -172,24 +163,17 @@ export function SiteHeader({
             </button>
           </div>
           <a
-            className="contact-link nav-phone"
-            href="tel:+5547991597258"
-            aria-label="Ligar para a Áuria Mobile no (47) 99159-7258"
+            className="nav-contact"
+            href={whatsapp}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Fale com a Áuria Mobile pelo WhatsApp no (47) 99159-7258"
           >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M22 16.9v3a2 2 0 0 1-2.2 2 18 18 0 0 1-7.9-2.8 18 18 0 0 1-5.5-5.5 18 18 0 0 1-2.8-7.9A2 2 0 0 1 5.6 3h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.6 2L9.2 11a14 14 0 0 0 5.5 5.5l1.3-1.3a2 2 0 0 1 2-.6l2.3.4a2 2 0 0 1 1.7 1.9Z" />
-            </svg>
-            <span>(47) 99159-7258</span>
+            <WhatsAppIcon />
+            <span className="nav-contact-copy">
+              <strong>Fale com a loja</strong>
+              <small>(47) 99159-7258</small>
+            </span>
           </a>
         </div>
       </nav>
