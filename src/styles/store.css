@@ -2991,12 +2991,12 @@ footer .footer-banner-actions > a.red:hover {
 .card-color-swatches { border: 0; padding: 0; margin: 0; min-width: 0; }
 .card-color-swatches legend { padding: 0; margin-bottom: 6px; color: #66768a; font-size: .72rem; }
 .card-color-swatches legend span { color: #293e55; margin-left: 7px; }
-.card-swatch-options { display: flex; flex-wrap: wrap; gap: 4px; }
+.card-swatch-options { display: flex; flex-wrap: wrap; gap: 2px; }
 .catalog-card .product-info .card-swatch-options button {
-  display: grid; place-items: center; width: 36px; height: 36px; min-height: 36px;
+  display: grid; place-items: center; width: 32px; height: 32px; min-height: 32px;
   padding: 0; border: 1px solid transparent; border-radius: 50%; background: transparent;
 }
-.card-swatch-options button i { width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 1px #00000016; }
+.card-swatch-options button i { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px #00000016; }
 .catalog-card .product-info .card-swatch-options button[aria-pressed="true"] { border-color: #293e55; }
 .card-swatch-options button:hover { outline: 1px solid #c6cfda; outline-offset: -1px; }
 .catalog-card .product-info .card-color-any { min-height: 28px; padding: 3px 0; margin-top: 3px; background: transparent; border: 0; color: #7b8798; font-size: .68rem; text-decoration: underline; text-underline-offset: 3px; }
