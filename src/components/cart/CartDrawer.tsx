@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import type { Product } from "@/data/catalog";
 import { phone } from "@/config/store";
 import { money } from "@/lib/format";
-import { Icon } from "@/components/ui/Icons";
+import { Icon, WhatsAppIcon } from "@/components/ui/Icons";
 import { ShippingQuote, type Shipping } from "@/components/cart/ShippingQuote";
 import { CheckoutForm } from "@/components/cart/CheckoutForm";
 import { addressLines, type Customer } from "@/lib/order";
@@ -41,22 +41,6 @@ function Arrow() {
       aria-hidden="true"
     >
       <path d="M5 12h14m-6-6 6 6-6 6" />
-    </svg>
-  );
-}
-function WhatsApp() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="m4 20 1-4a9 9 0 1 1 3 3Z" />
-      <path d="M9 7c-2 2 3 7 5 7l2-2-3-1-1 1-2-2 1-1Z" />
     </svg>
   );
 }
@@ -267,7 +251,7 @@ export function CartDrawer({
                 onSelect={setShipping}
               />
               <div className="pc-support">
-                <WhatsApp />
+                <WhatsAppIcon />
                 <p>
                   <strong>Um atendimento para cada escolha.</strong>
                   <span>
@@ -415,7 +399,7 @@ export function CartDrawer({
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <WhatsApp />
+                  <WhatsAppIcon />
                   <span>
                     <small>ÚLTIMO PASSO</small>Enviar pedido pelo WhatsApp
                   </span>
@@ -443,7 +427,7 @@ export function CartDrawer({
             </>
           ) : (
             <div className="pc-empty-footer">
-              <WhatsApp />
+              <WhatsAppIcon />
               <div>
                 <strong>Escolha no site. Combine com a loja.</strong>
                 <p>Atendimento e finalização pelo WhatsApp.</p>

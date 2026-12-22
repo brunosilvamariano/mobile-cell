@@ -1,26 +1,7 @@
 "use client";
 import Link from "next/link";
 import { instagram, phone } from "@/config/store";
-import { Icon } from "@/components/ui/Icons";
-
-function WhatsAppIcon() {
-  return (
-    <svg
-      width="28"
-      height="28"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.4-4.7a8.5 8.5 0 1 1 16.1-4.2Z" />
-      <path d="m8.3 7.5 1.3-.3 1.2 2.6-1.1 1a7.2 7.2 0 0 0 3.5 3.2l1-1.2 2.5 1.2-.3 1.4c-.2 1-1.3 1.5-2.2 1.2a11.2 11.2 0 0 1-7-6.8c-.3-1 .2-2.1 1.1-2.3Z" />
-    </svg>
-  );
-}
+import { Icon, WhatsAppIcon } from "@/components/ui/Icons";
 
 export function SiteHeader({
   category,
