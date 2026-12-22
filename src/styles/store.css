@@ -2898,39 +2898,38 @@ footer .footer-banner-actions > a.red:hover {
 .catalog-card .product-identity h3 a { color: inherit; }
 .variant-options, .color-options { display: flex; flex-wrap: wrap; gap: 8px; }
 .catalog-card .card-variants {
-  display: inline-flex; align-self: flex-start; align-items: stretch; flex-wrap: wrap;
-  width: fit-content; max-width: 100%; gap: 3px; padding: 3px;
-  border: 1px solid #d8e2ef; border-radius: 15px; background: #f3f6fa;
+  display: flex; align-self: flex-start; align-items: stretch; flex-wrap: wrap;
+  width: fit-content; max-width: 100%; gap: 8px 20px; margin: 0; padding: 0;
+  border: 0; background: transparent;
 }
 .catalog-card .card-variants button {
-  --variant-tint: #edf3fc; --variant-ink: #526b8a;
-  --variant-active: #dce8f8; --variant-active-ink: #173e6b; --variant-ring: #8ba8cb;
-  display: inline-flex; align-items: center; justify-content: center; flex: 1 1 auto;
-  min-width: 82px; min-height: 36px; padding: 7px 13px;
-  border: 1px solid transparent; border-radius: 11px;
-  background: var(--variant-tint); color: var(--variant-ink);
-  font-size: .75rem; font-weight: 600; line-height: 1.3; text-align: center;
-  font-variant-numeric: tabular-nums; white-space: normal;
-  transition: background-color .18s, border-color .18s, box-shadow .18s;
+  --variant-ink: #526b8a; --variant-active-ink: #173e6b; --variant-accent: #50779f;
+  position: relative; display: inline-flex; align-items: baseline; justify-content: center;
+  flex: 1 1 auto; gap: 5px; min-width: 76px; min-height: 44px; padding: 6px 2px 11px;
+  border: 0; border-radius: 0; background: transparent; box-shadow: none;
+  color: var(--variant-ink); line-height: 1.2; text-align: center;
+  font-variant-numeric: tabular-nums; white-space: normal; transition: color .18s;
+}
+.catalog-card .card-variants .variant-value { font-size: 1.04rem; font-weight: 600; letter-spacing: -.04em; }
+.catalog-card .card-variants .variant-unit { font-size: .64rem; font-weight: 550; letter-spacing: .015em; }
+.catalog-card .card-variants button::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 2px; border-radius: 2px;
+  background: var(--variant-accent); opacity: 0; transition: opacity .18s;
 }
 .catalog-card .card-variants button:is([data-variant-label^="256"], [data-variant-label^="44 mm"], [data-variant-label^="45 mm"], [data-variant-label^="46 mm"]) {
-  --variant-tint: #f3eff9; --variant-ink: #766489;
-  --variant-active: #e9dff3; --variant-active-ink: #563e70; --variant-ring: #b29bc8;
+  --variant-ink: #766489; --variant-active-ink: #563e70; --variant-accent: #9274a5;
 }
 .catalog-card .card-variants button:is([data-variant-label^="512"], [data-variant-label^="49 mm"]) {
-  --variant-tint: #f7f0e6; --variant-ink: #88714f;
-  --variant-active: #f1e4ce; --variant-active-ink: #6b502a; --variant-ring: #c4ac83;
+  --variant-ink: #7d6647; --variant-active-ink: #614723; --variant-accent: #9e7c46;
 }
 .catalog-card .card-variants button:is([data-variant-label^="1 TB"], [data-variant-label^="1024"]) {
-  --variant-tint: #edf4ef; --variant-ink: #607b69;
-  --variant-active: #dcebe1; --variant-active-ink: #365a45; --variant-ring: #94b29f;
+  --variant-ink: #58715f; --variant-active-ink: #365a45; --variant-accent: #719581;
 }
-.catalog-card .card-variants button:hover { background: var(--variant-active); color: var(--variant-active-ink); }
-.catalog-card .card-variants button[aria-pressed="true"] {
-  border-color: var(--variant-ring); background: var(--variant-active); color: var(--variant-active-ink);
-  font-weight: 750; box-shadow: 0 1px 4px #2036520d;
-}
-.catalog-card .card-variants button:focus-visible { outline: 2px solid var(--variant-ring); outline-offset: 2px; }
+.catalog-card .card-variants button:hover,
+.catalog-card .card-variants button[aria-pressed="true"] { color: var(--variant-active-ink); }
+.catalog-card .card-variants button[aria-pressed="true"] .variant-value { font-weight: 800; }
+.catalog-card .card-variants button[aria-pressed="true"]::after { opacity: 1; }
+.catalog-card .card-variants button:focus-visible { outline: 2px solid var(--variant-accent); outline-offset: 3px; border-radius: 4px; }
 .card-color-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; color: #68778b; font-size: .72rem; }
 .mini-swatches { display: inline-flex; padding-left: 2px; }
 .mini-swatches i { width: 16px; height: 16px; border: 2px solid #fff; outline: 1px solid #dfe3e9; margin-left: -2px; border-radius: 50%; }
@@ -2993,8 +2992,10 @@ footer .footer-banner-actions > a.red:hover {
 }
 @media (max-width: 640px) {
   .catalog-card .product-cover { border-radius: 18px; }
-  .catalog-card .card-variants { gap: 2px; padding: 3px; border-radius: 13px; }
-  .catalog-card .card-variants button { min-width: 0; min-height: 36px; padding: 7px; border-radius: 9px; font-size: .68rem; }
+  .catalog-card .card-variants { gap: 8px 16px; }
+  .catalog-card .card-variants button { min-width: 0; gap: 4px; padding: 6px 1px 10px; }
+  .catalog-card .card-variants .variant-value { font-size: .95rem; }
+  .catalog-card .card-variants .variant-unit { font-size: .6rem; }
   .product-cover-link { width: 28px; height: 28px; right: 10px; bottom: 10px; }
   .card-color-summary { gap: 7px; font-size: .65rem; }
   .catalog-card .product-options { padding: 10px; font-size: .73rem; gap: 5px; }
