@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { useState } from "react";
 import type { Product } from "@/data/catalog";
 import { phone } from "@/config/store";
@@ -7,6 +7,14 @@ import { Icon } from "@/components/ui/Icons";
 import { useCart } from "@/components/cart/CartProvider";
 import { money } from "@/lib/format";
 import { cartKey, changeCartQuantity, batteryHealthLabel, colorDescription, colorHex, colorPhotoMap, photosForColor, productColors, startingVariant, variantLabel, type ProductGroup } from "@/lib/product-models";
+
+function ProductLinkHint({ cover = false }: { cover?: boolean }) {
+  const { pending } = useLinkStatus();
+  return <span className={"product-link-hint" + (cover ? " product-cover-link" : "")} data-pending={pending} role="status">
+    {cover && <span className="product-link-arrow" aria-hidden="true">↗</span>}
+    <span className="product-link-status">{pending ? "Abrindo detalhes do produto…" : ""}</span>
+  </span>;
+}
 
 export function ProductCard({ group, animate = false, onAdd, ready }: { group: ProductGroup; animate?: boolean; onAdd: (product: Product, color: string, quantity: number) => void; ready: boolean }) {
   const [selectedId, setSelectedId] = useState(startingVariant(group).id);
@@ -27,12 +35,12 @@ export function ProductCard({ group, animate = false, onAdd, ready }: { group: P
     <article className="catalog-card" style={animate ? {viewTransitionName: "catalog-" + group.slug} : undefined}>
       <Link href={detailsHref} className="product-thumbnail product-cover" aria-label={"Ver detalhes de " + group.name + " " + group.category}>
         <img src={photo} alt={group.name + (hasColorPhoto ? " · " + selectedColor : " · imagem de referência do modelo")} width={1200} height={750} loading="lazy" />
-        <span className="product-cover-link" aria-hidden="true">↗</span>
+        <ProductLinkHint cover />
       </Link>
       <div className="product-info">
         <div className="product-identity">
           <div className="product-labels"><span className="product-condition" data-condition={group.category}>{group.category}</span><span className="product-specification">{group.variants.length > 1 ? group.variants.length + " opções" : variantLabel(product)}</span></div>
-          <h3><Link href={detailsHref}>{group.name}</Link></h3>
+          <h3><Link href={detailsHref}>{group.name}<ProductLinkHint /></Link></h3>
         </div>
         <div className="card-variants" role="group" aria-label={"Versões de " + group.name}>
           {group.variants.map(variant => {
