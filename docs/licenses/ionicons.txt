@@ -1,9 +1,9 @@
-Bootstrap Icons — WhatsApp SVG
-Source: https://github.com/twbs/icons/blob/main/icons/whatsapp.svg
+Ionicons — WhatsApp and shopping bag via React Icons
+Source: https://github.com/ionic-team/ionicons
 
 The MIT License (MIT)
 
-Copyright (c) 2019-2024 The Bootstrap Authors
+Copyright (c) 2015-present Ionic (http://ionic.io/)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
