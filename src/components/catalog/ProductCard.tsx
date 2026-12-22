@@ -33,7 +33,6 @@ export function ProductCard({ group, animate = false, onAdd, ready }: { group: P
         <div className="product-identity">
           <div className="product-labels"><span className="product-condition" data-condition={group.category}>{group.category}</span><span className="product-specification">{group.variants.length > 1 ? group.variants.length + " opções" : variantLabel(product)}</span></div>
           <h3><Link href={detailsHref}>{group.name}</Link></h3>
-          <p className="product-description">{group.category === "Apple Watch" ? "Conexão e praticidade no seu pulso." : "Encontre a versão que combina com você."}</p>
         </div>
         <div className="card-variants" role="group" aria-label={"Versões de " + group.name}>
           {group.variants.map(variant => <button type="button" key={variant.id} aria-pressed={variant.id === product.id} onClick={() => setSelectedId(variant.id)}>{variantLabel(variant)}</button>)}

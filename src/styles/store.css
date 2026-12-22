@@ -2825,12 +2825,6 @@ footer .footer-banner-actions > a.red:hover {
   letter-spacing: -0.055em;
   line-height: 1.2;
 }
-.product-description {
-  margin: 0;
-  color: #5c728e;
-  font-size: 0.92rem;
-  line-height: 1.65;
-}
 .catalog-card .product-payment {
   border: 0;
   padding: 6px 0 0;
@@ -2869,10 +2863,6 @@ footer .footer-banner-actions > a.red:hover {
   }
   .product-labels {
     gap: 6px 8px;
-  }
-  .product-description {
-    font-size: 0.8rem;
-    line-height: 1.55;
   }
 }
 @media (max-width: 360px) {
@@ -3002,10 +2992,12 @@ footer .footer-banner-actions > a.red:hover {
 .catalog-card .product-info .card-color-any { min-height: 28px; padding: 3px 0; margin-top: 3px; background: transparent; border: 0; color: #7b8798; font-size: .68rem; text-decoration: underline; text-underline-offset: 3px; }
 .catalog-card .product-info .card-color-any[aria-pressed="true"] { color: #243b55; font-weight: 700; }
 .catalog-card .product-info .product-add {
-  display: inline-flex; align-items: center; justify-content: center; width: 100%;
+  display: inline-flex; align-items: center; justify-content: center;
   min-height: 46px; gap: 9px; border: 1px solid var(--ink); border-radius: 999px;
   padding: 11px 16px; color: var(--ink); background: transparent; font-size: .85rem; font-weight: 600;
 }
+.catalog-card .product-info .product-add,
+.catalog-card .product-info .card-quantity { width: min(100%, 360px); align-self: flex-start; }
 .catalog-card .product-info .product-add:hover:not(:disabled) { background: var(--ink); color: #fff; }
 .catalog-card .product-info .product-add svg { width: 18px; height: 18px; flex: none; }
 .card-choice-error { margin: 0; color: #a42438; font-size: .72rem; line-height: 1.5; }
