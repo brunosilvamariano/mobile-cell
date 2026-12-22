@@ -19,6 +19,7 @@ const fail = error => ({ data: null, error });
 function harness(options = {}) {
   const events = [];
   let member = options.existingMember ?? null;
+  let foreignMember = null;
   let createdInput;
   let reads = 0;
   let ownReads = 0;
@@ -66,6 +67,7 @@ function harness(options = {}) {
     async rpc(name, args) {
       record('membership.write', { name, args });
       rpcAttempted = true;
+      if (options.linkOtherStoreDuringRpc) foreignMember = { store_id: 'another-store', user_id: freshId, email: input.email, role: 'owner', active: true };
       if (Object.hasOwn(options, 'managerAfterRpc')) currentManager = options.managerAfterRpc;
       if (options.rpcError) return fail({ message: options.rpcError });
       if (options.rpcThrowBefore) throw new Error('Permission revoked while request was running');
@@ -96,7 +98,9 @@ function harness(options = {}) {
       },
       async deleteUser(id) {
         record('auth.delete', id);
-        return options.deleteError ? fail({ message: 'Cleanup unavailable' }) : ok({ user: null });
+        if (options.deleteError) return fail({ message: 'Cleanup unavailable' });
+        foreignMember = null;
+        return ok({ user: null });
       },
     } },
     from(table) {
@@ -107,6 +111,7 @@ function harness(options = {}) {
   return {
     events,
     get member() { return member; },
+    get foreignMember() { return foreignMember; },
     dependencies: {
       config: { url: 'https://test.supabase.invalid', publicKey: 'public-test-key', secretKey: 'secret-test-key', ...options.config },
       createUserClient(url, key, token) { record('client.caller', { url, key, token }); return caller; },
@@ -149,7 +154,7 @@ async function run(options = {}, body = input, requestOptions = {}) {
 }
 const named = (r, name) => r.events.filter(event => event.name === name);
 const noWrites = r => assert.equal(r.events.some(event => ['client.admin', 'auth.create', 'membership.write', 'auth.delete'].includes(event.name)), false);
-const deletedFreshOnly = r => assert.deepEqual(named(r, 'auth.delete').map(event => event.value), [freshId]);
+const preserved = r => { assert.equal(named(r, 'auth.delete').length, 0); assert.equal(r.body.code, 'ACCESS_SETUP_PENDING'); };
 let checked = 0;
 async function test(name, callback) {
   try { await callback(); checked++; }
@@ -245,11 +250,12 @@ await test('Auth weak-password and throttling errors are mapped without raw deta
   }
   const r = await run({ createThrows: 'RAW_ERROR_MARKER ' + password }); assert.equal(r.status, 502); assert.equal(named(r, 'auth.delete').length, 0);
 });
-await test('failed caller RPC with still-active manager cleans only its new UUID', async () => {
+await test('failed caller RPC preserves the global Auth identity for explicit recovery', async () => {
   const r = await run({ rpcError: 'RAW_ERROR_MARKER database write rejected' });
-  assert.equal(r.status, 502); assert.equal(named(r, 'membership.write').length, 1); deletedFreshOnly(r);
-  assert.equal(named(r, 'caller.own.read').length, 2, 'recheck manager before interpreting RLS absence');
-  assert.match(r.body.error, /Nenhuma conta foi mantida/);
+  assert.equal(r.status, 502); assert.equal(named(r, 'membership.write').length, 1); preserved(r);
+  assert.equal(named(r, 'caller.own.read').length, 1, 'a local membership recheck cannot justify deleting a global identity');
+  assert.match(r.body.error, /central de gestão/);
+  assert.ok(!r.body.error.includes('Nenhuma conta foi mantida'));
 });
 await test('suspension or demotion masking membership prevents cleanup before or after commit', async () => {
   for (const managerAfterRpc of [
@@ -261,7 +267,7 @@ await test('suspension or demotion masking membership prevents cleanup before or
       const r = await run({ managerAfterRpc, ...failure });
       assert.equal(r.status, 502); assert.match(r.body.error, /antes de tentar novamente/);
       assert.equal(named(r, 'auth.delete').length, 0);
-      assert.equal(named(r, 'caller.own.read').length, 2);
+      assert.equal(named(r, 'caller.own.read').length, 1);
       if (failure.rpcThrowAfter) assert.equal(r.member.user_id, freshId, 'committed row survives even when RLS hides it');
       else assert.equal(r.member, null);
     }
@@ -274,10 +280,10 @@ await test('superadmin demoted to owner cannot cleanup a requested privileged ro
       rpcError: 'Permission changed',
     }, { ...input, role });
     assert.equal(r.status, 502); assert.equal(named(r, 'auth.delete').length, 0);
-    assert.equal(named(r, 'caller.own.read').length, 2);
+    assert.equal(named(r, 'caller.own.read').length, 1);
   }
 });
-await test('uncertain final caller permission prevents compensation', async () => {
+await test('failed local assignment never depends on an unsafe cleanup recheck', async () => {
   for (const failure of [{ recheckError: true }, { recheckThrows: true }]) {
     const r = await run({ rpcError: 'Write rejected', ...failure });
     assert.equal(r.status, 502); assert.equal(named(r, 'auth.delete').length, 0);
@@ -293,9 +299,11 @@ await test('failed postverification preserves the account and reports uncertaint
     assert.match(r.body.error, /antes de tentar novamente/);
   }
 });
-await test('cleanup failure does not claim account removal', async () => {
-  const r = await run({ rpcError: 'permission revoked', deleteError: true });
-  assert.equal(r.status, 502); deletedFreshOnly(r); assert.match(r.body.error, /antes de tentar novamente/);
+await test('a concurrent link in another store survives a failed legacy-store assignment', async () => {
+  const r = await run({ rpcError: 'permission revoked', linkOtherStoreDuringRpc: true });
+  assert.equal(r.status, 502); preserved(r); assert.match(r.body.error, /antes de tentar novamente/);
+  assert.deepEqual(r.foreignMember, { store_id: 'another-store', user_id: freshId, email: input.email, role: 'owner', active: true });
+  assert.equal(r.member, null, 'the legacy view still reports no membership in its own store');
   assert.ok(!r.body.error.includes('Nenhuma conta foi mantida'));
 });
 await test('preexisting membership is never overwritten or deleted by provisioning', async () => {
@@ -307,13 +315,13 @@ await test('uncertain preflight performs no assignment or compensation', async (
   const r = await run({ beforeReadError: true }); assert.equal(r.status, 502);
   for (const event of ['membership.write', 'auth.confirm', 'auth.delete']) assert.equal(named(r, event).length, 0);
 });
-await test('fresh Auth email mismatch cannot assign access and cleans only returned UUID', async () => {
+await test('fresh Auth email mismatch preserves the account without assigning access', async () => {
   const r = await run({ freshEmail: 'another@loja.com.br' });
-  assert.equal(r.status, 502); assert.equal(named(r, 'membership.write').length, 0); deletedFreshOnly(r);
+  assert.equal(r.status, 502); assert.equal(named(r, 'membership.write').length, 0); preserved(r);
 });
 await test('unavailable Auth identity cannot assign access', async () => {
   for (const options of [{ freshIdentityError: true }, { freshIdentityThrows: true }]) {
-    const r = await run(options); assert.equal(r.status, 502); assert.equal(named(r, 'membership.write').length, 0); deletedFreshOnly(r);
+    const r = await run(options); assert.equal(r.status, 502); assert.equal(named(r, 'membership.write').length, 0); preserved(r);
   }
 });
 await test('unexpected created UUID never permits modifying caller account', async () => {

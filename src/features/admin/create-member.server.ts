@@ -10,7 +10,7 @@ type Dependencies = {
   createAdminClient: (url: string, key: string) => Client;
 };
 const unavailable = "Não foi possível concluir o cadastro agora. Tente novamente em instantes.";
-const pending = "Não foi possível confirmar a liberação do acesso. Confira a equipe e fale com o responsável pelo sistema antes de tentar novamente.";
+const pending = "Não foi possível confirmar a liberação do acesso. Confira a equipe e fale com o responsável pelo sistema antes de tentar novamente. Se o login já existir, ele poderá ser vinculado pela central de gestão, preservando a senha.";
 const reply = (status: number, error?: string, code?: string) => Response.json(
   error ? { error, code } : { ok: true },
   { status, headers: { "Cache-Control": "no-store" } },
@@ -86,53 +86,42 @@ export async function handleCreateMember(request: Request, dependencies: Depende
     });
     if (created.error) {
       if (["email_exists", "user_already_exists"].includes(created.error.code || ""))
-        return reply(409, "Este e-mail já possui uma conta. Use outro e-mail ou peça ao responsável pelo sistema para conferir o acesso existente.");
+        return reply(409, "Este e-mail já possui uma conta. Peça ao responsável pelo sistema para conferir ou vincular o login existente pela central de gestão. A senha atual não será alterada.");
       if (created.error.code === "weak_password") return reply(422, "Escolha uma senha mais forte, com letras, números e símbolos.");
       if (created.error.status === 429) return reply(429, "Muitas tentativas. Aguarde um momento e tente novamente.");
       return reply(502, unavailable);
     }
     const newUser = created.data.user;
     // Never look up an existing Auth account by email, reset it or delete it on retry.
-    if (!newUser?.id || newUser.id === identity.data.user.id) return reply(502, pending);
+    if (!newUser?.id || newUser.id === identity.data.user.id) return reply(502, pending, "ACCESS_SETUP_PENDING");
     const findMember = () => caller.from("members").select("user_id,email,display_name,role,active")
       .eq("user_id", newUser.id).maybeSingle();
     const matches = (member: Pick<Member, "user_id" | "email" | "display_name" | "role" | "active">) =>
       member.user_id === newUser.id && member.email.toLowerCase() === input.email &&
       member.display_name === input.name && member.role === input.role && member.active;
     const before = await findMember();
-    if (before.error || before.data) return reply(502, pending);
+    if (before.error || before.data) return reply(502, pending, "ACCESS_SETUP_PENDING");
 
-    let assigned = false;
     try {
       const freshIdentity = await admin.auth.admin.getUserById(newUser.id);
       if (!freshIdentity.error && freshIdentity.data.user?.email?.toLowerCase() === input.email) {
         // Reuse database authorization at write time, including suspension/demotion.
         // Only this request's newly created account is eligible for this flow.
-        const result = await caller.rpc("configure_member", {
+        await caller.rpc("configure_member", {
           p_email: input.email, p_display_name: input.name, p_role: input.role, p_active: true,
         });
-        assigned = !result.error;
       }
     } catch { /* A lost response can follow a committed membership; verify below. */ }
 
     const verified = await findMember();
-    if (verified.error) return reply(502, pending);
-    if (verified.data) return matches(verified.data) ? reply(201) : reply(502, pending);
-    // A successful write followed by an absent row is ambiguous; preserve the account.
-    if (assigned) return reply(502, pending);
-    // RLS can hide the new row after the manager is suspended or demoted. Absence is
-    // conclusive only while the caller still has permission to see/manage this role.
-    const currentMembership = await caller.from("members").select("user_id,role,active")
-      .eq("user_id", identity.data.user.id).maybeSingle();
-    const currentManager = currentMembership.data;
-    if (currentMembership.error || !currentManager?.active ||
-      (currentManager.role !== "owner" && currentManager.role !== "superadmin") ||
-      (currentManager.role === "owner" && input.role !== "staff")) return reply(502, pending);
-    // Compensate only after confirmed visible absence, and only the UUID created here.
-    const removed = await admin.auth.admin.deleteUser(newUser.id);
-    return removed.error ? reply(502, pending) : reply(502, "Não foi possível liberar o acesso. Nenhuma conta foi mantida. Confira sua permissão e tente novamente.");
+    if (verified.error) return reply(502, pending, "ACCESS_SETUP_PENDING");
+    if (verified.data) return matches(verified.data) ? reply(201) : reply(502, pending, "ACCESS_SETUP_PENDING");
+    // A missing row in this store's members view cannot prove that a global Auth
+    // identity has no access elsewhere. Never delete it to compensate for a failed
+    // or uncertain local assignment, including concurrent links in another store.
+    return reply(502, pending, "ACCESS_SETUP_PENDING");
   } catch {
     // Do not forward Auth errors, request payloads or secrets to the client/logs.
-    return reply(502, pending);
+    return reply(502, pending, "ACCESS_SETUP_PENDING");
   }
 }
