@@ -35,7 +35,7 @@ export function ProductCard({ group, animate = false, onAdd, ready }: { group: P
           <h3><Link href={detailsHref}>{group.name}</Link></h3>
         </div>
         <div className="card-variants" role="group" aria-label={"Versões de " + group.name}>
-          {group.variants.map(variant => <button type="button" key={variant.id} aria-pressed={variant.id === product.id} onClick={() => setSelectedId(variant.id)}>{variantLabel(variant)}</button>)}
+          {group.variants.map(variant => <button type="button" key={variant.id} data-variant-label={variantLabel(variant)} aria-pressed={variant.id === product.id} onClick={() => setSelectedId(variant.id)}>{variantLabel(variant)}</button>)}
         </div>
         {colors.length > 0 && <fieldset className="card-color-swatches">
           <legend>{group.category === "Apple Watch" ? "Cor da pulseira" : "Cor"} <span>{selectedColor || "Escolha a sua"}</span></legend>
