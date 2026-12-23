@@ -109,7 +109,8 @@ export default function AdminApp() {
       setBusy(false);
     }
   }
-  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
+  function setSelectedOrder(order: Order | null) { setSelectedOrderId(order?.id ?? null); }
   async function addMember(input: NewMemberInput) {
     setBusy(true);
     setMessage("");
@@ -131,6 +132,7 @@ export default function AdminApp() {
   const rows = snapshot?.products || [];
   const orders = snapshot?.orders || [],
     entries = snapshot?.entries || [];
+  const selectedOrder = orders.find(order => order.id === selectedOrderId) ?? null;
   const revenue = entries
     .filter((entry) => entry.kind === "income")
     .reduce((sum, entry) => sum + entry.amount, 0);
@@ -265,7 +267,7 @@ export default function AdminApp() {
           onHistory={setHistoryProduct}
         />
       )}
-      {tab === "orders" && <OrdersPanel orders={orders} manager={canManage} busy={busy} onOpen={setSelectedOrder} onTransition={(id,status)=>void run("transition_order",{p_id:id,p_status:status})}/>}
+      {tab === "orders" && <OrdersPanel orders={orders} installments={snapshot?.installments || []} payments={snapshot?.payments || []} manager={canManage} busy={busy} onOpen={setSelectedOrder} onTransition={(id,status)=>void run("transition_order",{p_id:id,p_status:status})}/>}
       {tab === "customers" && <CustomersPanel orders={orders} manager={canManage} onOrder={setSelectedOrder}/>}
       {tab === "finance" && canManage && (
         <>
@@ -366,6 +368,8 @@ export default function AdminApp() {
       {selectedOrder && snapshot && (
         <OrderDetails
           order={selectedOrder}
+          manager={canManage}
+          onSaved={refresh}
           items={snapshot.items.filter(
             (item) => item.order_id === selectedOrder.id,
           )}
@@ -385,7 +389,7 @@ export default function AdminApp() {
           products={rows}
           member={snapshot?.member||null}
           onClose={() => setAction(null)}
-          onSaved={refresh}
+          onSaved={async orderId => { await refresh(); setSelectedOrderId(orderId); }}
         />
       )}
       {stockProduct !== undefined && canManage && (

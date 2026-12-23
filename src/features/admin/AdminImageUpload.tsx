@@ -1,7 +1,8 @@
 "use client";
 import AdminIcon from "./AdminIcon";
+import { PRODUCT_IMAGE_DIMENSION_HINT, PRODUCT_IMAGE_FORMAT_HINT } from "@/lib/product-standards";
 
-export default function AdminImageUpload({ label, hint = "JPG, PNG ou WebP · até 5 MB", disabled = false, compact = false, onFile }: {
+export default function AdminImageUpload({ label, hint = PRODUCT_IMAGE_FORMAT_HINT, disabled = false, compact = false, onFile }: {
   label: string;
   hint?: string;
   disabled?: boolean;
@@ -15,6 +16,6 @@ export default function AdminImageUpload({ label, hint = "JPG, PNG ou WebP · at
       event.target.value = "";
     }} />
     <span className="admin-image-upload-icon"><AdminIcon name="upload" /></span>
-    <span><strong>{label}</strong><small>{hint}</small></span>
+    <span><strong>{label}</strong><small>{hint}</small><small className="admin-image-dimension-hint">{PRODUCT_IMAGE_DIMENSION_HINT}</small></span>
   </label>;
 }

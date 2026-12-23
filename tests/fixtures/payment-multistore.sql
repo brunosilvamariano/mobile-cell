@@ -1,0 +1,60 @@
+-- Portable, data-free operational baseline for payment tests. These are the
+-- canonical 009 table changes and order authorization rules; no central users,
+-- credentials or customer records are copied into this fixture.
+CREATE TABLE public.stores(id uuid PRIMARY KEY,name text NOT NULL,active boolean NOT NULL DEFAULT true);
+CREATE FUNCTION public.legacy_store_id() RETURNS uuid LANGUAGE sql IMMUTABLE AS $$SELECT '00000000-0000-4000-8000-000000000001'::uuid$$;
+INSERT INTO public.stores(id,name) VALUES(public.legacy_store_id(),'Loja A'),('00000000-0000-4000-8000-000000000002','Loja B');
+ALTER TABLE public.members RENAME TO store_memberships;
+ALTER TABLE public.store_memberships ADD COLUMN store_id uuid NOT NULL DEFAULT public.legacy_store_id() REFERENCES public.stores(id);
+ALTER TABLE public.store_memberships DROP CONSTRAINT members_pkey;
+ALTER TABLE public.store_memberships ADD PRIMARY KEY(store_id,user_id);
+ALTER TABLE public.store_branding RENAME TO tenant_store_branding;
+ALTER TABLE public.tenant_store_branding ADD COLUMN store_id uuid NOT NULL DEFAULT public.legacy_store_id() REFERENCES public.stores(id);
+ALTER TABLE public.tenant_store_branding DROP COLUMN id CASCADE;
+ALTER TABLE public.tenant_store_branding ADD PRIMARY KEY(store_id);
+ALTER TABLE public.tenant_store_branding ADD COLUMN phone text NOT NULL DEFAULT '',ADD COLUMN email text NOT NULL DEFAULT '',ADD COLUMN address text NOT NULL DEFAULT '',ADD COLUMN city text NOT NULL DEFAULT '';
+ALTER TABLE public.products RENAME TO tenant_products;
+ALTER TABLE public.tenant_products ADD COLUMN store_id uuid NOT NULL DEFAULT public.legacy_store_id() REFERENCES public.stores(id);
+ALTER TABLE public.tenant_products ADD UNIQUE(store_id,id);
+ALTER TABLE public.orders RENAME TO tenant_orders;
+ALTER TABLE public.tenant_orders ADD COLUMN store_id uuid NOT NULL DEFAULT public.legacy_store_id() REFERENCES public.stores(id);
+ALTER TABLE public.tenant_orders ADD UNIQUE(store_id,id);
+ALTER TABLE public.order_items RENAME TO tenant_order_items;
+ALTER TABLE public.tenant_order_items ADD COLUMN store_id uuid NOT NULL DEFAULT public.legacy_store_id() REFERENCES public.stores(id);
+ALTER TABLE public.tenant_order_items ADD FOREIGN KEY(store_id,order_id) REFERENCES public.tenant_orders(store_id,id);
+ALTER TABLE public.tenant_order_items ADD FOREIGN KEY(store_id,product_id) REFERENCES public.tenant_products(store_id,id);
+ALTER TABLE public.stock_movements RENAME TO tenant_stock_movements;
+ALTER TABLE public.tenant_stock_movements ADD COLUMN store_id uuid NOT NULL DEFAULT public.legacy_store_id() REFERENCES public.stores(id);
+ALTER TABLE public.tenant_stock_movements ADD FOREIGN KEY(store_id,order_id) REFERENCES public.tenant_orders(store_id,id);
+ALTER TABLE public.financial_entries RENAME TO tenant_financial_entries;
+ALTER TABLE public.tenant_financial_entries ADD COLUMN store_id uuid NOT NULL DEFAULT public.legacy_store_id() REFERENCES public.stores(id);
+ALTER TABLE public.tenant_financial_entries ADD UNIQUE(store_id,id);
+ALTER TABLE public.tenant_financial_entries ADD FOREIGN KEY(store_id,order_id) REFERENCES public.tenant_orders(store_id,id);
+ALTER TABLE public.order_events RENAME TO tenant_order_events;
+ALTER TABLE public.tenant_order_events ADD COLUMN store_id uuid NOT NULL DEFAULT public.legacy_store_id() REFERENCES public.stores(id);
+CREATE FUNCTION public.store_role(p_store_id uuid) RETURNS text LANGUAGE sql SECURITY DEFINER SET search_path=public AS $$SELECT m.role FROM public.store_memberships m JOIN public.stores s ON s.id=m.store_id WHERE m.store_id=p_store_id AND m.user_id=auth.uid() AND m.active AND s.active$$;
+CREATE FUNCTION public.require_store_admin(p_store_id uuid,p_manage boolean DEFAULT false) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$DECLARE v_role text; BEGIN v_role:=public.store_role(p_store_id); IF v_role IS NULL OR (p_manage AND v_role NOT IN ('superadmin','owner')) THEN RAISE EXCEPTION 'Você não tem permissão nesta loja.'; END IF; END$$;
+CREATE OR REPLACE FUNCTION public.admin_role() RETURNS text LANGUAGE sql SECURITY DEFINER SET search_path=public AS $$SELECT public.store_role(public.legacy_store_id())$$;
+CREATE TABLE public.central_audit_log(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),actor_id uuid,action text,entity text,entity_id uuid,store_id uuid,details jsonb,created_at timestamptz DEFAULT now());
+CREATE FUNCTION public.central_record_audit(p_action text,p_entity text,p_entity_id uuid,p_store_id uuid,p_details jsonb DEFAULT '{}'::jsonb) RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path=public AS $$INSERT INTO public.central_audit_log(actor_id,action,entity,entity_id,store_id,details) VALUES(auth.uid(),p_action,p_entity,p_entity_id,p_store_id,p_details)$$;
+REVOKE ALL ON public.central_audit_log FROM PUBLIC,anon,authenticated;
+CREATE OR REPLACE FUNCTION public.attribute_order() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$BEGIN
+ IF TG_OP='INSERT' THEN NEW.created_by:=auth.uid(); SELECT coalesce(display_name,split_part(email,'@',1)) INTO NEW.seller_name FROM public.store_memberships WHERE store_id=NEW.store_id AND user_id=auth.uid() AND active; IF NEW.seller_name IS NULL OR public.store_role(NEW.store_id) IS NULL THEN RAISE EXCEPTION 'Entre com seu acesso individual nesta loja.'; END IF;
+ ELSIF NEW.store_id IS DISTINCT FROM OLD.store_id OR NEW.created_by IS DISTINCT FROM OLD.created_by OR NEW.seller_name IS DISTINCT FROM OLD.seller_name THEN RAISE EXCEPTION 'O responsável e a loja original não podem ser alterados.'; END IF; RETURN NEW; END$$;
+CREATE OR REPLACE FUNCTION public.record_order_event() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$DECLARE v_name text; BEGIN IF TG_OP='UPDATE' THEN IF NEW.status=OLD.status THEN RETURN NEW; END IF; END IF; SELECT coalesce(display_name,split_part(email,'@',1)) INTO v_name FROM public.store_memberships WHERE store_id=NEW.store_id AND user_id=auth.uid(); INSERT INTO public.tenant_order_events(store_id,order_id,actor_id,actor_name,previous_status,status) VALUES(NEW.store_id,NEW.id,auth.uid(),coalesce(v_name,'Administração'),CASE WHEN TG_OP='UPDATE' THEN OLD.status ELSE NULL END,NEW.status); RETURN NEW; END$$;
+CREATE FUNCTION public.tenant_create_order(p_store_id uuid,p_customer text,p_contact text,p_notes text,p_items jsonb) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$DECLARE v_id uuid; v_item jsonb; v_product public.tenant_products; v_quantity integer; v_total bigint:=0; BEGIN
+ PERFORM public.require_store_admin(p_store_id);
+ IF jsonb_typeof(p_items) IS DISTINCT FROM 'array' THEN RAISE EXCEPTION 'Adicione os itens do pedido.'; END IF;
+ IF length(trim(p_customer))<2 OR length(trim(p_contact))<5 OR jsonb_array_length(p_items) NOT BETWEEN 1 AND 100 THEN RAISE EXCEPTION 'Confira o cliente, contato e itens.'; END IF;
+ INSERT INTO public.tenant_orders(store_id,customer,contact,notes,total,created_by) VALUES(p_store_id,trim(p_customer),trim(p_contact),coalesce(p_notes,''),0,auth.uid()) RETURNING id INTO v_id;
+ FOR v_item IN SELECT value FROM jsonb_array_elements(p_items) LOOP SELECT * INTO v_product FROM public.tenant_products WHERE store_id=p_store_id AND id=v_item->>'product_id'; v_quantity:=(v_item->>'quantity')::integer; IF v_product.id IS NULL OR v_product.price IS NULL OR v_quantity NOT BETWEEN 1 AND 99 THEN RAISE EXCEPTION 'Produto ou quantidade inválidos.'; END IF;
+ INSERT INTO public.tenant_order_items(store_id,order_id,product_id,name,quantity,unit_price,unit_cost) VALUES(p_store_id,v_id,v_product.id,v_product.name,v_quantity,v_product.price,v_product.cost); v_total:=v_total+v_product.price*v_quantity; END LOOP;
+ UPDATE public.tenant_orders SET total=v_total WHERE store_id=p_store_id AND id=v_id; RETURN v_id; END$$;
+DO $$DECLARE p record; BEGIN FOR p IN SELECT tablename,policyname FROM pg_policies WHERE schemaname='public' AND tablename IN ('store_memberships','tenant_products','tenant_orders','tenant_order_items','tenant_stock_movements','tenant_financial_entries','tenant_order_events') LOOP EXECUTE format('DROP POLICY %I ON public.%I',p.policyname,p.tablename); END LOOP; END$$;
+CREATE POLICY memberships_read ON public.store_memberships FOR SELECT TO authenticated USING(user_id=auth.uid() OR public.store_role(store_id) IN ('superadmin','owner'));
+CREATE POLICY orders_read ON public.tenant_orders FOR SELECT TO authenticated USING(public.store_role(store_id) IN ('superadmin','owner') OR (public.store_role(store_id)='staff' AND created_by=auth.uid()));
+CREATE POLICY items_read ON public.tenant_order_items FOR SELECT TO authenticated USING(public.store_role(store_id) IN ('superadmin','owner'));
+CREATE POLICY finance_read ON public.tenant_financial_entries FOR SELECT TO authenticated USING(public.store_role(store_id) IN ('superadmin','owner'));
+CREATE POLICY products_read ON public.tenant_products FOR SELECT TO authenticated USING(public.store_role(store_id) IN ('superadmin','owner'));
+REVOKE ALL ON FUNCTION public.tenant_create_order(uuid,text,text,text,jsonb),public.store_role(uuid),public.require_store_admin(uuid,boolean),public.central_record_audit(text,text,uuid,uuid,jsonb) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.tenant_create_order(uuid,text,text,text,jsonb),public.store_role(uuid),public.require_store_admin(uuid,boolean) TO authenticated;

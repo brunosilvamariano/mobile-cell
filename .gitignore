@@ -5,6 +5,7 @@ dist
 .next/
 .next-store-tests/
 .vercel/
+supabase/.temp/
 next-env.d.ts
 *.tsbuildinfo
 

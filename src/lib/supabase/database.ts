@@ -1,4 +1,4 @@
-import type { AdminProduct, BrandRow, Member, Order, Entry, Movement, OrderItem, OrderEvent, StorefrontSettings } from "@/features/admin/types";
+import type { AdminProduct, BrandRow, Member, Order, Entry, Movement, OrderItem, OrderEvent, StorefrontSettings, OrderInstallment, OrderPayment, OrderPaymentPlan, ReceiptMethod } from "@/features/admin/types";
 type Table<T> = { Row: T; Insert: Partial<T>; Update: Partial<T>; Relationships: [] };
 type ProductArgs = { p_product: Record<string, unknown> };
 type MemberArgs = { p_email: string; p_display_name: string; p_role: string; p_active: boolean };
@@ -9,6 +9,8 @@ export type Database = {
       tenant_products: Table<AdminProduct>;
       tenant_order_items: Table<OrderItem>;
       tenant_order_events: Table<OrderEvent>;
+      tenant_order_installments: Table<OrderInstallment>;
+      tenant_order_payments: Table<OrderPayment>;
       store_memberships: Table<Member>;
       tenant_orders: Table<Order>;
       tenant_financial_entries: Table<Entry>;
@@ -30,6 +32,9 @@ export type Database = {
       tenant_save_product: { Args: ProductArgs & { p_store_id: string }; Returns: undefined };
       tenant_adjust_stock: { Args: { p_store_id: string; p_product_id: string; p_quantity: number; p_reason: string }; Returns: undefined };
       tenant_create_order: { Args: { p_store_id: string; p_customer: string; p_contact: string; p_notes: string; p_items: { product_id: string; quantity: number }[] }; Returns: string };
+      tenant_create_order_v2: { Args: { p_store_id: string; p_customer: string; p_contact: string; p_notes: string; p_items: { product_id: string; quantity: number }[]; p_payment: OrderPaymentPlan }; Returns: string };
+      tenant_receive_installment: { Args: { p_store_id: string; p_installment_id: string; p_paid_on: string; p_method: ReceiptMethod; p_request_id: string }; Returns: string };
+      tenant_void_order_payment: { Args: { p_store_id: string; p_payment_id: string; p_reason: string }; Returns: undefined };
       tenant_transition_order: { Args: { p_store_id: string; p_id: string; p_status: string }; Returns: undefined };
       tenant_add_financial_entry: { Args: { p_store_id: string; p_kind: string; p_amount: number; p_description: string; p_date: string }; Returns: undefined };
       tenant_set_member: { Args: { p_store_id: string; p_user_id: string; p_role: string; p_active: boolean }; Returns: undefined };

@@ -12,6 +12,7 @@ import { mutate } from "./service";
 import { colorPhotoMap, currentColor, productColors } from "@/lib/product-models";
 import ProductCardPreview from "./ProductCardPreview";
 import { buildProductPreview, initialPreviewFields, type ProductPreviewFields } from "./product-preview";
+import { PRODUCT_TEXT_LIMITS, productTextErrors, validateProductImage } from "@/lib/product-standards";
 type Props = {
   product: AdminProduct | null;
   catalog?: AdminProduct[];
@@ -44,15 +45,12 @@ export default function ProductEditor({ product, catalog = [], onClose, onSaved 
     colorPhotos: pendingPhoto?.color ? { ...colorPhotos, [pendingPhoto.color]: pendingPhoto.url } : colorPhotos,
   }, catalog);
   const defaultColorPhotos = colorPhotoMap({ ...preview.product, color_photos: null });
+  const textErrors = productTextErrors(previewFields);
   async function upload(file: File, color?: string) {
     setBusy(true);
     setError("");
     try {
-      if (
-        file.size > 5 * 1024 * 1024 ||
-        !["image/jpeg", "image/png", "image/webp"].includes(file.type)
-      )
-        throw new Error("Use JPG, PNG ou WebP de até 5 MB.");
+      await validateProductImage(file);
       const temporaryUrl = URL.createObjectURL(file);
       pendingPhotoUrl.current = temporaryUrl;
       setPendingPhoto({ url: temporaryUrl, color });
@@ -94,6 +92,8 @@ export default function ProductEditor({ product, catalog = [], onClose, onSaved 
             const cents = (key: string) =>
               Math.round(Number(data.get(key)) * 100);
             try {
+              const invalidText = Object.values(productTextErrors({ name: String(data.get("name") ?? ""), warranty: String(data.get("warranty") ?? ""), description: String(data.get("description") ?? "") }))[0];
+              if (invalidText) throw new Error(invalidText);
               await mutate(store.id, "save_product", {
                 p_product: {
                   id: id.current,
@@ -128,14 +128,14 @@ export default function ProductEditor({ product, catalog = [], onClose, onSaved 
 
     <div className="premium-product-editor"><div>
       <section className="premium-editor-section" id="product-section-info"><header><span>01</span><div><h3>Informações do produto</h3><p>O essencial para identificar esta versão.</p></div></header>
-        <div className="admin-form-grid"><label>Nome e capacidade<input name="name" value={previewFields.name} onChange={event=>updateField("name",event.target.value)} maxLength={160} aria-describedby="product-name-guidance" required placeholder="Ex.: iPhone 13 · 128 GB"/><small id="product-name-guidance" className="admin-name-guidance"><span>Use Modelo · capacidade. O título ocupa até duas linhas no card; o nome completo aparece nos detalhes.</span><span>{previewFields.name.length}/160</span></small></label><label>Condição<AdminSelect name="category" value={category} onChange={event=>setCategory(event.target.value)}><option>Lacrado</option><option>Seminovo</option><option>Apple Watch</option></AdminSelect></label>
+        <div className="admin-form-grid"><label>Nome e capacidade<input name="name" value={previewFields.name} onChange={event=>updateField("name",event.target.value)} maxLength={PRODUCT_TEXT_LIMITS.name} aria-describedby="product-name-guidance" aria-invalid={Boolean(previewFields.name && textErrors.name) || undefined} required placeholder="Ex.: iPhone 13 · 128 GB"/><small id="product-name-guidance" className="admin-name-guidance"><span>Use Modelo · capacidade. Até {PRODUCT_TEXT_LIMITS.model} caracteres no modelo e {PRODUCT_TEXT_LIMITS.name} no total. O card mantém até duas linhas.</span><span>{previewFields.name.length}/{PRODUCT_TEXT_LIMITS.name}</span></small>{previewFields.name && textErrors.name && <small className="admin-standard-error">{textErrors.name}</small>}</label><label>Condição<AdminSelect name="category" value={category} onChange={event=>setCategory(event.target.value)}><option>Lacrado</option><option>Seminovo</option><option>Apple Watch</option></AdminSelect></label>
         {category==="Seminovo"&&<label>Saúde da bateria (%)<input name="battery_health" type="number" min="0" max="100" step="1" value={previewFields.battery_health} onChange={event=>updateField("battery_health",event.target.value)} placeholder="Ex.: 89"/><small>Informe o percentual verificado no aparelho. Em branco: sob consulta.</small></label>}
-        <label>Garantia<input name="warranty" value={previewFields.warranty} onChange={event=>updateField("warranty",event.target.value)} placeholder="Ex.: 3 meses de garantia"/></label></div>
-        <label>Descrição<textarea name="description" value={previewFields.description} onChange={event=>updateField("description",event.target.value)} rows={3} placeholder="Estado do aparelho, diferenciais e detalhes importantes."/><small>Exibida na página de detalhes do produto.</small></label>
+        <label>Garantia<input name="warranty" value={previewFields.warranty} onChange={event=>updateField("warranty",event.target.value)} maxLength={PRODUCT_TEXT_LIMITS.warranty} aria-describedby="product-warranty-guidance" aria-invalid={Boolean(textErrors.warranty) || undefined} placeholder="Ex.: 3 meses de garantia"/><small id="product-warranty-guidance" className="admin-name-guidance"><span>Prefira uma frase curta para manter o padrão.</span><span>{previewFields.warranty.length}/{PRODUCT_TEXT_LIMITS.warranty}</span></small>{textErrors.warranty && <small className="admin-standard-error">{textErrors.warranty}</small>}</label></div>
+        <label>Descrição<textarea name="description" value={previewFields.description} onChange={event=>updateField("description",event.target.value)} maxLength={PRODUCT_TEXT_LIMITS.description} aria-describedby="product-description-guidance" aria-invalid={Boolean(textErrors.description) || undefined} rows={3} placeholder="Estado do aparelho, diferenciais e detalhes importantes."/><small id="product-description-guidance" className="admin-name-guidance"><span>Exibida na página de detalhes do produto.</span><span>{previewFields.description.length}/{PRODUCT_TEXT_LIMITS.description}</span></small>{textErrors.description && <small className="admin-standard-error">{textErrors.description}</small>}</label>
       </section>
       <section className="premium-editor-section" id="product-section-photos"><header><span>02</span><div><h3>Fotos e cores</h3><p>Uma apresentação consistente em toda a loja.</p></div></header>
         <label>{category==="Apple Watch"?"Cores das pulseiras":"Cores disponíveis"}<input name="colors" value={colorNames} onChange={event=>setColorNames(event.target.value)} placeholder="Ex.: Preto, Azul, Rosa" maxLength={1200}/><small>Separe os nomes por vírgulas. Cada cor pode ter sua própria foto.</small></label>
-        {offeredColors.length>0&&<fieldset className="admin-color-photos"><legend>Foto de cada cor</legend><div className="admin-color-photo-grid">{offeredColors.map(color=>{const photo=colorPhotos[color]||defaultColorPhotos[color];return <section key={color}><div className="admin-color-image">{photo?<img src={photo} alt={"Foto de "+color} width={140} height={100}/>:<span className="admin-color-photo-empty"><AdminIcon name="image"/>Foto da cor</span>}</div><strong>{color}</strong><AdminImageUpload compact label={"Trocar foto de "+color} hint="JPG, PNG ou WebP" disabled={busy} onFile={file=>void upload(file,color)}/>{colorPhotos[color]&&<button type="button" className="admin-quiet" disabled={busy} onClick={()=>setColorPhotos(previous=>Object.fromEntries(Object.entries(previous).filter(([key])=>key!==color)))}>Usar foto padrão</button>}</section>;})}</div></fieldset>}
+        {offeredColors.length>0&&<fieldset className="admin-color-photos"><legend>Foto de cada cor</legend><div className="admin-color-photo-grid">{offeredColors.map(color=>{const photo=colorPhotos[color]||defaultColorPhotos[color];return <section key={color}><div className="admin-color-image">{photo?<img src={photo} alt={"Foto de "+color} width={140} height={100}/>:<span className="admin-color-photo-empty"><AdminIcon name="image"/>Foto da cor</span>}</div><strong>{color}</strong><AdminImageUpload compact label={"Trocar foto de "+color} disabled={busy} onFile={file=>void upload(file,color)}/>{colorPhotos[color]&&<button type="button" className="admin-quiet" disabled={busy} onClick={()=>setColorPhotos(previous=>Object.fromEntries(Object.entries(previous).filter(([key])=>key!==color)))}>Usar foto padrão</button>}</section>;})}</div></fieldset>}
         <fieldset className="admin-general-photos"><legend>Fotos gerais do modelo</legend><p className="admin-field-note">A foto principal aparece antes de escolher uma cor. Ao escolher a cor, o cliente vê a foto correspondente.</p><div className="admin-photo-grid">{photos.map((photo,index)=><div key={photo}><img src={photo} alt={"Foto "+(index+1)}/>{index===0?<span className="admin-photo-primary">Principal</span>:<button type="button" className="admin-quiet" disabled={busy} onClick={()=>{setPhotos(previous=>[previous[index],...previous.filter((_,i)=>i!==index)]);setPreviewColor("");}}>Usar como principal</button>}<button type="button" className="admin-quiet" disabled={busy} onClick={()=>setPhotos(previous=>previous.filter((_,i)=>i!==index))}>Remover</button></div>)}</div><AdminImageUpload label={busy?"Enviando imagem…":"Adicionar foto"} disabled={busy} onFile={file=>void upload(file)}/></fieldset>
       </section>
       <section className="premium-editor-section" id="product-section-pricing"><header><span>03</span><div><h3>Preço e publicação</h3><p>As condições que o cliente encontrará no catálogo.</p></div></header>

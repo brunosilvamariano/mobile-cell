@@ -546,3 +546,5 @@ html:has(.studio-shell){overflow-x:clip}
 .admin-modal-inner.admin-product-drawer .admin-photo-grid>div{min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:5px}
 .admin-modal-inner .admin-photo-primary{display:inline-flex;align-items:center;justify-content:center;align-self:center;min-height:24px;margin:2px 0;padding:3px 8px;border:1px solid #e4d9c8;border-radius:5px;background:#f7f0e4;color:#80684c;font-size:9px;font-weight:550;line-height:1.5}
 .admin-modal-inner.admin-product-drawer .admin-photo-grid>div>button{width:100%;min-height:28px;padding:5px 3px;font-size:10px;line-height:1.5;white-space:normal}
+.admin-modal-inner .admin-standard-error{color:#a83e32;font-size:10px;line-height:1.7}
+.admin-modal-inner .admin-image-upload .admin-image-dimension-hint{line-height:1.65;overflow-wrap:anywhere}

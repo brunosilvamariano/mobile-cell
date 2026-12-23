@@ -1,0 +1,14 @@
+.receipt-actions{display:grid;gap:10px;margin:14px 0 0;padding:16px 0 0;border-top:1px solid var(--ad-line,#e6ded6)}
+.receipt-actions-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:11px;color:var(--ad-muted,#817774)}
+.receipt-actions-heading strong{font-weight:600;color:var(--ad-ink,#242326)}
+.receipt-actions-heading small{font-size:10px;color:#a24435}
+.receipt-action-buttons{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+.admin-modal-inner .receipt-action-buttons button,.receipt-action-buttons a,.premium-customer-contact a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;font-size:11px;font-weight:500;padding:6px 0;border:0;background:transparent;color:var(--ad-ink,#242326);text-decoration:none}
+.receipt-action-buttons svg,.premium-customer-contact svg{width:16px;height:16px;flex:none}
+.receipt-action-buttons a.receipt-whatsapp,.premium-customer-contact a{color:#32694f}
+.receipt-action-buttons a:hover,.premium-customer-contact a:hover{text-decoration:underline;text-underline-offset:4px}
+.receipt-actions .receipt-share-note{margin:0;font-size:10px;line-height:1.8;color:var(--ad-muted,#817774);max-width:64ch}
+.receipt-error{margin:8px 0 0;font-size:11px;line-height:1.8;color:#a24435}
+.premium-customer-contact{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px 18px;padding:12px 24px;border-top:1px solid var(--ad-line,#e6ded6)}
+.premium-customer-contact>small{font-size:10px;line-height:1.8;color:var(--ad-muted,#817774)}
+@media(max-width:600px){.receipt-action-buttons{align-items:flex-start;gap:7px 15px}.premium-customer-contact{padding:12px 16px}.receipt-actions .receipt-share-note{font-size:10px}}

@@ -3114,6 +3114,7 @@ footer .footer-banner-actions > a.red:hover {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  min-height: 2.4em;
   overflow: hidden;
   overflow-wrap: anywhere;
   min-width: 0;

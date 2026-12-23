@@ -10,6 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test:catalog": "node tests/catalog.variants.mjs",
     "test:preview": "node tests/product.preview.mjs",
+    "test:product-standards": "node tests/product.standards.mjs",
+    "test:payments": "node tests/order.payments.logic.mjs && node tests/order.payments.database.mjs && node tests/receipts.mjs",
     "test:db": "node tests/admin.database.mjs",
     "test:members": "node tests/admin.members.mjs",
     "test:images": "node tests/catalog.images.mjs",
@@ -20,6 +22,7 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.119.1",
     "next": "^16.4.6",
+    "pdf-lib": "1.17.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-icons": "5.7.0"

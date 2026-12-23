@@ -35,6 +35,33 @@ export type Order = {
   total: number;
   created_at: string;
   notes: string;
+  payment_method?: PaymentMethod | null;
+  payment_pricing?: "cash" | "catalog_installment" | null;
+  installment_count?: number | null;
+  down_payment?: number | null;
+  cash_total?: number | null;
+};
+export type PaymentMethod = "cash" | "pix" | "debit" | "credit" | "store_credit";
+export type ReceiptMethod = Exclude<PaymentMethod, "store_credit">;
+export type OrderPaymentPlan = {
+  request_id?: string;
+  method: PaymentMethod;
+  pricing: "cash" | "catalog_installment";
+  installment_count: number;
+  down_payment: number;
+  first_due_date: string;
+  down_payment_due_date?: string;
+};
+export type OrderInstallment = {
+  id: string; store_id: string; order_id: string; number: number;
+  amount: number; due_date: string; created_at: string;
+};
+export type OrderPayment = {
+  id: string; store_id: string; order_id: string; installment_id: string;
+  amount: number; paid_on: string; method: ReceiptMethod;
+  receiver_name: string; receipt_number: string; created_at: string;
+  voided_at: string | null; void_reason: string | null;
+  receipt?: unknown; received_by?: string; request_id?: string;
 };
 export type OrderEvent = { store_id: string; id: string; order_id: string; actor_name: string; previous_status: string | null; status: string; created_at: string };
 export type Entry = {

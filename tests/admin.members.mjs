@@ -461,19 +461,26 @@ const service = await import(dataModule(serviceCode));
 function adminHarness(options = {}) {
   const scope = options.storeId ?? storeId, role = options.role ?? 'owner', queries = [], calls = [];
   const row = { store_id: scope, user_id: callerId, role, active: true };
+  const ownedOrder = { store_id:scope, id:'own-server-order', created_by:callerId, customer:'Own server-scoped customer', contact:'47999990000' };
+  const installment = { store_id:scope, id:'own-installment', order_id:ownedOrder.id, number:1, amount:12345, due_date:'2027-01-31', created_at:'2026-12-23T12:00:00Z' };
+  const payment = { store_id:scope, id:'own-payment', order_id:ownedOrder.id, installment_id:installment.id, amount:12345, paid_on:'2026-12-23', method:'pix', receiver_name:'Authorized receiver', receipt_number:'REC-LOCAL', created_at:'2026-12-23T12:00:00Z', voided_at:null, void_reason:null, received_by:'private-auth-id', request_id:'private-request-id', receipt:{order:{customer:'DO_NOT_FETCH_CUSTOMER_RECEIPT',contact:'DO_NOT_FETCH_PRIVATE_CONTACT'}} };
   let roleReads = 0, identityReads = 0;
   const client = {
     auth: { async getUser() { identityReads++; return options.identityError ? fail({ message:'Expired session' }) : ok({ user:{id:callerId} }); } },
     from(table) {
-      const query = { table, filters: [] }; queries.push(query);
+      const query = { table, fields:undefined, filters: [] }; queries.push(query);
       const result = () => {
         if (options.errorTable === table) return fail({message:'Scoped read unavailable'});
         const scoped = query.filters.some(([field, value]) => field === 'store_id' && value === scope);
         if (query.single) return ok(scoped ? row : null);
-        return ok(scoped ? [{ store_id: scope, id:table, photos:[] }] : []);
+        // These are already-authorized server responses. The SQL suite validates
+        // RLS/own-seller visibility; this unit mock only checks request scoping,
+        // selected columns and what the service includes in its list snapshot.
+        const rows = table === 'tenant_orders' ? [ownedOrder] : table === 'tenant_order_installments' ? [installment] : table === 'tenant_order_payments' ? [payment] : [{ store_id: scope, id:table, photos:[] }];
+        return ok(scoped ? rows.map(value => query.fields && query.fields !== '*' ? Object.fromEntries(query.fields.split(',').map(field => [field,value[field]])) : {...value}) : []);
       };
       return {
-        select() { return this; }, eq(field,value) { query.filters.push([field,value]); return this; },
+        select(fields='*') { query.fields=fields; return this; }, eq(field,value) { query.filters.push([field,value]); return this; },
         order() { return this; }, limit() { return this; },
         async single() { query.single=true; return result(); },
         then(resolve,reject) { return Promise.resolve(result()).then(resolve,reject); },
@@ -492,7 +499,7 @@ await test('admin reads revalidate identity and scope every manager query to the
   const snapshot = await service.loadAdmin(storeId);
   assert.equal(h.identityReads,1); assert.equal(snapshot.member.store_id,storeId);
   assert.equal(h.calls.filter(call => call.name === 'store_role').length,2, 'access is rechecked after collecting the snapshot');
-  assert.deepEqual(h.queries.map(query => query.table), ['store_memberships','tenant_products','tenant_orders','tenant_financial_entries','tenant_stock_movements','store_memberships','tenant_order_items']);
+  assert.deepEqual(h.queries.map(query => query.table), ['store_memberships','tenant_products','tenant_orders','tenant_financial_entries','tenant_stock_movements','store_memberships','tenant_order_items','tenant_order_installments','tenant_order_payments']);
   assert.ok(h.queries.every(query => query.filters.some(([field,value]) => field === 'store_id' && value === storeId)));
   assert.ok(h.queries[0].filters.some(([field,value]) => field === 'user_id' && value === callerId));
   assert.ok(h.queries[0].filters.some(([field,value]) => field === 'active' && value === true));
@@ -501,13 +508,42 @@ await test('admin reads revalidate identity and scope every manager query to the
 await test('staff reads only safe views and never query another store or management data', async () => {
   const h = adminHarness({storeId:otherStoreId,role:'staff'}); serviceBrowser.setClient(h.client);
   const snapshot = await service.loadAdmin(otherStoreId);
-  assert.deepEqual(h.queries.map(query => query.table), ['store_memberships','tenant_staff_products','tenant_orders','tenant_stock_movements','tenant_staff_order_items']);
+  assert.deepEqual(h.queries.map(query => query.table), ['store_memberships','tenant_staff_products','tenant_orders','tenant_stock_movements','tenant_staff_order_items','tenant_order_installments','tenant_order_payments']);
   assert.deepEqual(snapshot.entries,[]); assert.deepEqual(snapshot.members,[]);
   assert.ok(h.queries.every(query => query.filters.some(([field,value]) => field === 'store_id' && value === otherStoreId)));
   assert.deepEqual(serviceBrowser.scopes,[otherStoreId]);
 });
+await test('payment list reads stay store-scoped and fetch metadata without full receipts or customer contacts', async () => {
+  for (const role of ['owner','staff']) {
+    const h=adminHarness({storeId:otherStoreId,role}); serviceBrowser.setClient(h.client);
+    const snapshot=await service.loadAdmin(otherStoreId);
+    for (const table of ['tenant_order_installments','tenant_order_payments']) {
+      const reads=h.queries.filter(query=>query.table===table);
+      assert.equal(reads.length,1,table+' is read once for the requested store');
+      assert.ok(reads[0].filters.some(([field,value])=>field==='store_id'&&value===otherStoreId),table+' requires an explicit tenant filter');
+      assert.equal(reads[0].filters.some(([field,value])=>field==='store_id'&&value===storeId),false,'a different store must never be queried');
+    }
+    const projection=h.queries.find(query=>query.table==='tenant_order_payments').fields.split(',');
+    assert.equal(projection.includes('*'),false,'list snapshots must not fetch the full payment row');
+    for (const field of ['id','store_id','order_id','installment_id','amount','paid_on','method','receiver_name','receipt_number','created_at','voided_at','void_reason']) assert.ok(projection.includes(field),'payment-list metadata includes '+field);
+    for (const field of ['receipt','customer','contact','notes','received_by','request_id']) {
+      assert.equal(projection.includes(field),false,field+' is not requested for the list');
+      assert.equal(Object.hasOwn(snapshot.payments[0],field),false,field+' is absent from the returned snapshot');
+    }
+    assert.equal(snapshot.installments[0].store_id,otherStoreId);
+    assert.equal(snapshot.payments[0].store_id,otherStoreId);
+    assert.equal(snapshot.payments[0].order_id,snapshot.installments[0].order_id);
+    if (role==='staff') {
+      assert.equal(snapshot.orders[0].created_by,callerId,'the service preserves the own-seller order returned by RLS');
+      assert.equal(snapshot.installments[0].order_id,snapshot.orders[0].id);
+      assert.equal(snapshot.payments[0].order_id,snapshot.orders[0].id);
+      assert.deepEqual(snapshot.entries,[]); assert.deepEqual(snapshot.members,[]);
+    }
+    assert.doesNotMatch(JSON.stringify(snapshot),/DO_NOT_FETCH_CUSTOMER_RECEIPT|DO_NOT_FETCH_PRIVATE_CONTACT|private-auth-id|private-request-id/);
+  }
+});
 await test('expired identity, suspended stores, foreign membership, read failures and concurrent revocation never return an admin snapshot', async () => {
-  for (const options of [{identityError:true},{effectiveRole:null},{storeId:otherStoreId},{errorTable:'tenant_orders'},{revokeAfterRead:true}]) {
+  for (const options of [{identityError:true},{effectiveRole:null},{storeId:otherStoreId},{errorTable:'tenant_orders'},{errorTable:'tenant_order_installments'},{errorTable:'tenant_order_payments'},{revokeAfterRead:true}]) {
     const h = adminHarness(options); serviceBrowser.setClient(h.client);
     await assert.rejects(service.loadAdmin(storeId));
     if (options.identityError || Object.hasOwn(options,'effectiveRole') || options.storeId) assert.ok(h.queries.every(query => query.table === 'store_memberships'));
