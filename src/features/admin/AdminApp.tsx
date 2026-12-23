@@ -1,11 +1,12 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
-import { products as initialCatalog } from "@/data/catalog";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { money } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase/browser";
-import { createMember, loadAdmin, mutate } from "./service";
+import { createMember, loadAdmin, mutate, type AdminMutation, type MutationArgs } from "./service";
+import { useStore } from "@/components/store/StoreProvider";
 import type { NewMemberInput } from "./member-input";
 import type { AdminProduct, Order } from "./types";
+import { observeAdminSession } from "./auth-session";
 import Login from "./Login";
 import BrandSettings from "./branding/BrandSettings";
 import BrandIdentity from "./branding/BrandIdentity";
@@ -36,7 +37,10 @@ const titles: Record<Tab, string> = {
   settings: "Configurações",
 };
 export default function AdminApp() {
-  const client = getSupabase(),
+  const store = useStore();
+  const scope = useRef(store.id), revision = useRef(0), access = useRef<string | null>(null);
+  scope.current = store.id;
+  const client = getSupabase(store.id),
     configured = Boolean(client);
   const [phase, setPhase] = useState<"loading" | "login" | "ready" | "denied">(
     configured ? "loading" : "ready",
@@ -57,49 +61,44 @@ export default function AdminApp() {
   const [productFocus,setProductFocus] = useState("all");
   const [productSearchRevision, setProductSearchRevision] = useState(0);
   const refresh = useCallback(async () => {
+    const request = ++revision.current;
     try {
-      const data = await loadAdmin();
-      setSnapshot(data);
-      setPhase("ready");
-      setMessage("");
+      const data = await loadAdmin(store.id);
+      if (request !== revision.current || scope.current !== store.id) return;
+      const nextAccess = data.member.user_id + ":" + data.member.role;
+      if (access.current !== nextAccess) { setEditor(undefined); setStockProduct(undefined); setHistoryProduct(null); setAction(null); setSelectedOrder(null); }
+      access.current = nextAccess;
+      setSnapshot(data); setPhase("ready"); setMessage("");
     } catch (e) {
-      setMessage(
-        e instanceof Error ? e.message : "Não foi possível carregar os dados.",
-      );
-      setPhase("denied");
+      if (request !== revision.current || scope.current !== store.id) return;
+      access.current = null; setEditor(undefined); setStockProduct(undefined); setHistoryProduct(null); setAction(null); setSelectedOrder(null);
+      setSnapshot(null); setMessage(e instanceof Error ? e.message : "Não foi possível carregar os dados."); setPhase("denied");
     }
-  }, []);
+  }, [store.id]);
   useEffect(() => {
-    if (!client) return;
-    void client.auth
-      .getSession()
-      .then(({ data }) => {
-        if (data.session) void refresh();
-        else setPhase("login");
-      })
-      .catch(() => {
-        setMessage("Não foi possível verificar sua sessão. Entre novamente.");
-        setPhase("login");
-      });
-    const { data } = client.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_OUT") {
-        setSnapshot(null);
-        setPhase("login");
-      }
+    revision.current++; access.current = null; setSnapshot(null); setEditor(undefined); setStockProduct(undefined); setHistoryProduct(null); setAction(null); setSelectedOrder(null); setSearch(""); setMessage("");
+    if (!client) { setPhase("ready"); return; }
+    let active = true, authEvents = 0;
+    setPhase("loading");
+    const session = observeAdminSession({
+      invalidate(userId) {
+        revision.current++; access.current = null;
+        setSnapshot(null); setEditor(undefined); setStockProduct(undefined); setHistoryProduct(null); setAction(null); setSelectedOrder(null); setTab("overview"); setProductFocus("all"); setProductSearchRevision(0); setSearch(""); setMessage(""); setBusy(false);
+        setPhase(userId ? "loading" : "login");
+      },
+      load: refresh,
     });
-    return () => data.subscription.unsubscribe();
+    void client.auth.getSession().then(({ data }) => { if (active && authEvents === 0) session.update(data.session?.user.id ?? null); }).catch(() => {
+      if (active && authEvents === 0) { session.update(null); setMessage("Não foi possível verificar sua sessão. Entre novamente."); }
+    });
+    const { data } = client.auth.onAuthStateChange((_event, nextSession) => { if (active) { authEvents++; session.update(nextSession?.user.id ?? null); } });
+    return () => { active = false; session.dispose(); revision.current++; data.subscription.unsubscribe(); };
   }, [client, refresh]);
-  async function run<
-    N extends
-      keyof import("@/lib/supabase/database").Database["public"]["Functions"],
-  >(
-    name: N,
-    values: import("@/lib/supabase/database").Database["public"]["Functions"][N]["Args"],
-  ) {
+  async function run<N extends AdminMutation>(name: N, values: MutationArgs[N]) {
     setBusy(true);
     setMessage("");
     try {
-      await mutate(name, values);
+      await mutate(store.id, name, values);
       await refresh();
       setMessage("Alteração salva.");
       return true;
@@ -115,7 +114,7 @@ export default function AdminApp() {
     setBusy(true);
     setMessage("");
     try {
-      await createMember(input);
+      await createMember(store.id, input);
       await refresh();
       setMessage("Acesso criado. A pessoa já pode entrar com o próprio e-mail e senha.");
       return true;
@@ -129,15 +128,7 @@ export default function AdminApp() {
   const role = snapshot?.member.role;
   const canManage = Boolean(snapshot && role !== "staff"),
     canOperate = Boolean(snapshot);
-  const rows =
-    snapshot?.products ||
-    initialCatalog.map((product) => ({
-      ...product,
-      description: "",
-      stock: 0,
-      cost: 0,
-      active: true,
-    }));
+  const rows = snapshot?.products || [];
   const orders = snapshot?.orders || [],
     entries = snapshot?.entries || [];
   const revenue = entries
@@ -189,8 +180,7 @@ export default function AdminApp() {
             <strong>Vamos conectar sua operação.</strong>
             <p>
               Configure o Supabase para ativar login, estoque, pedidos e
-              financeiro. Os produtos abaixo vêm do catálogo atual; as
-              alterações serão liberadas após a conexão.
+              financeiro. As alterações serão liberadas após a conexão.
             </p>
           </div>
           <button onClick={() => setTab("settings")}>Ver configuração</button>
@@ -389,7 +379,7 @@ export default function AdminApp() {
           onSaved={refresh}
         />
       )}
-      {action === "order" && (
+      {action === "order" && canOperate && (
         <OrderEditor
           products={rows}
           member={snapshot?.member||null}
@@ -411,7 +401,7 @@ export default function AdminApp() {
           onClose={() => setHistoryProduct(null)}
         />
       )}
-      {action === "finance" && (
+      {action === "finance" && canManage && (
         <FinancialEntryEditor
           onClose={() => setAction(null)}
           onSaved={refresh}

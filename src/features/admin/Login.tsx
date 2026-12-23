@@ -1,4 +1,5 @@
 "use client";
+import { useStore } from "@/components/store/StoreProvider";
 import { useId, useRef, useState } from "react";
 import { getSupabase } from "@/lib/supabase/browser";
 import BrandIdentity from "./branding/BrandIdentity";
@@ -9,6 +10,7 @@ export default function Login({
 }: {
   onSuccess: () => void | Promise<void>;
 }) {
+  const store = useStore();
   const { brand } = useBrand(),
     uid = useId(),
     errorRef = useRef<HTMLParagraphElement>(null);
@@ -44,7 +46,7 @@ export default function Login({
               setError("");
               const form = new FormData(event.currentTarget);
               try {
-                const client = getSupabase();
+                const client = getSupabase(store.id);
                 if (!client) throw new Error("connection");
                 const { error } = await client.auth.signInWithPassword({
                   email: String(form.get("email")).trim(),

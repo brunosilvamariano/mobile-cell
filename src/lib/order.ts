@@ -47,9 +47,10 @@ export function orderMessage(
   subtotal: number,
   shipping: Shipping | null,
   customer: Customer | null,
+  storeName?: string,
 ) {
   const text = [
-    "Olá, Áuria Mobile! Gostaria de fazer este pedido:",
+    "Olá" + (storeName ? ", " + storeName : "") + "! Gostaria de fazer este pedido:",
     "",
     ...lines.map(
       (product) =>
@@ -66,10 +67,10 @@ export function orderMessage(
   ];
   if (shipping) {
     text.push(
-      shipping.cep
+      shipping.arranged ? "Entrega ou retirada: a combinar com a loja. Frete sob consulta." : shipping.cep
         ? "Entrega: " + shipping.label + " — " + money(shipping.price)
         : "Entrega: retirada na loja",
-      "*Total: " + money(subtotal + shipping.price) + "*",
+      (shipping.arranged ? "*Total dos produtos: " : "*Total: ") + money(subtotal + shipping.price) + "*",
     );
   }
   if (customer) {

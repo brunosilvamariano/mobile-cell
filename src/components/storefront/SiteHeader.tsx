@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { instagram, phone } from "@/config/store";
+import { useStore } from "@/components/store/StoreProvider";
+import { StoreLogo } from "./StoreLogo";
 import { Icon, WhatsAppIcon } from "@/components/ui/Icons";
 
 export function SiteHeader({
@@ -24,7 +25,11 @@ export function SiteHeader({
   scrollCatalog: () => void;
   isProductPage?: boolean;
 }) {
+  const store = useStore();
+  const { instagram, phone } = store;
   const whatsapp = "https://wa.me/" + phone;
+  const nationalPhone = phone.startsWith("55") ? phone.slice(2) : phone;
+  const displayPhone = nationalPhone.length === 11 ? "(" + nationalPhone.slice(0, 2) + ") " + nationalPhone.slice(2, 7) + "-" + nationalPhone.slice(7) : nationalPhone.length === 10 ? "(" + nationalPhone.slice(0, 2) + ") " + nationalPhone.slice(2, 6) + "-" + nationalPhone.slice(6) : "+" + phone;
   function resetHome() {
     if (isProductPage) return;
     setCategory("Todos");
@@ -36,13 +41,13 @@ export function SiteHeader({
       <div className="top store-top">
         <div className="wrap">
           <span className="top-label">
-            <svg width="16" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            {store.city && <svg width="16" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" />
               <circle cx="12" cy="10" r="2.5" />
-            </svg>
-            Loja em Joinville, SC
+            </svg>}
+            {store.city ? "Loja em " + store.city : store.name}
           </span>
-          <a
+          {instagram && <a
             href={instagram}
             target="_blank"
             rel="noreferrer"
@@ -54,17 +59,12 @@ export function SiteHeader({
               <circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none" />
             </svg>
             <span>Instagram</span>
-          </a>
+          </a>}
         </div>
       </div>
       <header className="wrap masthead store-masthead" id="inicio">
-        <Link className="brand" href="/" onNavigate={resetHome}>
-          <img
-            src="/auria-mobile/logo.svg"
-            alt="Áuria Mobile"
-            width="224"
-            height="80"
-          />
+        <Link className={"brand" + (!store.isLegacy && !store.logoPath ? " store-brand-placeholder" : "")} href="/" onNavigate={resetHome}>
+          <StoreLogo />
         </Link>
         <form
           className="search"
@@ -88,15 +88,15 @@ export function SiteHeader({
           </button>
         </form>
         <div className="header-actions">
-          <a
+          {phone && <a
             className="mobile-whatsapp"
             href={whatsapp}
             target="_blank"
             rel="noreferrer"
-            aria-label="Fale com a Áuria Mobile pelo WhatsApp"
+            aria-label={"Fale com " + store.name + " pelo WhatsApp"}
           >
             <WhatsAppIcon />
-          </a>
+          </a>}
           <button
             className="cart-button"
             type="button"
@@ -143,19 +143,19 @@ export function SiteHeader({
               Apple Watch
             </button>
           </div>
-          <a
+          {phone && <a
             className="nav-contact"
             href={whatsapp}
             target="_blank"
             rel="noreferrer"
-            aria-label="Fale com a Áuria Mobile pelo WhatsApp no (47) 99159-7258"
+            aria-label={"Fale com " + store.name + " pelo WhatsApp no " + displayPhone}
           >
             <WhatsAppIcon />
             <span className="nav-contact-copy">
               <strong>Fale com a loja</strong>
-              <small>(47) 99159-7258</small>
+              <small>{displayPhone}</small>
             </span>
-          </a>
+          </a>}
         </div>
       </nav>
     </>

@@ -1,4 +1,5 @@
 "use client";
+import { useStore } from "@/components/store/StoreProvider";
 import AdminDialog from "./AdminDialog";
 import type { Order, OrderItem } from "./types";
 import { money } from "@/lib/format";
@@ -14,9 +15,10 @@ export default function OrderDetails({
   items: OrderItem[];
   onClose: () => void;
 }) {
+  const store = useStore();
   const [events,setEvents]=useState<OrderEvent[]>([]);
   const [historyError,setHistoryError]=useState(false);
-  useEffect(()=>{let alive=true;void getSupabase()?.from("order_events").select("*").eq("order_id",order.id).order("created_at").then(({data,error})=>{if(alive){setEvents((data||[]) as OrderEvent[]);setHistoryError(!!error);}});return()=>{alive=false;};},[order.id]);
+  useEffect(()=>{let alive=true;setEvents([]);setHistoryError(false);void getSupabase(store.id)?.from("tenant_order_events").select("*").eq("store_id",store.id).eq("order_id",order.id).order("created_at").then(({data,error})=>{if(alive){setEvents((data||[]) as OrderEvent[]);setHistoryError(!!error);}});return()=>{alive=false;};},[store.id,order.id]);
   return (
     <AdminDialog onClose={onClose} labelledBy="order-details-title">
       <div className="admin-modal-inner">

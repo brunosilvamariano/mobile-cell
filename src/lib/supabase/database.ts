@@ -1,79 +1,38 @@
-import type {
-  AdminProduct,
-  BrandRow,
-  Member,
-  Order,
-  Entry,
-  Movement,
-  OrderItem,
-  OrderEvent,
-} from "@/features/admin/types";
-type Table<T> = {
-  Row: T;
-  Insert: Partial<T>;
-  Update: Partial<T>;
-  Relationships: [];
-};
+import type { AdminProduct, BrandRow, Member, Order, Entry, Movement, OrderItem, OrderEvent, StorefrontSettings } from "@/features/admin/types";
+type Table<T> = { Row: T; Insert: Partial<T>; Update: Partial<T>; Relationships: [] };
+type ProductArgs = { p_product: Record<string, unknown> };
+type MemberArgs = { p_email: string; p_display_name: string; p_role: string; p_active: boolean };
 export type Database = {
   public: {
     Tables: {
-      store_branding: Table<BrandRow>;
-      products: Table<AdminProduct>;
-      order_items: Table<OrderItem>;
-      order_events: Table<OrderEvent>;
-      members: Table<Member>;
-      orders: Table<Order>;
-      financial_entries: Table<Entry>;
-      stock_movements: Table<Movement>;
+      tenant_store_branding: Table<BrandRow>;
+      tenant_products: Table<AdminProduct>;
+      tenant_order_items: Table<OrderItem>;
+      tenant_order_events: Table<OrderEvent>;
+      store_memberships: Table<Member>;
+      tenant_orders: Table<Order>;
+      tenant_financial_entries: Table<Entry>;
+      tenant_stock_movements: Table<Movement>;
+      stores: Table<{ id: string; client_id: string; name: string; slug: string; domain: string | null; active: boolean; created_at: string; updated_at: string }>;
     };
     Views: {
-      staff_products: { Row: AdminProduct; Relationships: [] };
-      staff_order_items: { Row: OrderItem; Relationships: [] };
-      store_products: {
-        Row: Omit<AdminProduct, "cost" | "stock" | "active">;
-        Relationships: [];
-      };
+      tenant_staff_products: { Row: AdminProduct; Relationships: [] };
+      tenant_staff_order_items: { Row: OrderItem; Relationships: [] };
+      store_products: { Row: Omit<AdminProduct, "cost" | "stock" | "active" | "store_id">; Relationships: [] };
+      store_catalog: { Row: Omit<AdminProduct, "cost" | "stock" | "active">; Relationships: [] };
     };
     Functions: {
-      configure_member: { Args: {p_email:string;p_display_name:string;p_role:string;p_active:boolean}; Returns: undefined };
-      save_branding: {
-        Args: { p_display_name: string; p_logo_path: string | null };
-        Returns: undefined;
-      };
-      save_product: {
-        Args: { p_product: Record<string, unknown> };
-        Returns: undefined;
-      };
-      adjust_stock: {
-        Args: { p_product_id: string; p_quantity: number; p_reason: string };
-        Returns: undefined;
-      };
-      create_order: {
-        Args: {
-          p_customer: string;
-          p_contact: string;
-          p_notes: string;
-          p_items: { product_id: string; quantity: number }[];
-        };
-        Returns: string;
-      };
-      transition_order: {
-        Args: { p_id: string; p_status: string };
-        Returns: undefined;
-      };
-      add_financial_entry: {
-        Args: {
-          p_kind: string;
-          p_amount: number;
-          p_description: string;
-          p_date: string;
-        };
-        Returns: undefined;
-      };
-      set_member: {
-        Args: { p_user_id: string; p_role: string; p_active: boolean };
-        Returns: undefined;
-      };
+      store_role: { Args: { p_store_id: string }; Returns: string | null };
+      storefront_config: { Args: { p_store_id: string }; Returns: (StorefrontSettings & { id: string; name: string; slug: string; domain: string | null; logo_path: string | null })[] };
+      tenant_configure_member: { Args: MemberArgs & { p_store_id: string }; Returns: undefined };
+      tenant_save_branding: { Args: { p_store_id: string; p_display_name: string; p_logo_path: string | null }; Returns: undefined };
+      tenant_save_storefront: { Args: { p_store_id: string; p_settings: Record<string, unknown> }; Returns: undefined };
+      tenant_save_product: { Args: ProductArgs & { p_store_id: string }; Returns: undefined };
+      tenant_adjust_stock: { Args: { p_store_id: string; p_product_id: string; p_quantity: number; p_reason: string }; Returns: undefined };
+      tenant_create_order: { Args: { p_store_id: string; p_customer: string; p_contact: string; p_notes: string; p_items: { product_id: string; quantity: number }[] }; Returns: string };
+      tenant_transition_order: { Args: { p_store_id: string; p_id: string; p_status: string }; Returns: undefined };
+      tenant_add_financial_entry: { Args: { p_store_id: string; p_kind: string; p_amount: number; p_description: string; p_date: string }; Returns: undefined };
+      tenant_set_member: { Args: { p_store_id: string; p_user_id: string; p_role: string; p_active: boolean }; Returns: undefined };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

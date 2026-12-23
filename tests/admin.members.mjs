@@ -9,6 +9,8 @@ const code = ts.transpileModule(source, {
 }).outputText;
 const { handleCreateMember } = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
 
+const storeId = '00000000-0000-4000-8000-000000000001';
+const otherStoreId = '00000000-0000-4000-8000-000000000002';
 const callerId = 'caller-manager';
 const freshId = 'new-auth-account';
 const password = 'Senha-Forte-123!';
@@ -18,22 +20,22 @@ const fail = error => ({ data: null, error });
 
 function harness(options = {}) {
   const events = [];
-  let member = options.existingMember ?? null;
+  let member = options.existingMember ? { store_id: storeId, ...options.existingMember } : null;
   let foreignMember = null;
   let createdInput;
   let reads = 0;
   let ownReads = 0;
   let rpcAttempted = false;
   let currentManager = options.noMembership ? null : {
-    user_id: callerId, role: options.role ?? 'owner', active: options.active ?? true,
+    store_id: options.managerStoreId ?? storeId, user_id: callerId, role: options.role ?? 'owner', active: options.active ?? true,
   };
   const record = (name, value) => events.push({ name, value });
   const query = (kind, result) => {
-    let target;
+    let target; const filters = {};
     return {
       select(fields) { record(kind + '.select', fields); return this; },
-      eq(field, value) { target = value; record(kind + '.eq', { field, value }); return this; },
-      async maybeSingle() { record(kind + '.read', target); return result(target); },
+      eq(field, value) { filters[field] = value; if (field === 'user_id') target = value; record(kind + '.eq', { field, value }); return this; },
+      async maybeSingle() { record(kind + '.read', target); return result(target, filters); },
     };
   };
   const caller = {
@@ -46,14 +48,14 @@ function harness(options = {}) {
     },
     from(table) {
       record('caller.table', table);
-      return query('caller.member', target => {
+      return query('caller.member', (target, filters) => {
         if (target === callerId) {
           record('caller.own.read');
           ownReads++;
           if (options.memberReadError || (options.recheckError && ownReads > 1))
             return fail({ message: 'Database unavailable' });
           if (options.recheckThrows && ownReads > 1) throw new Error('Caller membership unavailable');
-          return ok(currentManager);
+          return ok(currentManager && filters.store_id === (currentManager.store_id ?? storeId) ? currentManager : null);
         }
         record('caller.fresh.read');
         reads++;
@@ -61,10 +63,11 @@ function harness(options = {}) {
         if (options.verifyError && reads > 1) return fail({ message: 'Verification unavailable' });
         if (options.verifyThrows && reads > 1) throw new Error('Verification connection lost');
         const visible = !rpcAttempted || (currentManager?.active && ['owner', 'superadmin'].includes(currentManager.role));
-        return ok(visible ? member : null);
+        return ok(visible && (!member || filters.store_id === member.store_id) ? member : null);
       });
     },
     async rpc(name, args) {
+      if (name === 'store_role') { record('store.role.read', args); if (options.storeRoleError) return fail({ message: 'Store unavailable' }); return ok(Object.hasOwn(options, 'effectiveRole') ? options.effectiveRole : currentManager?.active && args.p_store_id === (currentManager.store_id ?? storeId) ? currentManager.role : null); }
       record('membership.write', { name, args });
       rpcAttempted = true;
       if (options.linkOtherStoreDuringRpc) foreignMember = { store_id: 'another-store', user_id: freshId, email: input.email, role: 'owner', active: true };
@@ -72,7 +75,8 @@ function harness(options = {}) {
       if (options.rpcError) return fail({ message: options.rpcError });
       if (options.rpcThrowBefore) throw new Error('Permission revoked while request was running');
       if (!options.rpcWithoutMember) {
-        member = options.resultMember ?? {
+        member = options.resultMember ? { store_id: args.p_store_id, ...options.resultMember } : {
+          store_id: args.p_store_id,
           user_id: freshId, email: args.p_email, display_name: args.p_display_name,
           role: args.p_role, active: args.p_active,
         };
@@ -113,7 +117,7 @@ function harness(options = {}) {
     get member() { return member; },
     get foreignMember() { return foreignMember; },
     dependencies: {
-      config: { url: 'https://test.supabase.invalid', publicKey: 'public-test-key', secretKey: 'secret-test-key', ...options.config },
+      config: { url: 'https://test.supabase.invalid', publicKey: 'public-test-key', secretKey: 'secret-test-key', storeId, ...options.config },
       createUserClient(url, key, token) { record('client.caller', { url, key, token }); return caller; },
       createAdminClient(url, key) { record('client.admin', { url, key }); return admin; },
     },
@@ -121,13 +125,13 @@ function harness(options = {}) {
 }
 
 function request(body = input, options = {}) {
-  const headers = new Headers({ authorization: 'Bearer test-access-token', 'content-type': 'application/json', origin: 'https://store.example' });
+  const headers = new Headers({ authorization: 'Bearer test-access-token', 'content-type': 'application/json', host: 'store.example', origin: 'https://store.example' });
   for (const [key, value] of Object.entries(options.headers ?? {})) {
     if (value === null) headers.delete(key); else headers.set(key, value);
   }
   const method = options.method ?? 'POST';
   const raw = options.raw ?? JSON.stringify(body);
-  return new Request('https://store.example/api/admin/members', {
+  return new Request(options.url ?? 'https://store.example/api/admin/members', {
     method, headers,
     ...(method === 'GET' ? {} : { body: raw }),
     ...(raw instanceof ReadableStream ? { duplex: 'half' } : {}),
@@ -166,6 +170,26 @@ await test('wrong method and cross-origin requests stop before authentication', 
     const r = await run({}, input, options);
     assert.equal(r.status, status); assert.equal(r.events.length, 0);
   }
+});
+await test('browser Origin follows the resolved Host rather than the internal Next URL', async () => {
+  const url = 'http://localhost:3107/api/admin/members', host = 'lojadocliente.example:3107';
+  const same = await run({}, input, {url,headers:{host,origin:'http://' + host,authorization:null}});
+  assert.equal(same.status,401,'a matching browser Origin reaches the Bearer check'); assert.equal(same.events.length,0);
+  for (const origin of ['http://outraloja.example:3107','http://lojadocliente.example.evil:3107','http://lojadocliente.example:3108','http://lojadocliente.example','https://' + host,'http://' + host + '/path','http://user@' + host,'null','']) {
+    const r = await run({},input,{url,headers:{host,origin,authorization:null}});
+    assert.equal(r.status,403,origin + ' must be rejected before Auth'); assert.equal(r.events.length,0);
+  }
+  const forwarded = await run({},input,{url,headers:{host,origin:'http://outraloja.example:3107','x-forwarded-host':'outraloja.example:3107',authorization:null}});
+  assert.equal(forwarded.status,403); assert.equal(forwarded.events.length,0);
+});
+await test('malformed Host authorities cannot turn an Origin into an allowed source', async () => {
+  for (const host of [null,'lojadocliente.example/path','user@lojadocliente.example','lojadocliente.example?query','lojadocliente.example#fragment','lojadocliente.example\\evil','lojadocliente.example,outraloja.example','lojadocliente.example:65536','lojadocliente.example:0']) {
+    const r = await run({},input,{headers:{host,origin:'https://lojadocliente.example',authorization:null}});
+    assert.equal(r.status,403); assert.equal(r.events.length,0);
+  }
+  const bearerOnly = await run({},input,{headers:{origin:null}});
+  assert.equal(bearerOnly.status,201,'explicit Bearer clients may omit Origin while retaining fresh Auth and tenant authorization');
+  assert.equal(named(bearerOnly,'auth.verify').length,1); assert.equal(named(bearerOnly,'membership.write')[0].value.args.p_store_id,storeId);
 });
 await test('missing, malformed, oversized and rejected bearer cannot create accounts', async () => {
   for (const authorization of [null, 'Basic credentials', 'Bearer a b', 'Bearer ' + 'x'.repeat(8193)]) {
@@ -224,12 +248,13 @@ await test('owner creates staff with normalized identity and unchanged password'
   const created = named(r, 'auth.create')[0].value;
   assert.equal(created.email, input.email); assert.equal(created.password, '  ' + password + '  ');
   assert.equal(created.email_confirm, true); assert.deepEqual(created.user_metadata, { display_name: input.name });
-  assert.deepEqual(named(r, 'membership.write')[0].value, { name: 'configure_member', args: {
+  assert.deepEqual(named(r, 'membership.write')[0].value, { name: 'tenant_configure_member', args: {
+    p_store_id: storeId,
     p_email: input.email, p_display_name: input.name, p_role: 'staff', p_active: true,
   } });
   assert.ok(r.events.findIndex(event => event.name === 'auth.verify') < r.events.findIndex(event => event.name === 'auth.create'));
   assert.equal(named(r, 'auth.delete').length, 0);
-  assert.deepEqual(named(r, 'caller.member.eq').map(event => event.value.value), [callerId, freshId, freshId]);
+  assert.deepEqual(named(r, 'caller.member.eq').map(event => event.value.value), [storeId, callerId, storeId, freshId, storeId, freshId]);
 });
 await test('superadmin can create each permitted role', async () => {
   for (const role of ['staff', 'owner', 'superadmin']) {
@@ -338,4 +363,165 @@ await test('successful RPC followed by missing membership is ambiguous and never
   const r = await run({ rpcWithoutMember: true }); assert.equal(r.status, 502); assert.equal(named(r, 'auth.delete').length, 0);
 });
 
-console.log(`Employee provisioning security checks passed (${checked} scenarios; isolated clients, no network).`);
+await test('missing host scope and membership in a different store never create an account', async () => {
+  let r = await run({ config: { storeId: undefined } }); assert.equal(r.status, 404); noWrites(r);
+  r = await run({ managerStoreId: otherStoreId }); assert.equal(r.status, 403); noWrites(r);
+  r = await run({ managerStoreId: otherStoreId, config: { storeId: otherStoreId } }); assert.equal(r.status, 201);
+  assert.equal(named(r, 'membership.write')[0].value.args.p_store_id, otherStoreId);
+  assert.ok(named(r, 'caller.member.eq').filter(event => event.value.field === 'store_id').every(event => event.value.value === otherStoreId));
+});
+await test('effective store suspension or inconsistent role denies provisioning', async () => {
+  for (const effectiveRole of [null, 'staff', 'superadmin']) { const r = await run({ effectiveRole }); assert.equal(r.status, 403); noWrites(r); }
+  const r = await run({ storeRoleError: true }); assert.equal(r.status, 503); noWrites(r);
+});
+await test('tenant claims in the body cannot override host-resolved scope', async () => {
+  for (const field of ['store_id','storeId','p_store_id']) {
+    const r = await run({}, { ...input, [field]: otherStoreId }); assert.equal(r.status, 400); noWrites(r);
+  }
+});
+await test('employee route rejects unresolved hosts before Auth and uses only resolved scope', async () => {
+  const data = source => 'data:text/javascript;base64,' + Buffer.from(source).toString('base64');
+  const handler = data('export async function handleCreateMember(request, dependencies) { return Response.json({storeId:dependencies.config.storeId}); }');
+  const resolver = data('export async function resolveRequestStore(request) { return new URL(request.url).hostname === "unknown.example" ? null : {id:"' + otherStoreId + '"}; }');
+  const sdk = data('export function createClient() { throw new Error("Auth must not run"); }');
+  let code = ts.transpileModule(fs.readFileSync('src/app/api/admin/members/route.ts','utf8'), { compilerOptions: { module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022 } }).outputText;
+  code = code.replace(/from (["'])@supabase\/supabase-js\1/, 'from '+JSON.stringify(sdk)).replace(/from (["'])@\/features\/admin\/create-member.server\1/,'from '+JSON.stringify(handler)).replace(/from (["'])@\/lib\/store\/server\1/,'from '+JSON.stringify(resolver));
+  const route = await import(data(code));
+  const unknown = await route.POST(new Request('https://unknown.example/api/admin/members',{method:'POST'})); assert.equal(unknown.status,404); assert.equal(unknown.headers.get('cache-control'),'no-store');
+  const known = await route.POST(new Request('https://known.example/api/admin/members',{method:'POST',body:JSON.stringify({...input,store_id:storeId})})); assert.equal((await known.json()).storeId,otherStoreId);
+});
+
+const dataModule = source => 'data:text/javascript;base64,' + Buffer.from(source).toString('base64');
+const transpile = path => ts.transpileModule(fs.readFileSync(path, 'utf8'), {
+  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+}).outputText;
+
+const { observeAdminSession } = await import(dataModule(transpile('src/features/admin/auth-session.ts')));
+await test('a different Auth UUID clears previous data and dialogs synchronously before deferred reload', async () => {
+  const queued = [], calls = [];
+  let state = {snapshot:'previous-user-data',dialogs:['order','stock','editor'],selectedOrder:'previous-order',phase:'ready'}, currentUser;
+  const observer = observeAdminSession({
+    invalidate(userId) { currentUser=userId; state={snapshot:null,dialogs:[],selectedOrder:null,phase:userId?'loading':'login'}; calls.push('clear:' + userId); },
+    load() { calls.push('load:' + currentUser); assert.equal(state.snapshot,null); assert.deepEqual(state.dialogs,[]); assert.equal(state.selectedOrder,null); },
+    schedule(task) { queued.push(task); },
+  });
+  observer.update('first-user'); queued.shift()();
+  state={snapshot:'first-user-data',dialogs:['order'],selectedOrder:'first-order',phase:'ready'};
+  observer.update('second-user');
+  assert.deepEqual(state,{snapshot:null,dialogs:[],selectedOrder:null,phase:'loading'});
+  assert.deepEqual(calls,['clear:first-user','load:first-user','clear:second-user']);
+  queued.shift()(); assert.equal(calls.at(-1),'load:second-user');
+  observer.update('second-user'); assert.equal(queued.length,0,'same-UUID token refresh does not retain work for another identity or reload unnecessarily');
+  observer.update(null); assert.equal(state.phase,'login'); assert.equal(state.snapshot,null); assert.deepEqual(state.dialogs,[]);
+});
+await test('rapid identity changes cancel old queued work and disposing prevents any later reload', async () => {
+  const queued=[], loads=[], identities=[];
+  const observer=observeAdminSession({invalidate(id){identities.push(id);},load(){loads.push(identities.at(-1));},schedule(task){queued.push(task);}});
+  observer.update('first-user'); observer.update('second-user'); queued.shift()();
+  assert.deepEqual(loads,[],'the old UUID must never start a refresh after the new UUID clears it');
+  queued.shift()(); assert.deepEqual(loads,['second-user']);
+  observer.update('third-user'); observer.dispose(); queued.shift()(); observer.update('fourth-user');
+  assert.deepEqual(loads,['second-user']); assert.deepEqual(identities,['first-user','second-user','third-user']);
+});
+
+await test('browser clients keep the legacy session and isolate every other store session', async () => {
+  const sdkUrl = dataModule('export const calls=[]; export function createClient(url,key,options) { const client={index:calls.length}; calls.push({url,key,options,client}); return client; }');
+  const sdk = await import(sdkUrl);
+  const typesUrl = dataModule('export const LEGACY_STORE_ID=' + JSON.stringify(storeId) + ';');
+  const browserCode = transpile('src/lib/supabase/browser.ts')
+    .replace(/from (["'])@supabase\/supabase-js\1/, 'from ' + JSON.stringify(sdkUrl))
+    .replace(/from (["'])@\/lib\/store\/types\1/, 'from ' + JSON.stringify(typesUrl));
+  const browser = await import(dataModule(browserCode));
+  const previous = { url: process.env.NEXT_PUBLIC_SUPABASE_URL, key: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY };
+  try {
+    process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://offline.supabase.invalid';
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = 'offline-public-key';
+    const legacy = browser.getSupabase(storeId), other = browser.getSupabase(otherStoreId);
+    assert.equal(browser.getSupabase(storeId), legacy); assert.equal(browser.getSupabase(otherStoreId.toUpperCase()), other);
+    assert.notEqual(legacy, other); assert.equal(sdk.calls.length, 2);
+    assert.equal(sdk.calls[0].options, undefined, 'the existing Supabase storage key must remain unchanged');
+    assert.equal(sdk.calls[1].options.auth.storageKey, 'clarideias-store-' + otherStoreId + '-auth');
+    for (const invalid of [undefined, '', 'another-store', storeId + '/other']) assert.throws(() => browser.getSupabase(invalid), /Loja não identificada/);
+    delete process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    assert.equal(browser.getSupabase(storeId), null, 'missing public configuration must not return a cached client');
+  } finally {
+    for (const [field, value] of [['NEXT_PUBLIC_SUPABASE_URL', previous.url], ['NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', previous.key]]) {
+      if (value === undefined) delete process.env[field]; else process.env[field] = value;
+    }
+  }
+});
+
+const serviceBrowserUrl = dataModule('let client; export const scopes=[]; export function setClient(value) { client=value; scopes.length=0; } export function getSupabase(storeId) { scopes.push(storeId); return client; }');
+const serviceBrowser = await import(serviceBrowserUrl);
+const imagesUrl = dataModule('export function withCurrentProductImages(product) { return product; }');
+const serviceCode = transpile('src/features/admin/service.ts')
+  .replace(/from (["'])@\/lib\/supabase\/browser\1/, 'from ' + JSON.stringify(serviceBrowserUrl))
+  .replace(/from (["'])@\/lib\/product-images\1/, 'from ' + JSON.stringify(imagesUrl));
+const service = await import(dataModule(serviceCode));
+function adminHarness(options = {}) {
+  const scope = options.storeId ?? storeId, role = options.role ?? 'owner', queries = [], calls = [];
+  const row = { store_id: scope, user_id: callerId, role, active: true };
+  let roleReads = 0, identityReads = 0;
+  const client = {
+    auth: { async getUser() { identityReads++; return options.identityError ? fail({ message:'Expired session' }) : ok({ user:{id:callerId} }); } },
+    from(table) {
+      const query = { table, filters: [] }; queries.push(query);
+      const result = () => {
+        if (options.errorTable === table) return fail({message:'Scoped read unavailable'});
+        const scoped = query.filters.some(([field, value]) => field === 'store_id' && value === scope);
+        if (query.single) return ok(scoped ? row : null);
+        return ok(scoped ? [{ store_id: scope, id:table, photos:[] }] : []);
+      };
+      return {
+        select() { return this; }, eq(field,value) { query.filters.push([field,value]); return this; },
+        order() { return this; }, limit() { return this; },
+        async single() { query.single=true; return result(); },
+        then(resolve,reject) { return Promise.resolve(result()).then(resolve,reject); },
+      };
+    },
+    async rpc(name,args) {
+      calls.push({name,args});
+      if (name === 'store_role') { roleReads++; return ok(Object.hasOwn(options,'effectiveRole') ? options.effectiveRole : options.revokeAfterRead && roleReads > 1 ? null : role); }
+      return ok(null);
+    },
+  };
+  return { client, queries, calls, get identityReads() { return identityReads; } };
+}
+await test('admin reads revalidate identity and scope every manager query to the requested store', async () => {
+  const h = adminHarness(); serviceBrowser.setClient(h.client);
+  const snapshot = await service.loadAdmin(storeId);
+  assert.equal(h.identityReads,1); assert.equal(snapshot.member.store_id,storeId);
+  assert.equal(h.calls.filter(call => call.name === 'store_role').length,2, 'access is rechecked after collecting the snapshot');
+  assert.deepEqual(h.queries.map(query => query.table), ['store_memberships','tenant_products','tenant_orders','tenant_financial_entries','tenant_stock_movements','store_memberships','tenant_order_items']);
+  assert.ok(h.queries.every(query => query.filters.some(([field,value]) => field === 'store_id' && value === storeId)));
+  assert.ok(h.queries[0].filters.some(([field,value]) => field === 'user_id' && value === callerId));
+  assert.ok(h.queries[0].filters.some(([field,value]) => field === 'active' && value === true));
+  assert.ok(h.calls.every(call => call.args.p_store_id === storeId));
+});
+await test('staff reads only safe views and never query another store or management data', async () => {
+  const h = adminHarness({storeId:otherStoreId,role:'staff'}); serviceBrowser.setClient(h.client);
+  const snapshot = await service.loadAdmin(otherStoreId);
+  assert.deepEqual(h.queries.map(query => query.table), ['store_memberships','tenant_staff_products','tenant_orders','tenant_stock_movements','tenant_staff_order_items']);
+  assert.deepEqual(snapshot.entries,[]); assert.deepEqual(snapshot.members,[]);
+  assert.ok(h.queries.every(query => query.filters.some(([field,value]) => field === 'store_id' && value === otherStoreId)));
+  assert.deepEqual(serviceBrowser.scopes,[otherStoreId]);
+});
+await test('expired identity, suspended stores, foreign membership, read failures and concurrent revocation never return an admin snapshot', async () => {
+  for (const options of [{identityError:true},{effectiveRole:null},{storeId:otherStoreId},{errorTable:'tenant_orders'},{revokeAfterRead:true}]) {
+    const h = adminHarness(options); serviceBrowser.setClient(h.client);
+    await assert.rejects(service.loadAdmin(storeId));
+    if (options.identityError || Object.hasOwn(options,'effectiveRole') || options.storeId) assert.ok(h.queries.every(query => query.table === 'store_memberships'));
+  }
+});
+await test('admin mutations use canonical RPCs and a trusted tenant argument that payloads cannot replace', async () => {
+  const h = adminHarness({storeId:otherStoreId}); serviceBrowser.setClient(h.client);
+  const values = {store_id:storeId,p_store_id:storeId,p_product:{id:'product',store_id:storeId,p_store_id:storeId,name:'Aparelho'}};
+  await service.mutate(otherStoreId,'save_product',values);
+  assert.deepEqual(h.calls,[{name:'tenant_save_product',args:{p_store_id:otherStoreId,p_product:{id:'product',name:'Aparelho'}}}]);
+  assert.equal(values.p_product.store_id,storeId,'caller input is not mutated');
+  await service.mutate(otherStoreId,'save_storefront',{p_settings:{phone:'5547999999999'}});
+  assert.deepEqual(h.calls[1],{name:'tenant_save_storefront',args:{p_store_id:otherStoreId,p_settings:{phone:'5547999999999'}}});
+  assert.deepEqual(serviceBrowser.scopes,[otherStoreId,otherStoreId]);
+});
+
+console.log(`Admin access security checks passed (${checked} scenarios; isolated clients, no network).`);

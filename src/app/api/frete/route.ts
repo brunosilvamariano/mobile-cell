@@ -1,5 +1,6 @@
 import { getPublicCatalog } from "@/lib/supabase/catalog";
 import { defaultPackage, originCep, packages, services } from "@/config/shipping";
+import { resolveRequestStore } from "@/lib/store/server";
 
 export type ShippingOption = {
   id: number;
@@ -21,9 +22,15 @@ type Quote = {
 };
 
 const fail = (message: string, status: number) =>
-  Response.json({ error: message }, { status });
+  Response.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function POST(request: Request) {
+  let store;
+  try { store = await resolveRequestStore(request); }
+  catch { return fail("Não foi possível identificar a loja agora.", 503); }
+  if (!store) return fail("Loja não encontrada.", 404);
+  // The configured shipping account belongs to the existing store only.
+  if (!store.isLegacy) return fail("Consulte as opções de entrega com a loja pelo WhatsApp.", 503);
   const token = process.env.MELHOR_ENVIO_TOKEN;
   if (!token) return fail("Cálculo de frete ainda não configurado.", 503);
 
@@ -39,7 +46,7 @@ export async function POST(request: Request) {
     return fail("O carrinho está vazio.", 400);
 
   // Preços e categorias vêm do catálogo do servidor, não do navegador.
-  const catalog = await getPublicCatalog();
+  const catalog = await getPublicCatalog(store);
   const products = [];
   for (const item of body.items as { id?: unknown; quantity?: unknown }[]) {
     const product = catalog.find((entry) => entry.id === item?.id);
@@ -65,7 +72,7 @@ export async function POST(request: Request) {
         "Content-Type": "application/json",
         Authorization: "Bearer " + token,
         "User-Agent":
-          "Áuria Mobile (" + (process.env.MELHOR_ENVIO_EMAIL || "contato@auriamobile.example") + ")",
+          store.name + " (" + (process.env.MELHOR_ENVIO_EMAIL || store.email || "contato@auriamobile.example") + ")",
       },
       body: JSON.stringify({
         from: { postal_code: originCep },

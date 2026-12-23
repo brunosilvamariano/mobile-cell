@@ -2,7 +2,7 @@
 import Link, { useLinkStatus } from "next/link";
 import { useState } from "react";
 import type { Product } from "@/data/catalog";
-import { phone } from "@/config/store";
+import { useStore } from "@/components/store/StoreProvider";
 import { Icon } from "@/components/ui/Icons";
 import { useCart } from "@/components/cart/CartProvider";
 import { money } from "@/lib/format";
@@ -17,6 +17,7 @@ function ProductLinkHint({ cover = false }: { cover?: boolean }) {
 }
 
 export function ProductCard({ group, animate = false, onAdd, ready }: { group: ProductGroup; animate?: boolean; onAdd: (product: Product, color: string, quantity: number) => void; ready: boolean }) {
+  const { phone } = useStore();
   const [selectedId, setSelectedId] = useState(startingVariant(group).id);
   const product = group.variants.find(p => p.id === selectedId) ?? startingVariant(group);
   const [color, setColor] = useState("");
@@ -72,7 +73,7 @@ export function ProductCard({ group, animate = false, onAdd, ready }: { group: P
             <span><small>No carrinho</small><strong>{quantity}</strong></span>
             <button type="button" aria-label={"Aumentar quantidade de " + product.name + " " + selectedColor} disabled={totalForVersion >= 99} onClick={() => setCart(previous => changeCartQuantity(previous, key, 1))}>+</button>
           </div>
-        ) : <button type="button" className="red product-add" disabled={!ready || totalForVersion >= 99} aria-label={"Adicionar " + group.name + " " + variantLabel(product) + " " + selectedColor + " ao carrinho"} onClick={() => {if (!selectedColor) {setError("Selecione uma cor para adicionar ao carrinho.");return;} onAdd(product, selectedColor, 1);setError("");}}><Icon kind="bag" /><span>Adicionar<span className="add-label-extra"> ao carrinho</span></span></button> : <a className="red product-add" href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Olá, gostaria de consultar " + product.name + ". Cor desejada: " + (selectedColor || "a definir"))} target="_blank" rel="noreferrer">Consultar valor ↗</a>}
+        ) : <button type="button" className="red product-add" disabled={!ready || totalForVersion >= 99} aria-label={"Adicionar " + group.name + " " + variantLabel(product) + " " + selectedColor + " ao carrinho"} onClick={() => {if (!selectedColor) {setError("Selecione uma cor para adicionar ao carrinho.");return;} onAdd(product, selectedColor, 1);setError("");}}><Icon kind="bag" /><span>Adicionar<span className="add-label-extra"> ao carrinho</span></span></button> : phone ? <a className="red product-add" href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Olá, gostaria de consultar " + product.name + ". Cor desejada: " + (selectedColor || "a definir"))} target="_blank" rel="noreferrer">Consultar valor ↗</a> : <button type="button" className="red product-add" disabled title="WhatsApp da loja ainda não configurado.">WhatsApp indisponível</button>}
         {error && <p className="card-choice-error" role="alert">{error}</p>}
       </div>
     </article>

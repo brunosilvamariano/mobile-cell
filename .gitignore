@@ -3,6 +3,7 @@ dist
 .DS_Store
 *.local
 .next/
+.next-store-tests/
 .vercel/
 next-env.d.ts
 *.tsbuildinfo
@@ -12,3 +13,4 @@ next-env.d.ts
 
 # Relatórios internos de conexões e auditoria do banco.
 docs/supabase-audit-*.md
+artifacts/

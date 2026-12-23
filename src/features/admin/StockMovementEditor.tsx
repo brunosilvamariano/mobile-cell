@@ -1,4 +1,5 @@
 "use client";
+import { useStore } from "@/components/store/StoreProvider";
 import AdminSelect from "./AdminSelect";
 import { useState } from "react";
 import AdminDialog from "./AdminDialog";
@@ -15,6 +16,7 @@ export default function StockMovementEditor({
   onClose: () => void;
   onSaved: () => Promise<void>;
 }) {
+  const store = useStore();
   const [productId, setProductId] = useState(
     product?.id || products[0]?.id || "",
   );
@@ -65,7 +67,7 @@ export default function StockMovementEditor({
             setBusy(true);
             setError("");
             try {
-              await mutate("adjust_stock", {
+              await mutate(store.id, "adjust_stock", {
                 p_product_id: productId,
                 p_quantity: direction === "in" ? quantity : -quantity,
                 p_reason: String(data.get("reason")).trim(),

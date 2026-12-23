@@ -1,8 +1,9 @@
 "use client";
 import PrivacyControls from "@/components/privacy/PrivacyControls";
 import Link from "next/link";
-import { directions, instagram, phone } from "@/config/store";
+import { useStore } from "@/components/store/StoreProvider";
 import { GoogleIcon, InstagramIcon } from "@/components/ui/Icons";
+import { StoreLogo } from "./StoreLogo";
 
 export function SiteFooter({
   category,
@@ -11,36 +12,34 @@ export function SiteFooter({
   category: string;
   filter: (value: string) => void;
 }) {
+  const store = useStore();
+  const { directions, instagram, phone, googleReviews } = store;
+  const contact = phone ? "https://wa.me/" + phone : instagram || (store.email ? "mailto:" + store.email : "");
   return (
     <footer id="contato">
-      <div className="wrap footer-banner">
+      {(store.address || directions || instagram) && <div className="wrap footer-banner">
         <div>
-          <h2>Visite a Áuria Mobile</h2>
-          <p>Alameda das Palmeiras, 240 · Centro, Joinville–SC</p>
+          <h2>{store.address ? "Visite a " : "Conheça a "}{store.name}</h2>
+          <p>{store.address || "Confira nossos canais de atendimento."}</p>
         </div>
         <div className="footer-banner-actions">
-          <a className="red" href={directions} target="_blank" rel="noreferrer">
+          {directions && <a className="red" href={directions} target="_blank" rel="noreferrer">
             <GoogleIcon /> Como chegar ↗
-          </a>
-          <a
+          </a>}
+          {instagram && <a
             className="instagram-link"
             href={instagram}
             target="_blank"
             rel="noreferrer"
           >
             <InstagramIcon /> Instagram
-          </a>
+          </a>}
         </div>
-      </div>
+      </div>}
       <div className="wrap footer-grid">
         <section className="footer-brand">
-          <img
-            src="/auria-mobile/logo.svg"
-            alt="Áuria Mobile"
-            width="224"
-            height="80"
-          />
-          <p>iPhones lacrados, seminovos e Apple Watch em Joinville.</p>
+          <div className={"footer-logo" + (!store.isLegacy && !store.logoPath ? " store-brand-placeholder" : "")}><StoreLogo /></div>
+          <p>{store.isLegacy ? "iPhones lacrados, seminovos e Apple Watch" + (store.city ? " em " + store.city : "") + "." : "Conheça nossos produtos e combine seu atendimento com a equipe."}</p>
         </section>
         <section>
           <h2>Loja</h2>
@@ -66,15 +65,15 @@ export function SiteFooter({
         </section>
         <section>
           <h2>Atendimento</h2>
-          <Link href="/#help-title">Avaliações</Link>
-          <a
+          {store.isLegacy && googleReviews ? <Link href="/#help-title">Avaliações</Link> : googleReviews ? <a href={googleReviews} target="_blank" rel="noreferrer">Avaliações no Google ↗</a> : null}
+          {instagram && <a
             href={instagram}
             target="_blank"
             rel="noreferrer"
             className="instagram-link"
           >
             <InstagramIcon /> Instagram
-          </a>
+          </a>}
           {phone && (
             <a href={"https://wa.me/" + phone} target="_blank" rel="noreferrer">
               WhatsApp ↗
@@ -84,19 +83,21 @@ export function SiteFooter({
         <section>
           <h2>Contato</h2>
           <p>Consulte estoque, pagamento e retirada com a loja.</p>
-          <a
-            href={phone ? "https://wa.me/" + phone : instagram}
+          {store.hours && <p>{store.hours}</p>}
+          {store.email && <a href={"mailto:" + store.email}>{store.email}</a>}
+          {contact ? <a
+            href={contact}
             target="_blank"
             rel="noreferrer"
           >
-            Fale com a Áuria Mobile ↗
-          </a>
+            Fale com {store.name} ↗
+          </a> : <p>Os canais de atendimento serão informados em breve.</p>}
         </section>
       </div>
       <PrivacyControls />
       <div className="footer-bottom">
         <div className="wrap">
-          <span>© Áuria Mobile. Todos os direitos reservados.</span>
+          <span>© {store.name}. Todos os direitos reservados.</span>
           <a
             className="developer-credit"
             href="https://brunomarianosilva.com.br/"

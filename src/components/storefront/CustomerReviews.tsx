@@ -1,11 +1,14 @@
 "use client";
 import { useState } from "react";
 import { reviews } from "@/data/reviews";
-import { googleReviews } from "@/config/store";
+import { useStore } from "@/components/store/StoreProvider";
 import { GoogleIcon } from "@/components/ui/Icons";
 
 export function CustomerReviews() {
   const [tip, setTip] = useState(0);
+  const store = useStore();
+  if (!store.isLegacy || !store.googleReviews) return null;
+  const googleReviews = store.googleReviews;
   return (
     <section className="help" aria-labelledby="help-title">
       <div className="wrap">
@@ -13,7 +16,7 @@ export function CustomerReviews() {
           <span className="google-badge">
             <GoogleIcon /> Google
           </span>
-          <h2 id="help-title">A confiança de quem já escolheu a Áuria Mobile</h2>
+          <h2 id="help-title">A confiança de quem já escolheu {store.name}</h2>
           <div className="review-rating">
             <strong>
               4,7<span>/5</span>

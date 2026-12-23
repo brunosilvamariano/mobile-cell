@@ -1,0 +1,17 @@
+.store-empty-state { max-width: 720px; padding: clamp(60px, 9vw, 130px) 0; }
+.store-empty-state > span { display: block; color: #92703e; font-size: .72rem; font-weight: 600; letter-spacing: .12em; margin-bottom: 18px; text-transform: uppercase; }
+.store-empty-state h1 { font-size: clamp(2rem, 4.4vw, 3.4rem); line-height: 1.13; letter-spacing: -.045em; margin: 0 0 22px; color: #192535; }
+.store-empty-state p { max-width: 490px; color: #6a788b; font-size: .95rem; line-height: 1.85; margin-bottom: 28px; }
+.store-empty-state > a { display: inline-flex; align-items: center; gap: 24px; text-decoration: none; }
+.store-masthead .brand.store-brand-placeholder, .footer-logo.store-brand-placeholder { display: flex; align-items: center; gap: 12px; }
+.footer-logo:not(.store-brand-placeholder) { display: contents; }
+.footer-logo.store-brand-placeholder { margin-bottom: 14px; }
+.footer-logo.store-brand-placeholder > img { margin-bottom: 0; }
+.store-masthead .brand.store-brand-placeholder > img, .footer-logo.store-brand-placeholder > img { width: 44px; height: 44px; object-fit: contain; flex: none; }
+.store-brand-placeholder .store-brand-name { font-size: 1.2rem; font-weight: 650; letter-spacing: -.035em; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 640px) {
+  .store-masthead .brand.store-brand-placeholder { gap: 8px; }
+  .store-masthead .brand.store-brand-placeholder > img { width: 34px; height: 34px; }
+  .store-masthead .store-brand-placeholder .store-brand-name { max-width: 125px; font-size: 1rem; }
+  .store-empty-state { padding-block: 54px 72px; }
+}

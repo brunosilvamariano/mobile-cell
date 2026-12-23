@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Customer } from "@/lib/order";
+import { useStore } from "@/components/store/StoreProvider";
 import {
   digits,
   formatCpf,
@@ -52,6 +53,7 @@ export function CheckoutForm({
   onEditShipping,
   onDone,
 }: Props) {
+  const store = useStore();
   const [errors, setErrors] = useState<Errors>({});
   const [lookup, setLookup] = useState<"idle" | "loading" | "notfound">("idle");
   const form = useRef<HTMLFormElement>(null);
@@ -240,8 +242,7 @@ export function CheckoutForm({
         </fieldset>
       ) : (
         <p className="pc-pickup-note">
-          Retirada na loja: Alameda das Palmeiras, 240 · Joinville. A equipe combina o
-          horário com você pelo WhatsApp.
+          {store.isLegacy ? (store.address ? "Retirada na loja: " + store.address + ". " : "Combine o local de retirada diretamente com a loja. ") + "A equipe combina o horário com você pelo WhatsApp." : "Entrega ou retirada e eventual frete serão combinados diretamente com a loja no atendimento."}
         </p>
       )}
       <p className="pc-privacy-note">

@@ -1,30 +1,44 @@
 "use client";
-import { createContext, useContext, useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
-type Cart = Record<string, number>;
+import { createContext, useCallback, useContext, useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { useStore } from "@/components/store/StoreProvider";
+import { cartKeys, persistStoreCart, privacyEventName, readPrivacyChoice, readStoreCart, type Cart, type PrivacyChange } from "./cart-storage";
 const Context = createContext<{cart: Cart; setCart: Dispatch<SetStateAction<Cart>>; loaded: boolean} | null>(null);
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [cart, setCart] = useState<Cart>({});
-  const [loaded, setLoaded] = useState(false);
-  const [remember, setRemember] = useState(false);
+  const store = useStore();
+  const [state, setState] = useState({ storeId: store.id, cart: {} as Cart, loaded: false, remember: false });
+  const current = state.storeId === store.id ? state : { storeId: store.id, cart: {} as Cart, loaded: false, remember: false };
+  const setCart = useCallback<Dispatch<SetStateAction<Cart>>>((action) => {
+    setState(previous => {
+      if (previous.storeId !== store.id || !previous.loaded) return previous;
+      return { ...previous, cart: typeof action === "function" ? action(previous.cart) : action };
+    });
+  }, [store.id]);
   useEffect(() => {
+    let saved = { cart: {} as Cart, remember: false };
     try {
-      const allowed = JSON.parse(localStorage.getItem("zenatocell-privacy-v1") || "null")?.rememberCart === true;
-      setRemember(allowed);
-      if (allowed) {
-        const saved = JSON.parse(localStorage.getItem("zenatocell-cart") || "{}");
-        setCart(Object.fromEntries(Object.entries(saved).filter(([key, value]) => key.length < 240 && Number.isInteger(value) && Number(value) > 0 && Number(value) <= 99)) as Cart);
-      }
+      saved = readStoreCart(localStorage, store);
     } catch {}
-    setLoaded(true);
-    const onPrivacy = (event: Event) => setRemember((event as CustomEvent<boolean>).detail);
-    window.addEventListener("zenatocell-privacy", onPrivacy);
-    return () => window.removeEventListener("zenatocell-privacy", onPrivacy);
-  }, []);
+    setState({ storeId: store.id, ...saved, loaded: true });
+    const onPrivacy = (event: Event) => {
+      const detail = (event as CustomEvent<PrivacyChange>).detail;
+      if (detail?.storeId !== store.id || typeof detail.rememberCart !== "boolean") return;
+      setState(previous => previous.storeId === store.id ? { ...previous, remember: detail.rememberCart } : previous);
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== cartKeys(store.id).privacy) return;
+      let remember = false;
+      try { remember = readPrivacyChoice(localStorage, store) === true; } catch {}
+      setState(previous => previous.storeId === store.id ? { ...previous, remember } : previous);
+    };
+    window.addEventListener(privacyEventName, onPrivacy);
+    window.addEventListener("storage", onStorage);
+    return () => { window.removeEventListener(privacyEventName, onPrivacy); window.removeEventListener("storage", onStorage); };
+  }, [store.id, store.isLegacy]);
   useEffect(() => {
-    if (!loaded || !remember) return;
-    try { localStorage.setItem("zenatocell-cart", JSON.stringify(cart)); } catch {}
-  }, [cart, loaded, remember]);
-  return <Context.Provider value={{cart, setCart, loaded}}>{children}</Context.Provider>;
+    if (state.storeId !== store.id || !state.loaded || !state.remember) return;
+    try { persistStoreCart(localStorage, store, state.cart); } catch {}
+  }, [state, store.id, store.isLegacy]);
+  return <Context.Provider value={{cart: current.cart, setCart, loaded: current.loaded}}>{children}</Context.Provider>;
 }
 export function useCart() {
   const value = useContext(Context);

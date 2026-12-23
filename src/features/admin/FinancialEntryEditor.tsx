@@ -1,4 +1,5 @@
 "use client";
+import { useStore } from "@/components/store/StoreProvider";
 import AdminSelect from "./AdminSelect";
 import { useState } from "react";
 import AdminDialog from "./AdminDialog";
@@ -11,6 +12,7 @@ export default function FinancialEntryEditor({
   onClose: () => void;
   onSaved: () => Promise<void>;
 }) {
+  const store = useStore();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   return (
@@ -36,7 +38,7 @@ export default function FinancialEntryEditor({
             setBusy(true);
             setError("");
             try {
-              await mutate("add_financial_entry", {
+              await mutate(store.id, "add_financial_entry", {
                 p_kind: String(data.get("kind")),
                 p_amount: Math.round(Number(data.get("amount")) * 100),
                 p_description: String(data.get("description")).trim(),

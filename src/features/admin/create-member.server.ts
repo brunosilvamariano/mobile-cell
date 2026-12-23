@@ -5,7 +5,7 @@ import type { NewMemberInput } from "./member-input";
 
 type Client = SupabaseClient<Database>;
 type Dependencies = {
-  config: { url?: string; publicKey?: string; secretKey?: string };
+  config: { url?: string; publicKey?: string; secretKey?: string; storeId?: string };
   createUserClient: (url: string, key: string, token: string) => Client;
   createAdminClient: (url: string, key: string) => Client;
 };
@@ -15,6 +15,20 @@ const reply = (status: number, error?: string, code?: string) => Response.json(
   error ? { error, code } : { ok: true },
   { status, headers: { "Cache-Control": "no-store" } },
 );
+
+function incomingOrigin(request: Request): string | null {
+  // Store resolution validates this same Host. Next may expose an internal URL
+  // behind its server, so its URL authority is not the browser's authority.
+  const authority = request.headers.get("host");
+  if (!authority || authority.length > 300 || !/^(?:\[[a-f0-9:]+\]|[a-z0-9.-]+)(?::[0-9]{1,5})?$/i.test(authority)) return null;
+  try {
+    const protocol = new URL(request.url).protocol;
+    if (protocol !== "http:" && protocol !== "https:") return null;
+    const url = new URL(protocol + "//" + authority);
+    if (url.username || url.password || url.pathname !== "/" || url.search || url.hash || (url.port && Number(url.port) < 1)) return null;
+    return url.origin;
+  } catch { return null; }
+}
 
 async function readInput(request: Request): Promise<NewMemberInput | null> {
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") return null;
@@ -52,11 +66,13 @@ async function readInput(request: Request): Promise<NewMemberInput | null> {
 export async function handleCreateMember(request: Request, dependencies: Dependencies): Promise<Response> {
   if (request.method !== "POST") return reply(405, "Método não permitido.");
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) return reply(403, "Solicitação não permitida.");
+  if (origin !== null && origin !== incomingOrigin(request)) return reply(403, "Solicitação não permitida.");
+  // Non-browser Bearer clients can omit Origin; Auth and store RLS still apply.
   const authorization = request.headers.get("authorization");
   const token = authorization?.match(/^Bearer ([^\s]+)$/i)?.[1];
   if (!token || token.length > 8192) return reply(401, "Entre novamente para continuar.");
-  const { url, publicKey, secretKey } = dependencies.config;
+  const { url, publicKey, secretKey, storeId } = dependencies.config;
+  if (!storeId) return reply(404, "Loja não encontrada.");
   if (!url || !publicKey) return reply(503, unavailable);
 
   try {
@@ -64,11 +80,13 @@ export async function handleCreateMember(request: Request, dependencies: Depende
     const caller = dependencies.createUserClient(url, publicKey, token);
     const identity = await caller.auth.getUser(token);
     if (identity.error || !identity.data.user) return reply(401, "Entre novamente para continuar.");
-    const membership = await caller.from("members").select("user_id,role,active")
-      .eq("user_id", identity.data.user.id).maybeSingle();
+    const membership = await caller.from("store_memberships").select("user_id,role,active")
+      .eq("store_id", storeId).eq("user_id", identity.data.user.id).maybeSingle();
     if (membership.error) return reply(503, unavailable);
     const manager = membership.data;
-    if (!manager?.active || (manager.role !== "owner" && manager.role !== "superadmin"))
+    const effective = await caller.rpc("store_role", { p_store_id: storeId });
+    if (effective.error) return reply(503, unavailable);
+    if (!manager?.active || effective.data !== manager.role || (manager.role !== "owner" && manager.role !== "superadmin"))
       return reply(403, "Somente a gestão pode criar acessos.");
     const input = await readInput(request);
     if (!input) return reply(400, "Confira nome, e-mail, perfil e senha de 12 a 128 caracteres.");
@@ -94,8 +112,8 @@ export async function handleCreateMember(request: Request, dependencies: Depende
     const newUser = created.data.user;
     // Never look up an existing Auth account by email, reset it or delete it on retry.
     if (!newUser?.id || newUser.id === identity.data.user.id) return reply(502, pending, "ACCESS_SETUP_PENDING");
-    const findMember = () => caller.from("members").select("user_id,email,display_name,role,active")
-      .eq("user_id", newUser.id).maybeSingle();
+    const findMember = () => caller.from("store_memberships").select("user_id,email,display_name,role,active")
+      .eq("store_id", storeId).eq("user_id", newUser.id).maybeSingle();
     const matches = (member: Pick<Member, "user_id" | "email" | "display_name" | "role" | "active">) =>
       member.user_id === newUser.id && member.email.toLowerCase() === input.email &&
       member.display_name === input.name && member.role === input.role && member.active;
@@ -107,7 +125,8 @@ export async function handleCreateMember(request: Request, dependencies: Depende
       if (!freshIdentity.error && freshIdentity.data.user?.email?.toLowerCase() === input.email) {
         // Reuse database authorization at write time, including suspension/demotion.
         // Only this request's newly created account is eligible for this flow.
-        await caller.rpc("configure_member", {
+        await caller.rpc("tenant_configure_member", {
+          p_store_id: storeId,
           p_email: input.email, p_display_name: input.name, p_role: input.role, p_active: true,
         });
       }

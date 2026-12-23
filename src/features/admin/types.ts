@@ -1,4 +1,5 @@
 export type Member = {
+  store_id: string;
   display_name?: string | null;
   user_id: string;
   email: string;
@@ -6,6 +7,7 @@ export type Member = {
   active: boolean;
 };
 export type AdminProduct = {
+  store_id: string;
   id: string;
   name: string;
   category: string;
@@ -23,6 +25,7 @@ export type AdminProduct = {
   active: boolean;
 };
 export type Order = {
+  store_id: string;
   created_by?: string | null;
   seller_name?: string | null;
   id: string;
@@ -33,8 +36,9 @@ export type Order = {
   created_at: string;
   notes: string;
 };
-export type OrderEvent = { id: string; order_id: string; actor_name: string; previous_status: string | null; status: string; created_at: string };
+export type OrderEvent = { store_id: string; id: string; order_id: string; actor_name: string; previous_status: string | null; status: string; created_at: string };
 export type Entry = {
+  store_id: string;
   id: string;
   kind: "income" | "expense";
   amount: number;
@@ -43,6 +47,7 @@ export type Entry = {
   order_id: string | null;
 };
 export type Movement = {
+  store_id: string;
   id: string;
   product_id: string;
   quantity: number;
@@ -50,6 +55,7 @@ export type Movement = {
   created_at: string;
 };
 export type OrderItem = {
+  store_id: string;
   id: string;
   order_id: string;
   product_id: string;
@@ -59,8 +65,10 @@ export type OrderItem = {
   unit_cost: number;
 };
 
-export type BrandRow = {
-  id: boolean;
+export type StorefrontSettings = { phone: string; instagram: string; directions: string; google_reviews: string; address: string; city: string; hours: string; email: string };
+
+export type BrandRow = StorefrontSettings & {
+  store_id: string;
   display_name: string;
   logo_path: string | null;
 };

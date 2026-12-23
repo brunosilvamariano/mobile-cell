@@ -17,12 +17,20 @@ import Link from "next/link";
 import { useCart } from "@/components/cart/CartProvider";
 import { cartKey, cartProducts, changeCartQuantity, groupProducts } from "@/lib/product-models";
 import { ProductDetails } from "@/components/catalog/ProductDetails";
-import { phone } from "@/config/store";
+import { useStore } from "@/components/store/StoreProvider";
 import { normalize } from "@/lib/format";
+import "./store-state.css";
 
 import { ProductCard } from "@/components/catalog/ProductCard";
 const categories = ["Todos", "Lacrado", "Seminovo", "Apple Watch"];
-export default function Storefront({ products, detailSlug, initialVariant, initialColor, initialQuery = "", initialCategory = "Todos" }: { products: Product[]; detailSlug?: string; initialVariant?: string; initialColor?: string; initialQuery?: string; initialCategory?: string }) {
+type StorefrontProps = { products: Product[]; detailSlug?: string; initialVariant?: string; initialColor?: string; initialQuery?: string; initialCategory?: string };
+export default function Storefront(props: StorefrontProps) {
+  const store = useStore();
+  return <StorefrontContent key={store.id} {...props} />;
+}
+function StorefrontContent({ products, detailSlug, initialVariant, initialColor, initialQuery = "", initialCategory = "Todos" }: StorefrontProps) {
+  const store = useStore();
+  const phone = store.phone;
   const router = useRouter();
   const {cart, setCart, loaded} = useCart();
   const groups = groupProducts(products);
@@ -47,6 +55,8 @@ export default function Storefront({ products, detailSlug, initialVariant, initi
   const lines = cartProducts(products, cart);
   const count = lines.reduce((sum, product) => sum + cart[product.id], 0);
   const offerItems = groups.filter(group => group.category === "Lacrado").slice(0, 3);
+  const phonePromo = products.find(product => product.category === "Lacrado") || products.find(product => product.category === "Seminovo");
+  const watchPromo = products.find(product => product.category === "Apple Watch");
 
   function filter(value: string, scroll = true) {
     if (detailSlug) { router.push("/?categoria=" + encodeURIComponent(value) + "#catalogo"); return; }
@@ -75,7 +85,7 @@ export default function Storefront({ products, detailSlug, initialVariant, initi
     (sum, product) => sum + (product.price ?? 0) * cart[product.id],
     0,
   );
-  const message = orderMessage(lines, cart, subtotal, shipping, customer);
+  const message = orderMessage(lines, cart, subtotal, shipping, customer, store.name);
   const checkout =
     phone && count
       ? "https://wa.me/" + phone + "?text=" + encodeURIComponent(message)
@@ -99,8 +109,8 @@ export default function Storefront({ products, detailSlug, initialVariant, initi
       />
       <main>
         {detailGroup ? <ProductDetails key={detailGroup.slug} group={detailGroup} initialVariant={initialVariant} initialColor={initialColor} onAdd={addProduct} ready={loaded} /> : <>
-        <Hero filter={filter} products={products} />
-        <section className="wrap catalog offers" id="ofertas">
+        {products.length > 0 && <Hero filter={filter} products={products} />}
+        {offerItems.length > 0 && <section className="wrap catalog offers" id="ofertas">
           <div className="section-heading">
             <div>
               <h2>iPhones lacrados</h2>
@@ -112,10 +122,10 @@ export default function Storefront({ products, detailSlug, initialVariant, initi
           <div className="products">
             {offerItems.map(group => <ProductCard key={group.slug} group={group} onAdd={addProduct} ready={loaded} />)}
           </div>
-        </section>
-        <section className="wrap promos" aria-label="Categorias em destaque">
-          <article>
-            <div className="promo-media"><img src="/products/iphone-16-v2.webp" alt="iPhones em diferentes cores" loading="lazy" /></div>
+        </section>}
+        {(phonePromo || watchPromo) && <section className="wrap promos" aria-label="Categorias em destaque">
+          {phonePromo && <article>
+            <div className="promo-media"><img src={store.isLegacy ? "/products/iphone-16-v2.webp" : phonePromo.photos[0]} alt={store.isLegacy ? "iPhones em diferentes cores" : phonePromo.name} loading="lazy" /></div>
             <div className="promo-copy">
               <h2>Encontre seu próximo celular</h2>
               <p>Compare modelos e opções de armazenamento.</p>
@@ -123,12 +133,11 @@ export default function Storefront({ products, detailSlug, initialVariant, initi
                 Ver celulares →
               </button>
             </div>
-          </article>
-          <article>
+          </article>}
+          {watchPromo && <article>
             <div className="promo-media"><img
               src={
-                products.find((product) => product.category === "Apple Watch")
-                  ?.photos[0]
+                watchPromo.photos[0]
               }
               alt="Apple Watch do catálogo"
               loading="lazy"
@@ -140,9 +149,10 @@ export default function Storefront({ products, detailSlug, initialVariant, initi
                 Ver Apple Watch →
               </button>
             </div>
-          </article>
-        </section>
+          </article>}
+        </section>}
         <section className="wrap catalog" ref={catalog} id="catalogo">
+          {!products.length ? <div className="store-empty-state"><span>{store.name}</span><h1>Nosso catálogo está em preparação.</h1><p>Estamos organizando os produtos por aqui. Volte em breve para conhecer as novidades.</p>{phone && <a className="red" href={"https://wa.me/" + phone} target="_blank" rel="noreferrer">Fale com a loja <span aria-hidden="true">↗</span></a>}</div> : <>
           {(query.trim() || category !== "Todos") && (
             <div className="catalog-heading">
               <h2>{query.trim() ? "Resultados da busca" : category}</h2>
@@ -176,6 +186,7 @@ export default function Storefront({ products, detailSlug, initialVariant, initi
             {catalogItems.map(group => <ProductCard key={group.slug} group={group} animate onAdd={addProduct} ready={loaded} />)}
           </div>
           {!catalogItems.length && <p>Nenhum produto encontrado.</p>}
+          </>}
         </section>
         <CustomerReviews />
         </>}

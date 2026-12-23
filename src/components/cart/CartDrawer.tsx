@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { Product } from "@/data/catalog";
-import { phone } from "@/config/store";
+import { useStore } from "@/components/store/StoreProvider";
 import { money } from "@/lib/format";
 import { Icon, WhatsAppIcon } from "@/components/ui/Icons";
 import { ShippingQuote, type Shipping } from "@/components/cart/ShippingQuote";
@@ -58,6 +58,8 @@ export function CartDrawer({
   customer,
   setCustomer,
 }: Props) {
+  const store = useStore();
+  const phone = store.phone;
   const close = () => dialog.current?.close();
   const [step, setStep] = useState<Step>("cart");
   const [needShipping, setNeedShipping] = useState(false);
@@ -76,11 +78,12 @@ export function CartDrawer({
   }, [step]);
 
   function next() {
+    if (!phone) return;
     if (!shipping) {
       setNeedShipping(true);
-      const cep = document.getElementById("pc-cep-input");
-      cep?.scrollIntoView({ block: "center", behavior: "smooth" });
-      cep?.focus({ preventScroll: true });
+      const shippingField = document.getElementById("pc-cep-input") || dialog.current?.querySelector<HTMLInputElement>('input[name="pc-shipping"]');
+      shippingField?.scrollIntoView({ block: "center", behavior: "smooth" });
+      shippingField?.focus({ preventScroll: true });
       return;
     }
     setStep("dados");
@@ -102,7 +105,7 @@ export function CartDrawer({
               <Icon kind="bag" />
             </span>
             <div>
-              <small>ÁURIA MOBILE</small>
+              <small>{store.name.toLocaleUpperCase("pt-BR")}</small>
               <p>Sua próxima escolha começa aqui</p>
             </div>
           </div>
@@ -250,7 +253,7 @@ export function CartDrawer({
                 selected={shipping}
                 onSelect={setShipping}
               />
-              <div className="pc-support">
+              {phone && <div className="pc-support">
                 <WhatsAppIcon />
                 <p>
                   <strong>Um atendimento para cada escolha.</strong>
@@ -259,7 +262,7 @@ export function CartDrawer({
                     você.
                   </span>
                 </p>
-              </div>
+              </div>}
               </div>
               {step === "dados" && (
                 <CheckoutForm
@@ -290,9 +293,9 @@ export function CartDrawer({
                   <section>
                     <h3>Entrega</h3>
                     <p>
-                      {delivery
+                      {shipping?.arranged ? "Entrega ou retirada a combinar com a loja. Frete sob consulta." : delivery
                         ? shipping?.label + " — " + money(shipping?.price ?? 0)
-                        : "Retirada na loja · Alameda das Palmeiras, 240 · Joinville"}
+                        : "Retirada na loja" + (store.address ? " · " + store.address : " · local confirmado no atendimento")}
                     </p>
                     {delivery && (
                       <p>
@@ -334,17 +337,16 @@ export function CartDrawer({
                 ainda está na vitrine.
               </h3>
               <p>
-                Explore iPhones lacrados, seminovos e Apple Watch. Adicione os
-                seus favoritos e monte o pedido no seu ritmo.
+                {store.isLegacy ? "Explore iPhones lacrados, seminovos e Apple Watch. Adicione os seus favoritos e monte o pedido no seu ritmo." : "Explore os produtos do catálogo. Adicione os seus favoritos e monte o pedido no seu ritmo."}
               </p>
               <button type="button" className="pc-explore" onClick={close}>
                 Explorar produtos <Arrow />
               </button>
-              <div className="pc-empty-tags">
+              {store.isLegacy && <div className="pc-empty-tags">
                 <span>iPhones</span>
                 <i />
                 <span>Apple Watch</span>
-              </div>
+              </div>}
             </div>
           )}
         </div>
@@ -353,12 +355,12 @@ export function CartDrawer({
             <>
               <div className="pc-total">
                 <div>
-                  <span>{shipping ? "Total estimado" : "Subtotal estimado"}</span>
+                  <span>{shipping?.arranged ? "Subtotal dos produtos" : shipping ? "Total estimado" : "Subtotal estimado"}</span>
                   <small>
                     {count}{" "}
                     {count === 1 ? "produto no pedido" : "produtos no pedido"}
                     {shipping &&
-                      (shipping.price
+                      (shipping.arranged ? " · entrega a combinar" : shipping.price
                         ? " + frete " + money(shipping.price)
                         : " · retirada na loja")}
                   </small>
@@ -376,7 +378,7 @@ export function CartDrawer({
                       Escolha uma opção de entrega para continuar.
                     </p>
                   )}
-                  <button type="button" className="pc-checkout" onClick={next}>
+                  <button type="button" className="pc-checkout" onClick={next} disabled={!phone}>
                     <span>
                       <small>PRÓXIMO PASSO</small>Continuar para seus dados
                     </span>
@@ -427,10 +429,10 @@ export function CartDrawer({
             </>
           ) : (
             <div className="pc-empty-footer">
-              <WhatsAppIcon />
+              {phone ? <WhatsAppIcon /> : <Icon kind="bag" />}
               <div>
                 <strong>Escolha no site. Combine com a loja.</strong>
-                <p>Atendimento e finalização pelo WhatsApp.</p>
+                <p>{phone ? "Atendimento e finalização pelo WhatsApp." : "O WhatsApp da loja ainda não está disponível."}</p>
               </div>
             </div>
           )}

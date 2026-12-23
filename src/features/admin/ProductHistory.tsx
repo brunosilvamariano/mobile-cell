@@ -1,4 +1,5 @@
 "use client";
+import { useStore } from "@/components/store/StoreProvider";
 import { useEffect, useState } from "react";
 import AdminDialog from "./AdminDialog";
 import StockHistory from "./StockHistory";
@@ -11,23 +12,26 @@ export default function ProductHistory({
   product: AdminProduct;
   onClose: () => void;
 }) {
+  const store = useStore();
   const [movements, setMovements] = useState<Movement[]>([]),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
     [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let cancelled = false;
+    setMovements([]);
     setLoading(true);
     setError("");
-    const client = getSupabase();
+    const client = getSupabase(store.id);
     if (!client) {
       setError("Conecte o banco para consultar o histórico.");
       setLoading(false);
       return;
     }
     void client
-      .from("stock_movements")
+      .from("tenant_stock_movements")
       .select("*")
+      .eq("store_id", store.id)
       .eq("product_id", product.id)
       .order("created_at", { ascending: false })
       .limit(100)
@@ -39,11 +43,13 @@ export default function ProductHistory({
           );
         else setMovements(data || []);
         setLoading(false);
+      }, () => {
+        if (!cancelled) { setMovements([]); setError("Não foi possível consultar as movimentações deste produto."); setLoading(false); }
       });
     return () => {
       cancelled = true;
     };
-  }, [product.id, attempt]);
+  }, [store.id, product.id, attempt]);
   return (
     <AdminDialog onClose={onClose} labelledBy="product-history-title">
       <div className="admin-modal-inner admin-history-dialog">

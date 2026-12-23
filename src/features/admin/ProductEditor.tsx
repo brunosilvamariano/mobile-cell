@@ -1,4 +1,5 @@
 "use client";
+import { useStore } from "@/components/store/StoreProvider";
 import AdminSelect from "./AdminSelect";
 import AdminDrawerHeader from "./AdminDrawerHeader";
 import AdminImageUpload from "./AdminImageUpload";
@@ -16,6 +17,7 @@ type Props = {
   onSaved: () => Promise<void>;
 };
 export default function ProductEditor({ product, onClose, onSaved }: Props) {
+  const store = useStore();
   const [photos, setPhotos] = useState(product?.photos || []),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
@@ -37,14 +39,14 @@ export default function ProductEditor({ product, onClose, onSaved }: Props) {
         !["image/jpeg", "image/png", "image/webp"].includes(file.type)
       )
         throw new Error("Use JPG, PNG ou WebP de até 5 MB.");
-      const client = getSupabase();
+      const client = getSupabase(store.id);
       if (!client) throw new Error("Banco não configurado.");
       const extension = {
         "image/jpeg": "jpg",
         "image/png": "png",
         "image/webp": "webp",
       }[file.type];
-      const path = id.current + "/" + crypto.randomUUID() + "." + extension;
+      const path = store.id + "/" + id.current + "/" + crypto.randomUUID() + "." + extension;
       const { error } = await client.storage
         .from("product-images")
         .upload(path, file, { contentType: file.type, upsert: false });
@@ -70,7 +72,7 @@ export default function ProductEditor({ product, onClose, onSaved }: Props) {
             const cents = (key: string) =>
               Math.round(Number(data.get(key)) * 100);
             try {
-              await mutate("save_product", {
+              await mutate(store.id, "save_product", {
                 p_product: {
                   id: id.current,
                   name: String(data.get("name")).trim(),

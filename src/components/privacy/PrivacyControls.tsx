@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useStore } from "@/components/store/StoreProvider";
+import { cartKeys, privacyEventName, readPrivacyChoice, savePrivacyChoice } from "@/components/cart/cart-storage";
 
-const storageKey = "zenatocell-privacy-v1";
 export default function PrivacyControls() {
+  const store = useStore();
   const [showBanner, setShowBanner] = useState(false);
   const [rememberCart, setRememberCart] = useState(false);
   const [panel, setPanel] = useState<"privacy" | "returns" | "preferences">(
@@ -10,22 +12,33 @@ export default function PrivacyControls() {
   );
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
+    dialog.current?.close();
+    setPanel("privacy");
+    setRememberCart(false);
     try {
-      const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
-      setShowBanner(typeof saved?.rememberCart !== "boolean");
-      setRememberCart(saved?.rememberCart === true);
+      const saved = readPrivacyChoice(localStorage, store);
+      setShowBanner(saved === null);
+      setRememberCart(saved === true);
     } catch {
       setShowBanner(true);
     }
-  }, []);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== null && event.key !== cartKeys(store.id).privacy) return;
+      let saved: boolean | null = null;
+      try { saved = readPrivacyChoice(localStorage, store); } catch {}
+      setRememberCart(saved === true);
+      setShowBanner(saved === null);
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [store.id, store.isLegacy]);
   function save(value: boolean) {
     setRememberCart(value);
     try {
-      localStorage.setItem(storageKey, JSON.stringify({ rememberCart: value }));
-      if (!value) localStorage.removeItem("zenatocell-cart");
+      savePrivacyChoice(localStorage, store, value);
     } catch {}
     window.dispatchEvent(
-      new CustomEvent("zenatocell-privacy", { detail: value }),
+      new CustomEvent(privacyEventName, { detail: { storeId: store.id, rememberCart: value } }),
     );
     setShowBanner(false);
     dialog.current?.close();
@@ -146,9 +159,7 @@ export default function PrivacyControls() {
               </p>
               <h3>Serviços externos</h3>
               <p>
-                Fotos do catálogo e das avaliações e fontes são carregadas de
-                Canva, Google e outros provedores indicados nos recursos da
-                página. Esses acessos podem transmitir endereço IP e informações
+                {store.isLegacy ? "Fotos do catálogo e das avaliações e fontes são carregadas de Canva, Google e outros provedores indicados nos recursos da página." : "Imagens e fontes podem ser carregadas de provedores externos indicados nos recursos da página."} Esses acessos podem transmitir endereço IP e informações
                 técnicas do navegador aos provedores. WhatsApp, Instagram e
                 Google Maps aplicam suas próprias políticas quando você acessa
                 seus links.
@@ -156,7 +167,7 @@ export default function PrivacyControls() {
               <h3>Atendimento e direitos</h3>
               <p>
                 Para tratar de acesso, correção ou exclusão de dados fornecidos
-                durante o atendimento, entre em contato com a Áuria Mobile.
+                durante o atendimento, entre em contato com {store.name}.
                 Informações necessárias ao cumprimento de obrigações legais
                 podem ser mantidas pelo prazo aplicável.
               </p>
@@ -198,10 +209,10 @@ export default function PrivacyControls() {
               </a>
             </>
           )}
-          {panel !== "preferences" && (
+          {panel !== "preferences" && (store.phone || store.email || store.instagram) && (
             <a
               className="policy-contact"
-              href="https://wa.me/5547991597258?text=Ol%C3%A1!%20Gostaria%20de%20informa%C3%A7%C3%B5es%20sobre%20privacidade%20ou%20trocas."
+              href={store.phone ? "https://wa.me/" + store.phone + "?text=" + encodeURIComponent("Olá, " + store.name + "! Gostaria de informações sobre privacidade ou trocas.") : store.email ? "mailto:" + store.email : store.instagram}
               target="_blank"
               rel="noreferrer"
             >

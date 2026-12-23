@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { type Product } from "@/data/catalog";
 import { Icon } from "@/components/ui/Icons";
+import { useStore } from "@/components/store/StoreProvider";
 export function Hero({
   filter,
   products,
@@ -9,6 +10,7 @@ export function Hero({
   filter: (value: string) => void;
   products: Product[];
 }) {
+  const store = useStore();
   const heroPhotos = [
     ...new Set(
       [
@@ -29,6 +31,7 @@ export function Hero({
   } | null>(null);
 
   function moveHero(step: number) {
+    if (!heroPhotos.length) return;
     setSlide((index) => (index + step + heroPhotos.length) % heroPhotos.length);
   }
 
@@ -88,7 +91,7 @@ export function Hero({
               <img
                 key={photo}
                 draggable={false}
-                className={slide === index ? "is-current" : ""}
+                className={slide % heroPhotos.length === index ? "is-current" : ""}
                 src={photo}
                 alt=""
                 fetchPriority={index === 0 ? "high" : "auto"}
@@ -138,8 +141,7 @@ export function Hero({
           <div className="hero-copy">
             <h1>Celulares para o seu dia a dia</h1>
             <p>
-              Escolha seu produto, monte o carrinho e envie o pedido pelo
-              WhatsApp.
+              {store.phone ? "Escolha seu produto, monte o carrinho e envie o pedido pelo WhatsApp." : "Conheça os produtos e compare os detalhes de cada modelo."}
             </p>
             <button className="red" onClick={() => filter("Todos")}>
               Ver produtos <span aria-hidden="true">→</span>
@@ -164,8 +166,7 @@ export function Hero({
           <div>
             <Icon kind="grid" />
             <span>
-              <strong>Combine pelo WhatsApp</strong>Acerte pagamento e retirada
-              com a loja.
+              <strong>{store.phone ? "Combine pelo WhatsApp" : "Informações da loja"}</strong>{store.phone ? "Acerte pagamento e retirada com a loja." : "Consulte os canais de atendimento disponíveis."}
             </span>
           </div>
         </div>

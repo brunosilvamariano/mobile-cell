@@ -1,4 +1,5 @@
 "use client";
+import { useStore } from "@/components/store/StoreProvider";
 import AdminSelect from "./AdminSelect";
 import { useState } from "react";
 import AdminDialog from "./AdminDialog";
@@ -13,6 +14,7 @@ type Props = {
   onSaved: () => Promise<void>;
 };
 export default function OrderEditor({ products, member, onClose, onSaved }: Props) {
+  const store = useStore();
   const available = products.filter((product) => product.price !== null);
   const [lines, setLines] = useState([
     {
@@ -53,7 +55,7 @@ export default function OrderEditor({ products, member, onClose, onSaved }: Prop
             setError("");
             const data = new FormData(event.currentTarget);
             try {
-              await mutate("create_order", {
+              await mutate(store.id, "create_order", {
                 p_customer: String(data.get("customer")),
                 p_contact: String(data.get("contact")),
                 p_notes: String(data.get("notes")),

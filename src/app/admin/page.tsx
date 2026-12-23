@@ -1,4 +1,6 @@
 import AdminApp from "@/features/admin/AdminApp";
-export default function AdminPage() {
-  return <AdminApp />;
+import { getRequestStore } from "@/lib/store/server";
+export default async function AdminPage() {
+  const store = await getRequestStore();
+  return <AdminApp key={store.id} />;
 }
