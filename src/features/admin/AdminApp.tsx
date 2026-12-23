@@ -375,6 +375,7 @@ export default function AdminApp() {
       {editor !== undefined && canManage && (
         <ProductEditor
           product={editor}
+          catalog={snapshot?.products ?? []}
           onClose={() => setEditor(undefined)}
           onSaved={refresh}
         />

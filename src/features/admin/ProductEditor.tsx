@@ -4,32 +4,46 @@ import AdminSelect from "./AdminSelect";
 import AdminDrawerHeader from "./AdminDrawerHeader";
 import AdminImageUpload from "./AdminImageUpload";
 import AdminIcon from "./AdminIcon";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AdminDialog from "./AdminDialog";
 import type { AdminProduct } from "./types";
 import { getSupabase } from "@/lib/supabase/browser";
 import { mutate } from "./service";
-import { money } from "@/lib/format";
 import { colorPhotoMap, currentColor, productColors } from "@/lib/product-models";
+import ProductCardPreview from "./ProductCardPreview";
+import { buildProductPreview, initialPreviewFields, type ProductPreviewFields } from "./product-preview";
 type Props = {
   product: AdminProduct | null;
+  catalog?: AdminProduct[];
   onClose: () => void;
   onSaved: () => Promise<void>;
 };
-export default function ProductEditor({ product, onClose, onSaved }: Props) {
+export default function ProductEditor({ product, catalog = [], onClose, onSaved }: Props) {
   const store = useStore();
   const [photos, setPhotos] = useState(product?.photos || []),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const [activeSection,setActiveSection]=useState("info");
-  const [previewName,setPreviewName]=useState(product?.name||"Seu novo produto");
-  const [previewPrice,setPreviewPrice]=useState(product?.price?String(product.price/100):"");
+  const [previewFields, setPreviewFields] = useState(() => initialPreviewFields(product));
+  const [pendingPhoto, setPendingPhoto] = useState<{ url: string; color?: string } | null>(null);
+  const [previewColor, setPreviewColor] = useState("");
+  const pendingPhotoUrl = useRef<string | null>(null);
+  useEffect(() => () => { if (pendingPhotoUrl.current) URL.revokeObjectURL(pendingPhotoUrl.current); }, []);
+  function updateField(name: keyof ProductPreviewFields, value: string) {
+    setPreviewFields(previous => ({ ...previous, [name]: value }));
+  }
   const id = useRef(product?.id || crypto.randomUUID());
   const [category, setCategory] = useState(product?.category || "Lacrado");
   const [colorNames, setColorNames] = useState(product ? productColors(product).join(", ") : "");
   const [colorPhotos, setColorPhotos] = useState<Record<string, string>>(Object.fromEntries(Object.entries(product?.color_photos || {}).map(([color,photo])=>[product ? currentColor(product,color) : color,photo])));
   const offeredColors = [...new Set(colorNames.split(",").map(color => color.trim()).filter(Boolean))];
-  const defaultColorPhotos = product ? colorPhotoMap({...product, color_photos: null}) : {};
+  const preview = buildProductPreview({
+    id: id.current, storeId: store.id, category, fields: previewFields,
+    photos: pendingPhoto && !pendingPhoto.color ? [...photos, pendingPhoto.url] : photos,
+    colors: offeredColors,
+    colorPhotos: pendingPhoto?.color ? { ...colorPhotos, [pendingPhoto.color]: pendingPhoto.url } : colorPhotos,
+  }, catalog);
+  const defaultColorPhotos = colorPhotoMap({ ...preview.product, color_photos: null });
   async function upload(file: File, color?: string) {
     setBusy(true);
     setError("");
@@ -39,6 +53,10 @@ export default function ProductEditor({ product, onClose, onSaved }: Props) {
         !["image/jpeg", "image/png", "image/webp"].includes(file.type)
       )
         throw new Error("Use JPG, PNG ou WebP de até 5 MB.");
+      const temporaryUrl = URL.createObjectURL(file);
+      pendingPhotoUrl.current = temporaryUrl;
+      setPendingPhoto({ url: temporaryUrl, color });
+      setPreviewColor(color || "");
       const client = getSupabase(store.id);
       if (!client) throw new Error("Banco não configurado.");
       const extension = {
@@ -57,15 +75,19 @@ export default function ProductEditor({ product, onClose, onSaved }: Props) {
     } catch (e) {
       setError(e instanceof Error ? e.message : "Falha no upload.");
     } finally {
+      if (pendingPhotoUrl.current) URL.revokeObjectURL(pendingPhotoUrl.current);
+      pendingPhotoUrl.current = null;
+      setPendingPhoto(null);
       setBusy(false);
     }
   }
   return <AdminDialog onClose={()=>{if(!busy)onClose();}} labelledBy="edit-title"><div className="admin-modal-inner admin-product-drawer">
     <AdminDrawerHeader titleId="edit-title" title={product?"Editar produto":"Novo produto"} eyebrow="CATÁLOGO" description="Organize as informações, fotos e condições desta versão." busy={busy} onClose={onClose}/>
-    <nav className="premium-editor-steps" aria-label="Seções do cadastro">{[["info","01","Informações"],["photos","02","Fotos e cores"],["pricing","03","Preço e publicação"]].map(([id,number,label])=><button type="button" key={id} aria-current={activeSection===id?"location":undefined} onClick={()=>{setActiveSection(id);document.getElementById("product-section-"+id)?.scrollIntoView({behavior:"smooth",block:"start"});}}><span>{number}</span>{label}</button>)}</nav>
+    <nav className="premium-editor-steps" aria-label="Seções do cadastro">{[["info","01","Informações"],["photos","02","Fotos e cores"],["pricing","03","Preço e publicação"],["preview","04","Prévia"]].map(([id,number,label])=><button type="button" key={id} aria-current={activeSection===id?"location":undefined} onClick={()=>{setActiveSection(id);document.getElementById("product-section-"+id)?.scrollIntoView({behavior:"smooth",block:"start"});}}><span>{number}</span>{label}</button>)}</nav>
         <form className="admin-drawer-form"
           onSubmit={async (event) => {
             event.preventDefault();
+            if (busy) return;
             setBusy(true);
             setError("");
             const data = new FormData(event.currentTarget);
@@ -106,22 +128,22 @@ export default function ProductEditor({ product, onClose, onSaved }: Props) {
 
     <div className="premium-product-editor"><div>
       <section className="premium-editor-section" id="product-section-info"><header><span>01</span><div><h3>Informações do produto</h3><p>O essencial para identificar esta versão.</p></div></header>
-        <div className="admin-form-grid"><label>Nome e capacidade<input name="name" defaultValue={product?.name} onChange={event=>setPreviewName(event.target.value)} maxLength={160} required placeholder="Ex.: iPhone 13 · 128 GB"/></label><label>Condição<AdminSelect name="category" value={category} onChange={event=>setCategory(event.target.value)}><option>Lacrado</option><option>Seminovo</option><option>Apple Watch</option></AdminSelect></label>
-        {category==="Seminovo"&&<label>Saúde da bateria (%)<input name="battery_health" type="number" min="0" max="100" step="1" defaultValue={product?.battery_health??""} placeholder="Ex.: 89"/><small>Informe o percentual verificado no aparelho. Em branco: sob consulta.</small></label>}
-        <label>Garantia<input name="warranty" defaultValue={product?.warranty||""} placeholder="Ex.: 3 meses de garantia"/></label></div>
-        <label>Descrição<textarea name="description" defaultValue={product?.description} rows={3} placeholder="Estado do aparelho, diferenciais e detalhes importantes."/></label>
+        <div className="admin-form-grid"><label>Nome e capacidade<input name="name" value={previewFields.name} onChange={event=>updateField("name",event.target.value)} maxLength={160} aria-describedby="product-name-guidance" required placeholder="Ex.: iPhone 13 · 128 GB"/><small id="product-name-guidance" className="admin-name-guidance"><span>Use Modelo · capacidade. O título ocupa até duas linhas no card; o nome completo aparece nos detalhes.</span><span>{previewFields.name.length}/160</span></small></label><label>Condição<AdminSelect name="category" value={category} onChange={event=>setCategory(event.target.value)}><option>Lacrado</option><option>Seminovo</option><option>Apple Watch</option></AdminSelect></label>
+        {category==="Seminovo"&&<label>Saúde da bateria (%)<input name="battery_health" type="number" min="0" max="100" step="1" value={previewFields.battery_health} onChange={event=>updateField("battery_health",event.target.value)} placeholder="Ex.: 89"/><small>Informe o percentual verificado no aparelho. Em branco: sob consulta.</small></label>}
+        <label>Garantia<input name="warranty" value={previewFields.warranty} onChange={event=>updateField("warranty",event.target.value)} placeholder="Ex.: 3 meses de garantia"/></label></div>
+        <label>Descrição<textarea name="description" value={previewFields.description} onChange={event=>updateField("description",event.target.value)} rows={3} placeholder="Estado do aparelho, diferenciais e detalhes importantes."/><small>Exibida na página de detalhes do produto.</small></label>
       </section>
       <section className="premium-editor-section" id="product-section-photos"><header><span>02</span><div><h3>Fotos e cores</h3><p>Uma apresentação consistente em toda a loja.</p></div></header>
         <label>{category==="Apple Watch"?"Cores das pulseiras":"Cores disponíveis"}<input name="colors" value={colorNames} onChange={event=>setColorNames(event.target.value)} placeholder="Ex.: Preto, Azul, Rosa" maxLength={1200}/><small>Separe os nomes por vírgulas. Cada cor pode ter sua própria foto.</small></label>
         {offeredColors.length>0&&<fieldset className="admin-color-photos"><legend>Foto de cada cor</legend><div className="admin-color-photo-grid">{offeredColors.map(color=>{const photo=colorPhotos[color]||defaultColorPhotos[color];return <section key={color}><div className="admin-color-image">{photo?<img src={photo} alt={"Foto de "+color} width={140} height={100}/>:<span className="admin-color-photo-empty"><AdminIcon name="image"/>Foto da cor</span>}</div><strong>{color}</strong><AdminImageUpload compact label={"Trocar foto de "+color} hint="JPG, PNG ou WebP" disabled={busy} onFile={file=>void upload(file,color)}/>{colorPhotos[color]&&<button type="button" className="admin-quiet" disabled={busy} onClick={()=>setColorPhotos(previous=>Object.fromEntries(Object.entries(previous).filter(([key])=>key!==color)))}>Usar foto padrão</button>}</section>;})}</div></fieldset>}
-        <fieldset className="admin-general-photos"><legend>Fotos gerais do modelo</legend><p className="admin-field-note">A foto da cor selecionada também aparece no catálogo, nos detalhes e no carrinho.</p><div className="admin-photo-grid">{photos.map((photo,index)=><div key={photo}><img src={photo} alt={"Foto "+(index+1)}/><button type="button" className="admin-quiet" disabled={busy} onClick={()=>setPhotos(previous=>previous.filter((_,i)=>i!==index))}>Remover</button></div>)}</div><AdminImageUpload label={busy?"Enviando imagem…":"Adicionar foto"} disabled={busy} onFile={file=>void upload(file)}/></fieldset>
+        <fieldset className="admin-general-photos"><legend>Fotos gerais do modelo</legend><p className="admin-field-note">A foto principal aparece antes de escolher uma cor. Ao escolher a cor, o cliente vê a foto correspondente.</p><div className="admin-photo-grid">{photos.map((photo,index)=><div key={photo}><img src={photo} alt={"Foto "+(index+1)}/>{index===0?<span className="admin-photo-primary">Principal</span>:<button type="button" className="admin-quiet" disabled={busy} onClick={()=>{setPhotos(previous=>[previous[index],...previous.filter((_,i)=>i!==index)]);setPreviewColor("");}}>Usar como principal</button>}<button type="button" className="admin-quiet" disabled={busy} onClick={()=>setPhotos(previous=>previous.filter((_,i)=>i!==index))}>Remover</button></div>)}</div><AdminImageUpload label={busy?"Enviando imagem…":"Adicionar foto"} disabled={busy} onFile={file=>void upload(file)}/></fieldset>
       </section>
       <section className="premium-editor-section" id="product-section-pricing"><header><span>03</span><div><h3>Preço e publicação</h3><p>As condições que o cliente encontrará no catálogo.</p></div></header>
-        <div className="admin-form-grid"><label>Preço à vista (R$)<input name="price" type="number" min="0.01" step="0.01" inputMode="decimal" defaultValue={product?.price?product.price/100:""} onChange={event=>setPreviewPrice(event.target.value)} placeholder="0,00"/><small>Em branco: valor sob consulta.</small></label><label>Custo por unidade (R$)<input name="cost" type="number" min="0" step="0.01" inputMode="decimal" defaultValue={(product?.cost||0)/100} required/><small>Visível somente para a gestão.</small></label><label>Valor da parcela (R$)<input name="installment" type="number" min="0.01" step="0.01" inputMode="decimal" defaultValue={product?.installment?product.installment/100:""} placeholder="0,00"/></label><label>Número de parcelas<input name="months" type="number" min="1" max="48" defaultValue={product?.months||12} required/></label></div>
+        <div className="admin-form-grid"><label>Preço à vista (R$)<input name="price" type="number" min="0.01" step="0.01" inputMode="decimal" value={previewFields.price} onChange={event=>updateField("price",event.target.value)} placeholder="0,00"/><small>Em branco: valor sob consulta.</small></label><label>Custo por unidade (R$)<input name="cost" type="number" min="0" step="0.01" inputMode="decimal" defaultValue={(product?.cost||0)/100} required/><small>Visível somente para a gestão.</small></label><label>Valor da parcela (R$)<input name="installment" type="number" min="0.01" step="0.01" inputMode="decimal" value={previewFields.installment} onChange={event=>updateField("installment",event.target.value)} placeholder="0,00"/></label><label>Número de parcelas<input name="months" type="number" min="1" max="48" value={previewFields.months} onChange={event=>updateField("months",event.target.value)} required/></label></div>
         <label className="admin-check admin-publication-choice"><input name="active" type="checkbox" defaultChecked={product?.active??false}/><span><strong>Publicar no catálogo da loja</strong><small>O produto ficará disponível para os clientes.</small></span></label>
         <p className="admin-field-note">O estoque é movimentado pela ação Estoque do catálogo. Salvar o cadastro preserva a quantidade existente.</p>
       </section>
-    </div><aside className="premium-product-preview"><span className="premium-overline">PRÉVIA DO PRODUTO</span><div>{photos[0]?<img src={photos[0]} alt="Prévia do produto"/>:<span className="admin-preview-empty"><AdminIcon name="image"/><span>Prévia da foto</span><small>Adicione a imagem principal.</small></span>}</div><small>{category}</small><h3>{previewName||"Nome do produto"}</h3><strong>{previewPrice?money(Math.round(Number(previewPrice)*100)):"Valor sob consulta"}</strong><p>Confira a apresentação antes de publicar.</p></aside></div>
+    </div><ProductCardPreview group={preview.group} productId={id.current} uploading={Boolean(pendingPhoto)} selectedColor={previewColor}/></div>
     {error&&<p role="alert" className="admin-error">{error}</p>}<footer className="admin-drawer-actions premium-editor-footer"><button type="button" className="admin-quiet" onClick={onClose} disabled={busy}>Cancelar</button><button disabled={busy}>{busy?"Salvando…":"Salvar produto"}</button></footer>
     </form></div></AdminDialog>;
 }

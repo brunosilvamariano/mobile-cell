@@ -3108,6 +3108,29 @@ footer .footer-banner-actions > a.red:hover {
 }
 .catalog-card .product-cover { grid-template-rows: minmax(0,1fr); }
 .catalog-card .product-cover img { min-width: 0; min-height: 0; }
+
+/* Shared by the catalog and its live editor preview. */
+.catalog-card .product-info h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.catalog-card .product-title-link { color: inherit; }
+.catalog-card .product-photo-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 100%;
+  color: #64748b;
+  font-size: .85rem;
+}
+.catalog-card .product-photo-empty svg { width: 30px; height: 30px; }
+.catalog-card .product-warranty { overflow-wrap: anywhere; }
 .card-finish-note { margin: 4px 0 0; color: #63758a; font-size: .68rem; line-height: 1.5; }
 .detail-quantity-field { display: grid; gap: 7px; flex: none; }
 .detail-quantity-field > span { color: #637186; font-size: .7rem; }

@@ -14,3 +14,6 @@ next-env.d.ts
 # Relatórios internos de conexões e auditoria do banco.
 docs/supabase-audit-*.md
 artifacts/
+
+# Generated from src/styles/store.css before dev/build.
+/public/storefront-preview.css
