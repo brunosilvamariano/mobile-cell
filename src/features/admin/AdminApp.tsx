@@ -23,6 +23,8 @@ import FinancialEntryEditor from "./FinancialEntryEditor";
 import OrderEditor from "./OrderEditor";
 import OrderDetails from "./OrderDetails";
 import OrdersPanel from "./OrdersPanel";
+import SalesPanel from "./SalesPanel";
+import PixSettings from "./pix/PixSettings";
 import CustomersPanel from "./CustomersPanel";
 import TeamPanel from "./TeamPanel";
 
@@ -31,6 +33,7 @@ const titles: Record<Tab, string> = {
   overview: "Sua loja, em perspectiva.",
   products: "Produtos",
   orders: "Pedidos",
+  sales: "Vendas e recebimentos",
   customers: "Clientes",
   finance: "Financeiro",
   members: "Equipe",
@@ -204,7 +207,7 @@ export default function AdminApp() {
               ? "Acompanhe os dados da operação e as próximas ações."
               : tab === "products"
                 ? "Cada detalhe do seu catálogo, no lugar."
-                : tab === "orders" ? "Acompanhe cada atendimento, do pedido ao pagamento." : tab === "customers" ? "Contatos e histórico de atendimento." : tab === "members" ? "Pessoas e acessos da sua loja." : tab === "finance" ? "Entradas, saídas e saldo registrado." : "A identidade da sua loja."}
+                : tab === "orders" ? "Acompanhe cada atendimento, do pedido ao pagamento." : tab === "sales" ? "Vendas confirmadas, pagamentos e valores a receber." : tab === "customers" ? "Contatos e histórico de atendimento." : tab === "members" ? "Pessoas e acessos da sua loja." : tab === "finance" ? "Vendas recebidas, outras entradas e despesas da loja." : "A identidade e as formas de recebimento da sua loja."}
           </p>
         </div>
         {tab === "products" && (
@@ -268,6 +271,7 @@ export default function AdminApp() {
         />
       )}
       {tab === "orders" && <OrdersPanel orders={orders} installments={snapshot?.installments || []} payments={snapshot?.payments || []} manager={canManage} busy={busy} onOpen={setSelectedOrder} onTransition={(id,status)=>void run("transition_order",{p_id:id,p_status:status})}/>}
+      {tab === "sales" && <SalesPanel orders={orders} items={snapshot?.items || []} installments={snapshot?.installments || []} payments={snapshot?.payments || []} manager={canManage} onOpen={setSelectedOrder}/>}
       {tab === "customers" && <CustomersPanel orders={orders} manager={canManage} onOrder={setSelectedOrder}/>}
       {tab === "finance" && canManage && (
         <>
@@ -297,6 +301,7 @@ export default function AdminApp() {
                     <th>Descrição</th>
                     <th>Data</th>
                     <th>Tipo</th>
+                    <th>Categoria</th>
                     <th>Valor</th>
                   </tr>
                 </thead>
@@ -308,6 +313,7 @@ export default function AdminApp() {
                         {entry.occurred_on.split("-").reverse().join("/")}
                       </td>
                       <td>{entry.kind === "income" ? "Entrada" : "Saída"}</td>
+                      <td>{entry.order_id ? entry.kind === "income" ? "Vendas" : "Estorno de venda" : entry.kind === "income" ? "Outras entradas" : "Compras e despesas"}</td>
                       <td>{money(entry.amount)}</td>
                     </tr>
                   ))}
@@ -328,7 +334,7 @@ export default function AdminApp() {
       {tab === "members" && canManage && <TeamPanel message={message} members={snapshot?.members||[]} current={snapshot?.member||null} busy={busy} onCreate={addMember} onSave={change=>run("configure_member",change)}/>}
       {tab === "settings" && role !== "staff" &&
         (snapshot ? (
-          <BrandSettings />
+          <><BrandSettings /><PixSettings /></>
         ) : (
           <section className="admin-panel admin-settings">
             <h2>Ativação do painel</h2>

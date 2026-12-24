@@ -1,4 +1,5 @@
 .order-customer-summary{display:flex;align-items:center;flex-wrap:wrap;gap:16px 24px;margin:0 0 28px}
+.order-payment-row-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.order-receive-anchor{scroll-margin-top:24px}.order-pix-collection{margin:24px 0;font-size:12px;line-height:1.8;color:#746e68}
 .order-customer-summary>div{flex:1;min-width:180px}.order-customer-summary h3{margin:0;font-size:20px;overflow-wrap:anywhere}.order-customer-summary p{margin:5px 0 0;color:#817a75;font-size:12px}
 .order-whatsapp-link{display:inline-flex;align-items:center;gap:7px;color:#33644c;font-size:12px;text-decoration:none}.order-whatsapp-link svg{width:18px;height:18px}
 .order-detail-section{margin:30px 0;padding:26px 0 0;border-top:1px solid #ece5dd}.order-detail-section>h3,.order-detail-heading h3{font-size:17px;margin:0 0 18px;letter-spacing:-.3px}.order-detail-heading p{font-size:12px;color:#817a75;margin:-9px 0 19px}

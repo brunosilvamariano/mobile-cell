@@ -25,9 +25,9 @@ export default function FinancialEntryEditor({
       <div className="admin-modal-inner">
         <AdminDrawerHeader
           titleId="finance-entry-title"
-          title="Lançamento financeiro"
+          title="Outras entradas e despesas"
           eyebrow="FINANCEIRO"
-          description="Registre uma entrada ou saída da loja."
+          description="Registre compras de aparelhos, despesas da loja e outras entradas."
           busy={busy}
           onClose={onClose}
         />
@@ -60,8 +60,8 @@ export default function FinancialEntryEditor({
           <label>
             Tipo
             <AdminSelect name="kind" disabled={busy}>
-              <option value="expense">Saída / despesa</option>
-              <option value="income">Entrada</option>
+              <option value="expense">Saída / compra ou despesa</option>
+              <option value="income">Outra entrada</option>
             </AdminSelect>
           </label>
           <div className="admin-form-grid">
@@ -96,10 +96,11 @@ export default function FinancialEntryEditor({
               minLength={3}
               required
               maxLength={250}
-              placeholder="Ex.: pagamento de fornecedor"
+              placeholder="Ex.: compra de aparelhos ou conta da loja"
               disabled={busy}
             />
           </label>
+          <p className="admin-panel-copy">As vendas entram automaticamente pelas baixas dos pedidos. Este lançamento não altera o estoque; registre a entrada dos aparelhos em Produtos, na opção Registrar movimentação.</p>
           {error && (
             <p role="alert" className="admin-error">
               {error}

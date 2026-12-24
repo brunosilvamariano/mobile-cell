@@ -1,0 +1,9 @@
+/* Popovers share the dialog's DOM/focus scope, but use the viewport top layer. */
+.admin-select-popup[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  overflow-x: hidden;
+}

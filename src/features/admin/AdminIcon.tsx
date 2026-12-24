@@ -27,6 +27,7 @@ export default function AdminIcon({ name }: { name: string }) {
     overview: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
     products: "m12 3 9 5-9 5-9-5 9-5ZM3 8v9l9 5 9-5V8M12 13v9",
     orders: "M6 5h12v16H6zM9 3h6v4H9zM9 12h6M9 16h4",
+    sales: "M3 7h18v14H3zM7 7V5a5 5 0 0 1 10 0v2M8 14l3 3 5-6",
     stock: "M3 8h18v13H3zM2 3h20v5H2zM9 12h6",
     finance: "M3 21h18M6 17v-6M12 17V3M18 17V8",
     members:

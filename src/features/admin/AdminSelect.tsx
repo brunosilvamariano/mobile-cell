@@ -11,6 +11,8 @@ import {
   type CSSProperties,
 } from "react";
 import { createPortal } from "react-dom";
+import { selectMenuPosition, selectMenuWidth } from "./admin-select-position";
+import "./admin-select-position.css";
 type Props = {
   children: ReactNode;
   name?: string;
@@ -75,7 +77,7 @@ export default function AdminSelect({
     [open, setOpen] = useState(false),
     [active, setActive] = useState(0),
     [invalid, setInvalid] = useState(false),
-    [position, setPosition] = useState<CSSProperties>({}),
+    [position, setPosition] = useState<CSSProperties>({ position: "fixed", visibility: "hidden" }),
     [host, setHost] = useState<HTMLElement | null>(null);
   const selected = String(value ?? internal),
     selectedIndex = options.findIndex((option) => option.value === selected),
@@ -93,46 +95,85 @@ export default function AdminSelect({
   function show() {
     if (disabled || !options.length) return;
     setActive(Math.max(0, selectedIndex));
+    setPosition({ position: "fixed", visibility: "hidden" });
     setHost(trigger.current?.closest("dialog") || document.body);
     setOpen(true);
   }
   useLayoutEffect(() => {
-    if (!open) return;
-    function place() {
-      const rect = trigger.current?.getBoundingClientRect();
-      if (!rect) return;
-      const spaceBelow = innerHeight - rect.bottom - 14,
-        spaceAbove = rect.top - 14,
-        above = spaceBelow < 190 && spaceAbove > spaceBelow;
-      const width = Math.min(Math.max(rect.width, 180), innerWidth - 28);
-      setPosition({
-        position: "fixed",
-        left: Math.max(14, Math.min(rect.left, innerWidth - width - 14)),
-        width,
-        maxHeight: Math.max(
-          100,
-          Math.min(300, above ? spaceAbove - 8 : spaceBelow - 8),
-        ),
-        ...(above
-          ? { bottom: innerHeight - rect.top + 7 }
-          : { top: rect.bottom + 7 }),
-      });
+    const field = trigger.current, panel = menu.current;
+    if (!open || !field || !panel || !host) return;
+    let topLayer = false, animationFrame = 0;
+    if (typeof panel.showPopover === "function") {
+      try { panel.showPopover(); topLayer = true; } catch { panel.removeAttribute("popover"); }
     }
-    place();
+    // The dialog has a backdrop-filter, so a normal fixed descendant can be
+    // relative to its scrolling content rather than to viewport coordinates.
+    function fixedOrigin() {
+      if (topLayer) return { left: 0, top: 0 };
+      const left = panel!.style.left, top = panel!.style.top;
+      panel!.style.left = "0px"; panel!.style.top = "0px";
+      const origin = panel!.getBoundingClientRect();
+      panel!.style.left = left; panel!.style.top = top;
+      return origin;
+    }
+    function scrollContainer() {
+      for (let element = field!.parentElement; element; element = element.parentElement) {
+        if (/(auto|scroll)/.test(getComputedStyle(element).overflowY) && element.scrollHeight > element.clientHeight) return element;
+      }
+      return document.scrollingElement as HTMLElement | null;
+    }
+    function place(allowScroll = false) {
+      let rect = field!.getBoundingClientRect();
+      const visual = window.visualViewport;
+      const viewport = { left: visual?.offsetLeft ?? 0, top: visual?.offsetTop ?? 0, width: visual?.width ?? innerWidth, height: visual?.height ?? innerHeight, bottomLimit: undefined as number | undefined };
+      const footer = field!.closest(".admin-modal-inner")?.querySelector<HTMLElement>(".admin-drawer-actions,.premium-editor-footer");
+      if (footer && ["sticky", "fixed"].includes(getComputedStyle(footer).position)) {
+        const footerRect = footer.getBoundingClientRect();
+        if (footerRect.top > viewport.top && footerRect.top < viewport.top + viewport.height && footerRect.bottom > viewport.top) viewport.bottomLimit = footerRect.top - 8;
+      }
+      panel!.style.width = selectMenuWidth(rect.width, viewport.width) + "px";
+      const contentHeight = panel!.scrollHeight + 2;
+      const scroller = allowScroll ? scrollContainer() : null;
+      const remaining = scroller ? Math.max(0, scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop) : 0;
+      let layout = selectMenuPosition(rect, viewport, contentHeight, remaining);
+      if (scroller && layout.scrollBy > 0) {
+        scroller.scrollBy({ top: layout.scrollBy, behavior: "instant" });
+        rect = field!.getBoundingClientRect();
+        if (footer && viewport.bottomLimit !== undefined) viewport.bottomLimit = footer.getBoundingClientRect().top - 8;
+        layout = selectMenuPosition(rect, viewport, contentHeight);
+      }
+      if (!layout.visible) { setOpen(false); return; }
+      const origin = fixedOrigin();
+      const next: CSSProperties = { position: "fixed", left: layout.left - origin.left, top: layout.top - origin.top, width: layout.width, maxHeight: layout.maxHeight, visibility: "visible" };
+      setPosition(previous => previous.left === next.left && previous.top === next.top && previous.width === next.width && previous.maxHeight === next.maxHeight && previous.visibility === next.visibility ? previous : next);
+    }
+    function schedulePlace() {
+      cancelAnimationFrame(animationFrame);
+      animationFrame = requestAnimationFrame(() => place());
+    }
+    place(true);
     function outside(event: PointerEvent) {
       const target = event.target as Node;
       if (!root.current?.contains(target) && !menu.current?.contains(target))
         setOpen(false);
     }
-    window.addEventListener("resize", place);
-    window.addEventListener("scroll", place, true);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedulePlace);
+    observer?.observe(field); observer?.observe(panel);
+    window.addEventListener("resize", schedulePlace);
+    window.addEventListener("scroll", schedulePlace, true);
+    window.visualViewport?.addEventListener("resize", schedulePlace);
+    window.visualViewport?.addEventListener("scroll", schedulePlace);
     document.addEventListener("pointerdown", outside);
     return () => {
-      window.removeEventListener("resize", place);
-      window.removeEventListener("scroll", place, true);
+      cancelAnimationFrame(animationFrame); observer?.disconnect();
+      window.removeEventListener("resize", schedulePlace);
+      window.removeEventListener("scroll", schedulePlace, true);
+      window.visualViewport?.removeEventListener("resize", schedulePlace);
+      window.visualViewport?.removeEventListener("scroll", schedulePlace);
       document.removeEventListener("pointerdown", outside);
+      if (topLayer) { try { panel.hidePopover(); } catch {} }
     };
-  }, [open]);
+  }, [open, host]);
   useLayoutEffect(() => {
     if (!open) return;
     const panel = menu.current,
@@ -143,7 +184,7 @@ export default function AdminSelect({
     if (top < panel.scrollTop) panel.scrollTop = top;
     else if (bottom > panel.scrollTop + panel.clientHeight)
       panel.scrollTop = bottom - panel.clientHeight;
-  }, [active, open]);
+  }, [active, open, position.maxHeight]);
   useEffect(() => {
     if (disabled) setOpen(false);
   }, [disabled]);
@@ -280,6 +321,7 @@ export default function AdminSelect({
             ref={menu}
             id={listId}
             className="admin-select-popup"
+            popover="manual"
             role="listbox"
             aria-label={aria["aria-label"] || "Opções"}
             style={position}

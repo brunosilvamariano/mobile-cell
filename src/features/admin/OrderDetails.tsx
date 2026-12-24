@@ -6,13 +6,15 @@ import { money } from "@/lib/format";
 import AdminDialog from "./AdminDialog";
 import AdminDrawerHeader from "./AdminDrawerHeader";
 import AdminSelect from "./AdminSelect";
-import type { Order, OrderEvent, OrderInstallment, OrderItem, OrderPayment, ReceiptMethod } from "./types";
+import type { Order, OrderEvent, OrderInstallment, OrderItem, OrderPayment, ReceiptMethod, PixSettings } from "./types";
 import { mutate } from "./service";
 import { activePayment, dateWithOffset, installmentLabel, paymentMethodLabels, receiptMethods, receivedTotal, shortDate, todayLocal } from "./order-payments";
 import ReceiptActions from "./receipts/ReceiptActions";
 import { normalizeReceipt } from "./receipts/receipt-data";
 import { whatsappUrl } from "./receipts/whatsapp";
 import { WhatsAppIcon } from "@/components/ui/Icons";
+import PixPaymentCode from "./pix/PixPaymentCode";
+import { loadPixSettings } from "./pix/settings-service";
 import "./order-details.css";
 
 type Props = { order: Order; items: OrderItem[]; manager: boolean; onSaved: () => Promise<void>; onClose: () => void };
@@ -30,6 +32,8 @@ export default function OrderDetails({ order, items, manager, onSaved, onClose }
   const [voiding, setVoiding] = useState<OrderPayment | null>(null);
   const [paidOn, setPaidOn] = useState(todayLocal), [method, setMethod] = useState<ReceiptMethod>("pix");
   const [lastReceipt, setLastReceipt] = useState("");
+  const [pix, setPix] = useState<PixSettings | null>(null), [pixLoading, setPixLoading] = useState(true), [pixError, setPixError] = useState("");
+  const receiveAnchor = useRef<HTMLDivElement>(null), pixRevision = useRef(0);
   const paymentRequest = useRef("");
   const revision = useRef(0), alive = useRef(true);
   const reload = useCallback(async () => {
@@ -54,6 +58,14 @@ export default function OrderDetails({ order, items, manager, onSaved, onClose }
     void reload().catch(e => { if (alive.current) { setError(e.message); setLoading(false); } });
     return () => { alive.current = false; revision.current++; };
   }, [reload]);
+  const reloadPix = useCallback(async () => {
+    const request = ++pixRevision.current; setPixLoading(true); setPixError(""); setPix(null);
+    try { const data = await loadPixSettings(store.id); if (alive.current && request === pixRevision.current) setPix(data); }
+    catch (e) { if (alive.current && request === pixRevision.current) setPixError(e instanceof Error ? e.message : "Não foi possível carregar o Pix."); }
+    finally { if (alive.current && request === pixRevision.current) setPixLoading(false); }
+  }, [store.id]);
+  useEffect(() => { void reloadPix(); return () => { pixRevision.current++; }; }, [reloadPix]);
+  useEffect(() => { if (receiving) receiveAnchor.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [receiving?.id]);
   const hasPlan = Boolean(order.payment_method);
   const received = hasPlan ? receivedTotal(payments, order.id) : order.status === "paid" ? order.total : 0;
   const balance = order.status === "cancelled" ? 0 : Math.max(0, order.total - received);
@@ -90,10 +102,14 @@ export default function OrderDetails({ order, items, manager, onSaved, onClose }
         {hasPlan && order.payment_method === "credit" && <p className="order-field-note">Registre o pagamento após a transação na maquininha. O parcelamento do cartão é administrado pela operadora.</p>}
         {loading ? <p role="status">Carregando pagamentos…</p> : !hasPlan ? <p className="order-field-note">Pedido registrado antes do controle de parcelas. Seu histórico e o registro original de pagamento foram preservados.</p> : installments.length ? <div className="order-installment-list">{installments.map(row => {
           const paid = activePayment(payments, row.id), overdue = !paid && row.due_date < todayLocal() && order.status !== "cancelled";
-          return <article key={row.id} className={receiving?.id === row.id ? "is-selected" : ""}><div><strong>{installmentLabel(order, row.number)}</strong><small>{order.payment_method === "store_credit" || row.number === 0 ? "Vencimento " : "Data prevista "}{shortDate(row.due_date)}</small></div><strong>{money(row.amount)}</strong><span className={"order-payment-status" + (paid ? " is-received" : overdue ? " is-overdue" : "")}>{paid ? "Recebido em " + shortDate(paid.paid_on) : order.status === "cancelled" ? "Cancelado" : overdue ? "Vencido" : "Em aberto"}</span>{!paid && order.status === "confirmed" && <button className="admin-quiet" type="button" disabled={busy} onClick={() => startReceive(row)}>Dar baixa</button>}</article>;
+          return <article key={row.id} className={receiving?.id === row.id ? "is-selected" : ""}><div><strong>{installmentLabel(order, row.number)}</strong><small>{order.payment_method === "store_credit" || row.number === 0 ? "Vencimento " : "Data prevista "}{shortDate(row.due_date)}</small></div><strong>{money(row.amount)}</strong><span className={"order-payment-status" + (paid ? " is-received" : overdue ? " is-overdue" : "")}>{paid ? "Recebido em " + shortDate(paid.paid_on) : order.status === "cancelled" ? "Cancelado" : overdue ? "Vencido" : "Em aberto"}</span>{!paid && order.status === "confirmed" && <span className="order-payment-row-actions">{pix?.enabled && (row.number === 0 || order.payment_method === "pix" || order.payment_method === "store_credit") && <button className="admin-quiet" type="button" disabled={busy || !dataReady} onClick={() => { startReceive(row); setMethod("pix"); }}>QR Code Pix</button>}<button className="admin-quiet" type="button" disabled={busy || !dataReady} onClick={() => startReceive(row)}>Dar baixa</button></span>}</article>;
         })}</div> : <p className="order-field-note">O cronograma não está disponível. Atualize os pagamentos antes de continuar.</p>}
         {!loading && <button className="admin-quiet order-refresh" type="button" disabled={busy} onClick={() => { setLoading(true); setError(""); void reload().catch(e => { if (alive.current) { setError(e.message); setLoading(false); } }); }}>Atualizar pagamentos</button>}
       </section>
+      {receiving && <div ref={receiveAnchor} className="order-receive-anchor"/>}
+      {receiving && dataReady && !activePayment(payments, receiving.id) && order.status === "confirmed" && (fixedMethod || method) === "pix" && <section className="order-pix-collection" aria-label="Pix deste pagamento">
+        {pixLoading ? <p role="status">Preparando o Pix da loja…</p> : pixError ? <><p role="alert">{pixError}</p><button type="button" className="admin-quiet" onClick={() => void reloadPix()}>Tentar carregar o Pix novamente</button></> : pix?.enabled ? <PixPaymentCode config={pix} amount={receiving.amount} reference={receiving.id} label={installmentLabel(order, receiving.number)}/> : <p>{manager ? "Cadastre a chave em Configurações → Pix da loja para gerar o QR Code deste pagamento." : "O QR Code Pix ainda não está habilitado. Peça ao responsável pela loja para configurar a chave."}</p>}
+      </section>}
       {receiving && <form className="order-payment-form" onSubmit={async event => {
         event.preventDefault(); if (busy || loading || !dataReady) return; setBusy(true); setError(""); setNotice("");
         try {

@@ -22,6 +22,16 @@ A prévia usa o card da vitrine em miniatura. O título ocupa até duas linhas; 
 
 Criar ou confirmar a venda não presume recebimento. A entrada também precisa de baixa explícita quando for paga.
 
+## Pix e acompanhamento das vendas
+
+O gestor configura a chave em **Configurações → Pix da loja**. A configuração é privada e pertence somente à loja atual; novas lojas começam sem Pix configurado.
+
+Depois de confirmar a venda, use **QR Code Pix** no pagamento, entrada ou parcela desejada. O código contém exatamente o valor daquela baixa, com opções de copiar ou baixar a imagem. Confira o crédito no banco e use **Confirmar recebimento**; gerar o QR Code não registra pagamento automaticamente.
+
+A aba **Vendas** reúne pedidos confirmados e pagos, com total vendido, recebimentos, saldo, forma de pagamento e vendedor. Pedidos aguardando ou cancelados permanecem fora dessa seção.
+
+No **Financeiro**, as baixas dos pedidos entram na categoria **Vendas**. **Novo lançamento** registra **Compras e despesas** ou **Outras entradas**. Comprar um aparelho exige também registrar a entrada no estoque em **Produtos → Registrar movimentação**; o lançamento financeiro não altera quantidades.
+
 ## Cartão na maquininha da loja
 
 Passe o cartão na loja. O painel registra o número de parcelas como condição da compra e mantém **uma baixa para o saldo pago no cartão**. Se houver entrada, ela aparece separadamente e recebe sua própria baixa.

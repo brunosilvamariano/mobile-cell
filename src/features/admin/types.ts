@@ -43,6 +43,12 @@ export type Order = {
 };
 export type PaymentMethod = "cash" | "pix" | "debit" | "credit" | "store_credit";
 export type ReceiptMethod = Exclude<PaymentMethod, "store_credit">;
+export type PixSettings = {
+  store_id: string; enabled: boolean;
+  key_type: "phone" | "email" | "cpf" | "cnpj" | "random";
+  key: string; receiver_name: string; receiver_city: string;
+  updated_at: string; updated_by?: string;
+};
 export type OrderPaymentPlan = {
   request_id?: string;
   method: PaymentMethod;
