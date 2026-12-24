@@ -1,21 +1,32 @@
-.product-installment-editor { margin-top: 24px; padding-top: 20px; border-top: 1px solid #e9e1d9; }
+.product-installment-editor { margin-top: 24px; padding-top: 20px; border-top: 1px solid #dce3ed; }
 .product-installment-editor > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 18px; }
-.product-installment-editor h4 { margin: 0; color: #373035; font-size: 13px; font-weight: 600; }
+.product-installment-editor h4 { margin: 0; color: #172235; font-size: 13px; font-weight: 600; }
 .product-installment-mode { display: flex; gap: 18px; }
-.admin-modal-inner .product-installment-mode button { min-height: 34px; padding: 5px 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; box-shadow: none; color: #857d83; font-size: 11px; font-weight: 500; }
-.admin-modal-inner .product-installment-mode button:hover { background: transparent; color: #584475; }
-.admin-modal-inner .product-installment-mode button[aria-pressed="true"] { border-bottom-color: #9d83b8; color: #584475; }
-.product-installment-editor input[readonly] { color: #67566f; cursor: default; }
-.product-installment-help { margin-top: 12px; }
-.product-installment-help p { display: flex; flex-wrap: wrap; gap: 5px 18px; margin: 0; color: #81777f; font-size: 11px; line-height: 1.8; }
-.product-installment-help strong { color: #584475; font-size: 12px; font-weight: 500; }
+.admin-modal-inner .product-installment-mode button { min-height: 34px; padding: 5px 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; box-shadow: none; color: #526176; font-size: 11px; font-weight: 500; }
+.admin-modal-inner .product-installment-mode button:hover { background: transparent; color: #194bdb; }
+.admin-modal-inner .product-installment-mode button[aria-pressed="true"] { border-bottom-color: #194bdb; color: #194bdb; }
+.product-installment-editor input[readonly] { color: #194bdb; cursor: default; }
+.admin-product-drawer .product-installment-help { margin-top:18px; padding:16px; border:1px solid #dce5f3; border-radius:10px; background:#f2f6fc; }
+.product-installment-summary-title { display:block; margin-bottom:11px; color:#304666; font-size:11px; font-weight:650; }
+.product-installment-help p { display: flex; flex-wrap: wrap; gap: 5px 18px; margin: 0; color: #526176; font-size: 11px; line-height: 1.8; }
+.product-installment-help strong { color: #194bdb; font-size: 12px; font-weight: 500; }
 .product-installment-help small { display: block; margin-top: 5px; font-size: 10px; line-height: 1.8; }
 .product-card-fee-input { display: block; position: relative; min-width: 0; }
 .admin-modal-inner .product-card-fee-input input { padding-inline-end: 34px; font-variant-numeric: tabular-nums; }
-.product-card-fee-input > span { position: absolute; inset-inline-end: 13px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #817a75; font-size: 12px; }
-.product-card-fee-input input[aria-invalid="true"] { border-color: #ad5f48; }
+.product-card-fee-input > span { position: absolute; inset-inline-end: 13px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #526176; font-size: 12px; }
+.product-card-fee-input input[aria-invalid="true"] { border-color: #b63745; }
 .product-card-fee-choices { margin-top: 16px; }
-.product-fee-estimate { display: flex; flex-wrap: wrap; gap: 14px 30px; margin: 14px 0 0; }
+.product-fee-estimate { display:flex; flex-wrap:wrap; gap:14px 30px; margin:15px 0 0; padding-top:13px; border-top:1px solid #dce5f3; }
 .product-fee-estimate > div { display: grid; gap: 4px; }
-.product-fee-estimate dt { color: #81777f; font-size: 10px; }
-.product-fee-estimate dd { margin: 0; color: #584475; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.product-fee-estimate dt { color: #526176; font-size: 10px; }
+.product-fee-estimate dd { margin: 0; color: #194bdb; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.admin-product-drawer .product-fee-estimate > div:last-child dd { color:#16664e; }
+.product-publication-section { margin-top:30px; padding-top:25px; border-top:1px solid #cbd5e2; }
+.product-publication-section > header { margin:0 0 14px; }
+.product-publication-section > header > span { display:block; margin-bottom:6px; color:#526176; font-size:9px; font-weight:650; letter-spacing:1.2px; }
+.product-publication-section h4 { margin:0; color:#172235; font-size:14px; font-weight:650; }
+.admin-product-drawer .product-publication-section .admin-publication-choice { display:flex; align-items:flex-start; gap:12px; margin:0; padding:16px; border:1px solid #dce3ed; border-radius:10px; background:#fff; }
+.admin-product-drawer .product-publication-section .admin-publication-choice strong { color:#172235; font-size:12px; font-weight:650; }
+.admin-product-drawer .product-publication-section .admin-publication-choice small { display:block; margin-top:5px; color:#526176; font-size:10px; line-height:1.7; }
+.product-publication-section .admin-publication-choice input { accent-color:#194bdb; }
+.product-publication-section > .admin-field-note { margin:12px 0 0; color:#526176; }

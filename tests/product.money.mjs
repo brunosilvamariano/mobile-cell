@@ -78,8 +78,9 @@ try {
   await test('the actual full editor sends exact integer cents for localized price, cost and installment', async () => {
     await submit(fields());
     assert.equal(calls.length, 1); assert.equal(saved, 1); assert.equal(closed, 1);
-    const [store, operation, { p_product: payload }] = calls[0];
-    assert.equal(store, STORE); assert.equal(operation, 'save_product');
+    const [store, operation, { p_products: [payload] }] = calls[0];
+    assert.equal(store, STORE); assert.equal(operation, 'save_product_versions');
+    assert.equal(calls[0][2].p_products.length, 1, 'full registration uses an atomic batch even for one capacity');
     assert.deepEqual([payload.price, payload.cost, payload.installment], [249929, 125005, 20833]);
     assert.equal(payload.id, product.id); assert.equal(payload.name, product.name); assert.equal(payload.battery_health, 89);
     assert.deepEqual(payload.photos, product.photos); assert.deepEqual(payload.colors, product.colors); assert.deepEqual(payload.color_photos, product.color_photos);
@@ -89,9 +90,9 @@ try {
   await test('optional empty prices remain consultation and zero cost remains zero', async () => {
     await submit(fields({ price: '', installment: ' ', cost: '0,00' }));
     assert.equal(calls.length, 1);
-    assert.deepEqual([calls[0][2].p_product.price, calls[0][2].p_product.cost, calls[0][2].p_product.installment], [null, 0, null]);
+    assert.deepEqual([calls[0][2].p_products[0].price, calls[0][2].p_products[0].cost, calls[0][2].p_products[0].installment], [null, 0, null]);
     await submit(fields({ price: '0,29', installment: '0.01', cost: 'R$ 1.250,05' }));
-    assert.deepEqual([calls[0][2].p_product.price, calls[0][2].p_product.cost, calls[0][2].p_product.installment], [29, 125005, 1]);
+    assert.deepEqual([calls[0][2].p_products[0].price, calls[0][2].p_products[0].cost, calls[0][2].p_products[0].installment], [29, 125005, 1]);
   });
 
   await test('malformed, negative and forbidden zero amounts never reach the save mutation', async () => {

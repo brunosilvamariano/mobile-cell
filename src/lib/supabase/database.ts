@@ -32,6 +32,7 @@ export type Database = {
       tenant_save_branding: { Args: { p_store_id: string; p_display_name: string; p_logo_path: string | null }; Returns: undefined };
       tenant_save_storefront: { Args: { p_store_id: string; p_settings: Record<string, unknown> }; Returns: undefined };
       tenant_save_product: { Args: ProductArgs & { p_store_id: string }; Returns: undefined };
+      tenant_save_product_versions: { Args: { p_store_id: string; p_products: Record<string, unknown>[] }; Returns: undefined };
       tenant_adjust_stock: { Args: { p_store_id: string; p_product_id: string; p_quantity: number; p_reason: string }; Returns: undefined };
       tenant_create_order: { Args: { p_store_id: string; p_customer: string; p_contact: string; p_notes: string; p_items: { product_id: string; quantity: number }[] }; Returns: string };
       tenant_create_order_v2: { Args: { p_store_id: string; p_customer: string; p_contact: string; p_notes: string; p_items: { product_id: string; quantity: number }[]; p_payment: OrderPaymentPlan }; Returns: string };

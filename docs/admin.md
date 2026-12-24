@@ -54,6 +54,12 @@ A logo aceita PNG, JPG ou WebP de até 5 MB, é preparada para armazenamento e f
 
 Cadastre os produtos na própria loja, com fotos, capacidade ou tamanho, preço, parcelas, garantia e publicação. Cada variante mantém seu identificador, enquanto a vitrine agrupa as opções do mesmo modelo em um card.
 
+No cadastro completo, digite somente o **nome do modelo** e selecione uma ou várias **capacidades** (por exemplo, 128, 256 e 512 GB). Em **Preço e publicação**, alterne as abas para preencher preço, custo, bateria dos seminovos, parcelamento, taxa e visibilidade de cada versão. As imagens, cores, descrição e garantia são comuns às versões selecionadas. Os valores financeiros e a bateria são independentes.
+
+Ao editar um produto, somente a versão aberta começa selecionada. É possível selecionar outras capacidades já cadastradas para editar juntas; deixar uma versão desmarcada preserva seu cadastro. Para ocultá-la na vitrine, selecione-a e desative **Exibir esta versão no catálogo**. O salvamento das selecionadas é atômico e conserva os estoques; versões novas começam com estoque zero e recebem entrada por **Movimentar estoque**.
+
+A prévia oferece **Card do catálogo** e **Página do produto**, com ampliação para conferir celular e computador. Ela usa os componentes da vitrine, permite testar capacidades e cores e mostra a descrição com seus parágrafos. Custo e configurações privadas de taxa não aparecem na prévia. As alterações são publicadas somente ao salvar.
+
 O preço acompanha a capacidade escolhida. A seleção de cor usa a foto cadastrada para aquela cor; quando não existe foto individual, a interface identifica a referência geral. A mesma seleção acompanha detalhes do produto e carrinho.
 
 Fotos por cor cadastradas no produto têm prioridade sobre as referências do modelo. As substituições históricas de imagens do catálogo da Áuria são aplicadas somente à loja legada. As novas lojas usam suas próprias referências.

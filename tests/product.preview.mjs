@@ -118,9 +118,13 @@ function load(filename) {
 const {StoreProvider}=load(path.resolve('src/components/store/StoreProvider.tsx'));
 const {CartProvider}=load(path.resolve('src/components/cart/CartProvider.tsx'));
 const {ProductCard}=load(path.resolve('src/components/catalog/ProductCard.tsx'));
+const {ProductDetails}=load(path.resolve('src/components/catalog/ProductDetails.tsx'));
 const store={id:storeId,name:'Loja da prévia',slug:'loja-da-previa',domain:'preview.example.test',logoPath:null,logoUrl:'/store-placeholder.svg',iconUrl:'/store-placeholder.svg',phone:'5511999991234',instagram:'',directions:'',googleReviews:'',address:'',city:'',hours:'',email:'',isLegacy:false};
 function renderCard(group,props={}) {
   return renderToStaticMarkup(React.createElement(StoreProvider,{store},React.createElement(CartProvider,null,React.createElement(ProductCard,{group,ready:true,onAdd(){throw new Error('SSR must never add a product');},...props}))));
+}
+function renderDetails(group,props={}) {
+  return renderToStaticMarkup(React.createElement(StoreProvider,{store},React.createElement(ProductDetails,{group,ready:true,onAdd(){throw new Error('SSR must never add a product');},...props})));
 }
 const text=html=>html.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
 const payment=html=>html.match(/<div class="product-payment"[\s\S]*?<\/div>[\s\S]*?<\/div>/)?.[0];
@@ -165,4 +169,42 @@ test('watch preview shows the selected band photograph, installments and warrant
   assert.doesNotMatch(html,/<a\b[^>]*href=|Saúde da bateria|Consultar saúde da bateria/);
 });
 
-console.log(`Product preview checks passed (${checks} scenarios; real grouping and shared-card SSR, no network).`);
+test('details preview renders the registered description as escaped text with paragraphs, selected capacity and exact photo',()=>{
+  const description='Aparelho revisado.\nBateria verificada: 94%.\n<script>alert("draft")</script>';
+  const draft=buildProductPreview(base({id:'edited-256',fields:{...initialPreviewFields(saved()),name:'iPhone 13 · 256 GB',price:'3499.95',installment:'399.90',months:'8',warranty:'12 meses de garantia editada',battery_health:'94',description},photos:['/draft-main.webp'],colors:['Rosa'],colorPhotos:{Rosa:'/draft-pink.webp'}}),[saved({id:'cheaper-128',price:90000,cost:7777731,stock:9876,description:'Texto da outra capacidade'})]);
+  const html=renderDetails(draft.group,{preview:true,initialVariant:draft.product.id,initialColor:'Rosa'});
+  assert.match(html,/Descrição do produto/); assert.match(html,/Aparelho revisado\.\nBateria verificada: 94%\./);
+  assert.match(html,/&lt;script&gt;/); assert.doesNotMatch(html,/<script\b|Texto da outra capacidade|7777731|9876|href=/);
+  assert.match(html,/src="\/draft-pink\.webp"/); assert.match(text(html),/R\$ 3\.499,95/); assert.match(text(html),/8× de R\$ 399,90/);
+  assert.match(html,/<button[^>]*aria-pressed="true"[^>]*><strong>256 GB<\/strong>/);
+  assert.match(text(html),/Saúde da bateria: 94%/); assert.match(text(html),/Loja da prévia/);
+});
+
+test('public and preview details share description, pricing and specification markup while preview navigation stays inert',()=>{
+  const draft=buildProductPreview(base({fields:initialPreviewFields(saved())}));
+  const live=renderDetails(draft.group,{initialVariant:draft.product.id}), preview=renderDetails(draft.group,{preview:true,initialVariant:draft.product.id});
+  for(const klass of ['product-detail-description','detail-pricing']){
+    const pattern=new RegExp('<(?:section|div) class="'+klass+'"[\\s\\S]*?<\\/(?:section|div)>');
+    assert.equal(preview.match(pattern)?.[0],live.match(pattern)?.[0],klass+' should be the same real component markup');
+  }
+  assert.match(live,/href="\/#catalogo"/); assert.match(live,/Especificações do fabricante/);
+  assert.doesNotMatch(preview,/href=/); assert.match(preview,/Especificações do fabricante/);
+});
+
+test('blank details draft shows a photo placeholder and fallback introduction, never an empty image URL or zero price',()=>{
+  const draft=buildProductPreview(base());
+  const html=renderDetails(draft.group,{preview:true,initialVariant:draft.product.id});
+  assert.match(text(html),/Adicione a foto do produto/); assert.match(text(html),/Valor sob consulta/);
+  assert.match(text(html),/Design que encanta/); assert.doesNotMatch(html,/<img|href=|product-detail-description|R\$/);
+  const whitespace=buildProductPreview(base({fields:{...initialPreviewFields(null),description:' \n  '}}));
+  assert.doesNotMatch(renderDetails(whitespace.group,{preview:true}),/product-detail-description/);
+});
+
+test('used watch details keep custom description without inventing phone battery information',()=>{
+  const draft=buildProductPreview(base({category:'Apple Watch',fields:{...initialPreviewFields(null),name:'Apple Watch Series 10 · 46 mm GPS',description:'Pulseira azul e caixa revisada.',price:'3899',battery_health:'100'},photos:['/watch-main.webp'],colors:['Azul'],colorPhotos:{Azul:'/own-blue-band.webp'}}));
+  const html=renderDetails(draft.group,{preview:true,initialVariant:draft.product.id,initialColor:'Azul'});
+  assert.match(text(html),/Pulseira azul e caixa revisada/); assert.match(html,/src="\/own-blue-band\.webp"/);
+  assert.match(text(html),/46 mm GPS/); assert.doesNotMatch(html,/Saúde da bateria|href=/);
+});
+
+console.log(`Product preview checks passed (${checks} scenarios; real grouping, shared-card and shared-details SSR, no network).`);
