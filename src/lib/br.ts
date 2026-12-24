@@ -19,6 +19,17 @@ export const formatPhone = (value: string) => {
   return d.replace(/^(\d{2})(\d{5})(\d+)/, "($1) $2-$3");
 };
 
+/** Mask a customer phone without silently cutting a country code or extra digits. */
+export function formatContactPhone(value: string) {
+  if (/[^\d\s()+.-]/.test(value)) return value;
+  let number = digits(value);
+  const international = value.trim().startsWith("+");
+  if (international && (!value.trim().startsWith("+55") || number.length < 12)) return value;
+  if ((number.length === 12 || number.length === 13) && number.startsWith("55")) number = number.slice(2);
+  else if (international || number.length > 11) return value;
+  return formatPhone(number);
+}
+
 export function isValidCpf(value: string) {
   const d = digits(value);
   if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;

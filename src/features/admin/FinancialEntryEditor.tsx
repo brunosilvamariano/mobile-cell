@@ -1,6 +1,8 @@
 "use client";
 import { useStore } from "@/components/store/StoreProvider";
 import AdminSelect from "./AdminSelect";
+import AdminMoneyInput from "./AdminMoneyInput";
+import { parseMoneyInputCents } from "@/lib/money-input";
 import { useState } from "react";
 import AdminDialog from "./AdminDialog";
 import AdminDrawerHeader from "./AdminDrawerHeader";
@@ -15,6 +17,7 @@ export default function FinancialEntryEditor({
   const store = useStore();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  const [amount, setAmount] = useState("");
   return (
     <AdminDialog
       onClose={() => {
@@ -38,9 +41,11 @@ export default function FinancialEntryEditor({
             setBusy(true);
             setError("");
             try {
+              const cents = parseMoneyInputCents(String(data.get("amount") ?? ""));
+              if (cents < 1) throw new Error("Informe um valor maior que zero.");
               await mutate(store.id, "add_financial_entry", {
                 p_kind: String(data.get("kind")),
-                p_amount: Math.round(Number(data.get("amount")) * 100),
+                p_amount: cents,
                 p_description: String(data.get("description")).trim(),
                 p_date: String(data.get("date")),
               });
@@ -67,13 +72,11 @@ export default function FinancialEntryEditor({
           <div className="admin-form-grid">
             <label>
               Valor (R$)
-              <input
+              <AdminMoneyInput
                 name="amount"
-                type="number"
-                inputMode="decimal"
-                min=".01"
-                step=".01"
-                placeholder="0,00"
+                value={amount}
+                onValueChange={value => { setAmount(value); setError(""); }}
+                minCents={1}
                 required
                 disabled={busy}
               />

@@ -1,0 +1,4 @@
+.admin-money-input{display:block;position:relative;min-width:0}
+.admin-money-input>span{position:absolute;inset-inline-start:13px;top:50%;transform:translateY(-50%);color:var(--ad-muted,#817a75);font-size:12px;pointer-events:none;line-height:1}
+.studio-shell .admin-money-input>input,.admin-modal-inner .admin-money-input>input{padding-inline-start:39px;font-variant-numeric:tabular-nums}
+.admin-money-input>input[aria-invalid="true"]{border-color:#ad5f48}

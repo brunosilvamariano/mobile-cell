@@ -11,7 +11,7 @@ import { mutate } from "./service";
 import { activePayment, dateWithOffset, installmentLabel, paymentMethodLabels, receiptMethods, receivedTotal, shortDate, todayLocal } from "./order-payments";
 import ReceiptActions from "./receipts/ReceiptActions";
 import { normalizeReceipt } from "./receipts/receipt-data";
-import { whatsappUrl } from "./receipts/whatsapp";
+import { displayCustomerPhone, whatsappUrl } from "./receipts/whatsapp";
 import { WhatsAppIcon } from "@/components/ui/Icons";
 import PixPaymentCode from "./pix/PixPaymentCode";
 import { loadPixSettings } from "./pix/settings-service";
@@ -90,7 +90,7 @@ export default function OrderDetails({ order, items, manager, onSaved, onClose }
     <div className="admin-modal-inner order-details-drawer">
       <AdminDrawerHeader titleId="order-details-title" title={"Pedido #" + order.id.slice(0, 8)} eyebrow="ATENDIMENTO" description={"Registrado em " + new Date(order.created_at).toLocaleDateString("pt-BR")} onClose={onClose} busy={busy}/>
       <section className="order-customer-summary">
-        <div><h3>{order.customer}</h3><p>{order.contact}</p></div>
+        <div><h3>{order.customer}</h3><p>{displayCustomerPhone(order.contact)}</p></div>
         {contactLink && <a className="order-whatsapp-link" href={contactLink} target="_blank" rel="noreferrer"><WhatsAppIcon/>WhatsApp do cliente</a>}
         <span className={"admin-status is-" + order.status}>{statusLabels[order.status]}</span>
       </section>

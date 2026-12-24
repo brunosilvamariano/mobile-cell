@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage, type PDFImage } from "pdf-lib";
 import { normalizeReceipt, paymentMethodLabels, receiptDate, receiptMoney, receiptPaymentLabel, type ReceiptData } from "./receipt-data";
+import { displayCustomerPhone } from "./whatsapp";
 
 type Options = { voided?: boolean; logo?: { bytes: Uint8Array; type: "png" | "jpg" } };
 const pageWidth = 595.28, pageHeight = 841.89, margin = 48, contentWidth = pageWidth - margin * 2;
@@ -123,7 +124,7 @@ export async function buildReceiptPdf(input: ReceiptData, options: Options = {})
   if (options.voided) text("Este recebimento foi estornado. Os valores abaixo preservam o registro original.", { size: 10, strong: true, color: rgb(.65, .2, .18), gap: 6 });
 
   section("Cliente e atendimento");
-  fields([["Cliente", receipt.order.customer], ["Telefone / WhatsApp", receipt.order.contact || "Não informado"], ["Pedido", "#" + receipt.order.id.slice(0, 8)], ["Responsável pela venda", receipt.order.seller_name || "Registro anterior"]]);
+  fields([["Cliente", receipt.order.customer], ["Telefone / WhatsApp", displayCustomerPhone(receipt.order.contact) || "Não informado"], ["Pedido", "#" + receipt.order.id.slice(0, 8)], ["Responsável pela venda", receipt.order.seller_name || "Registro anterior"]]);
 
   section("Produtos do pedido");
   itemHead();

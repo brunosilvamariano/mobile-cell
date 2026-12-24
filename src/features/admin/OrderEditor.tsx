@@ -2,12 +2,16 @@
 import { useRef, useState } from "react";
 import { useStore } from "@/components/store/StoreProvider";
 import { money } from "@/lib/format";
+import { formatContactPhone } from "@/lib/br";
 import AdminSelect from "./AdminSelect";
 import AdminDialog from "./AdminDialog";
 import AdminDrawerHeader from "./AdminDrawerHeader";
+import AdminMoneyInput from "./AdminMoneyInput";
+import { parseMoneyInputCents } from "@/lib/money-input";
+import { whatsappNumber } from "./receipts/whatsapp";
 import type { AdminProduct, Member, OrderPaymentPlan, PaymentMethod } from "./types";
 import { mutate } from "./service";
-import { buildInstallmentSchedule, calculateOrderTotals, dateWithOffset, installmentLabel, moneyInputCents, paymentMethodLabels, shortDate, todayLocal } from "./order-payments";
+import { buildInstallmentSchedule, calculateOrderTotals, dateWithOffset, installmentLabel, paymentMethodLabels, shortDate, todayLocal } from "./order-payments";
 import "./order-editor-payments.css";
 
 type Props = {
@@ -31,6 +35,7 @@ export default function OrderEditor({ products, member, onClose, onSaved }: Prop
   const available = products.filter(product => product.price !== null);
   const [lines, setLines] = useState<Line[]>([{ key: crypto.randomUUID(), product_id: available[0]?.id || "", quantity: 1 }]);
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
+  const [contact, setContact] = useState(""), [contactTouched, setContactTouched] = useState(false);
   const [method, setMethod] = useState<PaymentMethod>("pix");
   const [pricing, setPricing] = useState<OrderPaymentPlan["pricing"]>("cash");
   const [count, setCount] = useState("1");
@@ -49,7 +54,7 @@ export default function OrderEditor({ products, member, onClose, onSaved }: Prop
   let totals: ReturnType<typeof calculateOrderTotals> | null = null;
   try {
     totals = calculateOrderTotals(available, lines);
-    const downPayment = installmentMethod && hasEntry ? moneyInputCents(entry) : 0;
+    const downPayment = installmentMethod && hasEntry ? parseMoneyInputCents(entry) : 0;
     if (installmentMethod && hasEntry && downPayment <= 0) throw new Error("Informe uma entrada maior que zero.");
     const plan: OrderPaymentPlan = {
       method,
@@ -87,9 +92,13 @@ export default function OrderEditor({ products, member, onClose, onSaved }: Prop
             if (!payment) throw new Error(previewError || "Confira as condições de pagamento.");
             const data = new FormData(event.currentTarget);
             const customer = String(data.get("customer") ?? "").trim();
-            const contact = String(data.get("contact") ?? "").trim();
+            const contact = whatsappNumber(String(data.get("contact") ?? ""));
             if (customer.length < 2 || customer.length > 160) throw new Error("Informe o nome do cliente, com até 160 caracteres.");
-            if (contact.length < 5 || contact.length > 60) throw new Error("Confira o telefone do cliente.");
+            if (!contact) {
+              setContactTouched(true);
+              (event.currentTarget.elements.namedItem("contact") as HTMLInputElement | null)?.focus();
+              throw new Error("Informe um telefone válido com DDD: (47) 99999-9999.");
+            }
             const result = await mutate(store.id, "create_order_v2", {
               p_customer: customer, p_contact: contact,
               p_notes: String(data.get("notes") ?? "").trim(),
@@ -117,7 +126,7 @@ export default function OrderEditor({ products, member, onClose, onSaved }: Prop
         </div>
         <div className="admin-form-grid">
           <label>Nome do cliente<input name="customer" placeholder="Nome completo" autoComplete="name" required minLength={2} maxLength={160} disabled={locked} /></label>
-          <label>Telefone / WhatsApp<input name="contact" type="tel" inputMode="tel" autoComplete="tel" placeholder="(47) 99999-9999" required minLength={5} maxLength={60} disabled={locked} /></label>
+          <label>Telefone / WhatsApp<input name="contact" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="(47) 99999-9999" required maxLength={40} value={contact} disabled={locked} aria-invalid={contactTouched && !whatsappNumber(contact) || undefined} aria-describedby={contactTouched && !whatsappNumber(contact) ? "order-contact-error" : undefined} onChange={event => { setContact(formatContactPhone(event.target.value)); setError(""); }} onBlur={() => setContactTouched(true)}/>{contactTouched && !whatsappNumber(contact) && <small id="order-contact-error" className="admin-standard-error">Informe o telefone completo com DDD.</small>}</label>
         </div>
         <fieldset className="order-editor-items">
           <legend>Itens do pedido</legend>
@@ -149,7 +158,7 @@ export default function OrderEditor({ products, member, onClose, onSaved }: Prop
           </fieldset>}
           {installmentMethod && <label className="admin-check order-payment-entry-toggle"><input type="checkbox" checked={hasEntry} disabled={locked} onChange={event => { setHasEntry(event.target.checked); setError(""); }} />Cliente vai dar uma entrada</label>}
           {installmentMethod && hasEntry && <div className="admin-form-grid order-payment-entry-fields">
-            <label>Valor da entrada (R$)<input name="down_payment" inputMode="decimal" autoComplete="off" required maxLength={15} placeholder="0,00" value={entry} disabled={locked} onChange={event => { setEntry(event.target.value); setError(""); }} /></label>
+            <label>Valor da entrada (R$)<AdminMoneyInput name="down_payment" value={entry} required minCents={1} disabled={locked} onValueChange={value => { setEntry(value); setError(""); }}/></label>
             <label>Data prevista da entrada<input name="down_payment_due_date" type="date" required min={minimumDate} max={maximumDate} value={entryDue} disabled={locked} onChange={event => { setEntryDue(event.target.value); setError(""); }} /></label>
           </div>}
           <label>{method === "store_credit" ? "Primeiro vencimento" : method === "credit" ? "Recebimento previsto do cartão" : "Data prevista do pagamento"}<input name="first_due_date" type="date" required min={minimumDate} max={maximumDate} value={firstDue} disabled={locked} onChange={event => { setFirstDue(event.target.value); setError(""); }} /></label>

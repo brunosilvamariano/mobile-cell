@@ -22,6 +22,8 @@ A prévia usa o card da vitrine em miniatura. O título ocupa até duas linhas; 
 
 Criar ou confirmar a venda não presume recebimento. A entrada também precisa de baixa explícita quando for paga.
 
+O telefone recebe máscara com DDD e é validado antes de criar o pedido. Nos campos em reais, digitar `500` significa **R$ 500,00**; ao sair do campo, o valor recebe duas casas decimais. Também é possível colar `R$ 1.250,25`. A prévia e o banco usam o mesmo valor em centavos.
+
 ## Pix e acompanhamento das vendas
 
 O gestor configura a chave em **Configurações → Pix da loja**. A configuração é privada e pertence somente à loja atual; novas lojas começam sem Pix configurado.

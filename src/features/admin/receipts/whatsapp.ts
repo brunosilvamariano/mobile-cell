@@ -1,4 +1,5 @@
 import { paymentMethodLabels, receiptDate, receiptMoney, receiptPaymentLabel, type ReceiptData } from "./receipt-data";
+import { formatPhone } from "../../../lib/br";
 
 /** Explicit BR DDD + landline/mobile only. Local numbers never receive an invented DDD. */
 export function whatsappNumber(contact: string): string | null {
@@ -15,6 +16,12 @@ export function whatsappNumber(contact: string): string | null {
 export function whatsappUrl(contact: string, message = ""): string | null {
   const number = whatsappNumber(contact);
   return number ? "https://wa.me/" + number + (message ? "?text=" + encodeURIComponent(message) : "") : null;
+}
+
+/** Present saved BR contacts consistently while retaining unrecognized legacy text. */
+export function displayCustomerPhone(contact: string): string {
+  const number = whatsappNumber(contact);
+  return number ? formatPhone(number.slice(2)) : contact;
 }
 
 export function receiptWhatsAppMessage(receipt: ReceiptData, voided = false) {
