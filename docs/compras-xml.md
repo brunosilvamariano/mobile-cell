@@ -14,6 +14,10 @@ Vincule **cada linha** a um produto da loja e confira as unidades para o estoque
 
 Confirme que o destinatário corresponde à loja e que vínculos e valores estão corretos. A importação não presume essa correspondência apenas pelo domínio, pois o cadastro atual não exige CNPJ da loja.
 
+Ao escolher o produto, o painel compara os modelos Apple reconhecidos, suas versões (como Pro e Pro Max), gerações e capacidades/tamanhos. Uma diferença identificada aparece em vermelho, junto às duas descrições, e bloqueia o registro até corrigir a seleção. A confirmação geral não libera uma divergência identificada.
+
+Se não for possível identificar o modelo ou a versão com segurança, o painel pede uma conferência manual específica para o item. Mudar o produto ou a quantidade invalida essa conferência e a confirmação geral. Marcas e descrições não reconhecidas não são tratadas como correspondência automática.
+
 ## Registro e ações posteriores
 
 Ao registrar, o sistema cria um protocolo CMP com fornecedor, responsável, data, observações, total exato, linhas originais e vínculos. O XML é guardado em uma tabela privada com RLS, disponível somente para a gestão da loja. Não há alteração do preço de venda ou do custo no cadastro do catálogo.
