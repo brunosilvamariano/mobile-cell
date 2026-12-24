@@ -16,16 +16,18 @@ import { displayCustomerPhone, whatsappUrl } from "./receipts/whatsapp";
 import { WhatsAppIcon } from "@/components/ui/Icons";
 import PixPaymentCode from "./pix/PixPaymentCode";
 import { loadPixSettings } from "./pix/settings-service";
+import OrderOperationLinks from "./operations/OrderOperationLinks";
+import CancelOrderDialog from "./operations/CancelOrderDialog";
 import "./order-details.css";
 
-type Props = { order: Order; items: OrderItem[]; manager: boolean; onSaved: () => Promise<void>; onClose: () => void };
+type Props = { order: Order; items: OrderItem[]; manager: boolean; onSaved: () => Promise<void>; onClose: () => void; onOpenTicket?: (id: string) => void; onReturn?: () => void };
 const statusLabels = { pending: "Aguardando confirmação", confirmed: "Confirmado", paid: "Pago", cancelled: "Cancelado" };
 
 function OrderSectionHeading({ step, title, icon }: { step: string; title: string; icon: string }) {
   return <header className="order-section-heading"><span aria-hidden="true">{step}</span><h3>{title}</h3><AdminIcon name={icon}/></header>;
 }
 
-export default function OrderDetails({ order, items, manager, onSaved, onClose }: Props) {
+export default function OrderDetails({ order, items, manager, onSaved, onClose, onOpenTicket, onReturn }: Props) {
   const store = useStore();
   const [events, setEvents] = useState<OrderEvent[]>([]);
   const [installments, setInstallments] = useState<OrderInstallment[]>([]);
@@ -37,6 +39,7 @@ export default function OrderDetails({ order, items, manager, onSaved, onClose }
   const [voiding, setVoiding] = useState<OrderPayment | null>(null);
   const [paidOn, setPaidOn] = useState(todayLocal), [method, setMethod] = useState<ReceiptMethod>("pix");
   const [lastReceipt, setLastReceipt] = useState("");
+  const [cancelling, setCancelling] = useState(false);
   const [pix, setPix] = useState<PixSettings | null>(null), [pixLoading, setPixLoading] = useState(true), [pixError, setPixError] = useState("");
   const receiveAnchor = useRef<HTMLDivElement>(null), pixRevision = useRef(0);
   const paymentRequest = useRef("");
@@ -138,9 +141,12 @@ export default function OrderDetails({ order, items, manager, onSaved, onClose }
         catch (e) { if (alive.current) { setError(e instanceof Error ? e.message : "Não foi possível registrar o estorno."); await reload().catch(() => {}); } }
         finally { if (alive.current) setBusy(false); }
       }}><header><span>ESTORNO DO RECEBIMENTO</span><h3>{voiding.receipt_number} · {money(voiding.amount)}</h3><p>Registre uma devolução realizada pela loja ou corrija uma baixa indevida. O histórico será preservado.</p></header><label>Motivo do estorno<textarea name="reason" minLength={5} maxLength={500} rows={3} required disabled={busy}/></label><footer><button className="admin-quiet" type="button" disabled={busy} onClick={() => setVoiding(null)}>Voltar</button><button type="submit" disabled={busy || loading || !dataReady}>{busy ? "Registrando…" : "Confirmar estorno do registro"}</button></footer></form>}
+      {onOpenTicket && <OrderOperationLinks order={order} disabled={busy || loading} onOpen={onOpenTicket} onReturn={onReturn}/>}
       {order.notes && <section className="order-detail-section is-notes"><h3>Observações</h3><p className="order-notes">{order.notes}</p></section>}
       <section className="premium-timeline order-detail-section is-history"><OrderSectionHeading step="05" title="Histórico do atendimento" icon="history"/>{events.map(event => <article key={event.id}><i/><div><strong>{event.previous_status ? statusLabels[event.status as Order["status"]] || "Atendimento atualizado" : "Pedido registrado"}</strong><span>{event.actor_name} · {new Date(event.created_at).toLocaleString("pt-BR")}</span></div></article>)}{!events.length && !loading && <p>Nenhum evento adicional registrado.</p>}</section>
       {error && <p role="alert" className="admin-error">{error}</p>}{notice && <p role="status" className="order-detail-notice">{notice}</p>}
+      {order.status !== "cancelled" && (order.status !== "paid" || manager) && <button type="button" className="admin-quiet" disabled={busy || loading} onClick={() => setCancelling(true)}>Cancelar pedido</button>}
+      {cancelling && <CancelOrderDialog order={order} onClose={() => setCancelling(false)} onSaved={async () => { await onSaved(); await reload(); }}/>}
     </div>
   </AdminDialog>;
 }

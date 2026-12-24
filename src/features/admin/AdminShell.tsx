@@ -5,10 +5,10 @@ import { useBrand } from "./branding/BrandProvider";
 import AdminIcon from "./AdminIcon";
 import type { Member } from "./types";
 
-export type AdminTab = "overview" | "products" | "orders" | "sales" | "customers" | "finance" | "members" | "settings";
+export type AdminTab = "overview" | "products" | "orders" | "sales" | "operations" | "customers" | "finance" | "members" | "settings";
 export const adminNavigation: { id: AdminTab; label: string }[] = [
   { id: "overview", label: "Início" }, { id: "products", label: "Produtos" },
-  { id: "orders", label: "Pedidos" }, { id: "sales", label: "Vendas" }, { id: "customers", label: "Clientes" },
+  { id: "orders", label: "Pedidos" }, { id: "sales", label: "Vendas" }, { id: "operations", label: "Protocolos" }, { id: "customers", label: "Clientes" },
   { id: "finance", label: "Financeiro" }, { id: "members", label: "Equipe" },
   { id: "settings", label: "Configurações" },
 ];

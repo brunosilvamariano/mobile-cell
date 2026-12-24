@@ -38,7 +38,7 @@ Depois de confirmar a venda, use **QR Code Pix** no pagamento, entrada ou parcel
 
 A aba **Vendas** reúne pedidos confirmados e pagos, com total vendido, recebimentos, saldo, forma de pagamento e vendedor. Pedidos aguardando ou cancelados permanecem fora dessa seção.
 
-No **Financeiro**, as baixas dos pedidos entram na categoria **Vendas**. **Novo lançamento** registra **Compras e despesas** ou **Outras entradas**. Comprar um aparelho exige também registrar a entrada no estoque em **Produtos → Registrar movimentação**; o lançamento financeiro não altera quantidades.
+No **Financeiro**, as baixas dos pedidos entram na categoria **Vendas**. **Novo lançamento** registra despesas avulsas ou outras entradas. Para comprar aparelhos de um fornecedor, use **Protocolos → Registrar compra** e confirme separadamente o recebimento do estoque e o pagamento ao fornecedor. O lançamento avulso não altera quantidades.
 
 ## Cartão na maquininha da loja
 
@@ -78,4 +78,6 @@ O gestor pode abrir um recebimento e escolher **Registrar estorno**, informando 
 
 Esse comando registra uma devolução já realizada ou corrige uma baixa indevida. Ele não transfere dinheiro nem executa estorno na maquininha, no banco ou no Pix.
 
-Antes de cancelar um pedido com recebimentos, o gestor precisa estornar as baixas ativas. O cancelamento de uma venda confirmada devolve os itens ao estoque. Pedidos anteriores a este controle mantêm o fluxo e os registros originais.
+Antes de cancelar um pedido com recebimentos, o gestor precisa estornar as baixas ativas. O cancelamento de uma venda confirmada devolve somente os itens que ainda não voltaram ao estoque por um protocolo de devolução. O motivo fica registrado no protocolo de cancelamento. Pedidos anteriores a este controle preservam seus registros originais.
+
+Vendas confirmadas e estornos recebem protocolos automaticamente. A aba **Protocolos** reúne esses registros com compras, cancelamentos e devoluções; consulte [o fluxo completo](protocolos.md). No Financeiro, use os filtros por dia, semana, mês ou intervalo para conferir entradas, saídas e saldo do período. Os totais são calculados sobre todos os lançamentos correspondentes, inclusive os de outras páginas.

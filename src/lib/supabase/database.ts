@@ -1,4 +1,5 @@
 import type { AdminProduct, BrandRow, Member, Order, Entry, Movement, OrderItem, OrderEvent, StorefrontSettings, OrderInstallment, OrderPayment, OrderPaymentPlan, ReceiptMethod, PixSettings } from "@/features/admin/types";
+import type { OperationTicket, OperationTicketItem, OperationTicketEvent, OperationReport, OperationTicketDetail, FinanceReport, OperationAction } from "@/features/admin/operations/types";
 type Table<T> = { Row: T; Insert: Partial<T>; Update: Partial<T>; Relationships: [] };
 type ProductArgs = { p_product: Record<string, unknown> };
 type PrivateProductPricing = "card_fee_bps" | "card_fee_payer" | "installment_mode";
@@ -17,6 +18,9 @@ export type Database = {
       tenant_orders: Table<Order>;
       tenant_financial_entries: Table<Entry>;
       tenant_stock_movements: Table<Movement>;
+      tenant_operation_tickets: Table<OperationTicket>;
+      tenant_operation_ticket_items: Table<OperationTicketItem>;
+      tenant_operation_ticket_events: Table<OperationTicketEvent>;
       stores: Table<{ id: string; client_id: string; name: string; slug: string; domain: string | null; active: boolean; created_at: string; updated_at: string }>;
     };
     Views: {
@@ -40,6 +44,12 @@ export type Database = {
       tenant_void_order_payment: { Args: { p_store_id: string; p_payment_id: string; p_reason: string }; Returns: undefined };
       tenant_save_pix_settings: { Args: { p_store_id: string; p_config: Record<string, unknown> }; Returns: undefined };
       tenant_transition_order: { Args: { p_store_id: string; p_id: string; p_status: string }; Returns: undefined };
+      tenant_cancel_order: { Args: { p_store_id: string; p_id: string; p_reason: string }; Returns: undefined };
+      tenant_create_operation_ticket: { Args: { p_store_id: string; p_ticket: Record<string, unknown> }; Returns: string };
+      tenant_process_operation_ticket: { Args: { p_store_id: string; p_id: string; p_action: OperationAction; p_note?: string; p_date?: string }; Returns: undefined };
+      tenant_operation_ticket_detail: { Args: { p_store_id: string; p_id: string }; Returns: OperationTicketDetail };
+      tenant_operation_report: { Args: { p_store_id: string; p_from?: string | null; p_to?: string | null; p_kind?: string | null; p_status?: string | null; p_search?: string; p_offset?: number; p_limit?: number }; Returns: OperationReport };
+      tenant_finance_report: { Args: { p_store_id: string; p_from?: string | null; p_to?: string | null; p_kind?: string | null; p_search?: string; p_offset?: number; p_limit?: number }; Returns: FinanceReport };
       tenant_add_financial_entry: { Args: { p_store_id: string; p_kind: string; p_amount: number; p_description: string; p_date: string }; Returns: undefined };
       tenant_set_member: { Args: { p_store_id: string; p_user_id: string; p_role: string; p_active: boolean }; Returns: undefined };
     };

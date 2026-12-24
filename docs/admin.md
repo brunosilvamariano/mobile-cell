@@ -75,11 +75,13 @@ Enviar o carrinho pelo WhatsApp não confirma uma venda, não recebe pagamento e
 - Pedido pendente não movimenta o saldo.
 - Confirmar o pedido baixa o estoque em uma transação; falta de unidades impede a confirmação completa.
 - Registrar pagamento gera a entrada correspondente.
-- Cancelar repõe as unidades aplicáveis; o cancelamento de pedido pago registra o estorno.
+- Cancelar exige estornar antes os recebimentos ativos e repõe somente as unidades que ainda não voltaram por devolução.
 
 O banco valida permissões e protege as mudanças de estado contra repetição. Preços e custos dos itens são copiados para o pedido, preservando a venda registrada quando o catálogo muda. Valores são armazenados em centavos.
 
-Movimentos manuais de estoque exigem quantidade e motivo. Custos de aquisição não geram despesas automaticamente: registre o pagamento ao fornecedor no financeiro. O saldo representa lançamentos registrados, sem conciliação bancária automática.
+Movimentos manuais de estoque exigem quantidade e motivo. Para comprar aparelhos de um fornecedor, use **Protocolos → Registrar compra**: o gestor confirma separadamente o recebimento dos produtos e o pagamento da compra. A criação do protocolo, sozinha, não movimenta estoque nem dinheiro. O saldo representa lançamentos registrados, sem conciliação bancária automática.
+
+Os protocolos identificam compras de estoque, vendas, cancelamentos, estornos e devoluções. Cada registro reúne responsável, data, motivo, produtos, situação e histórico, com PDF para download. Consulte [o fluxo de protocolos e períodos](protocolos.md). Os valores dos protocolos são referências da operação; os recebimentos e pagamentos efetivos aparecem no Financeiro.
 
 ## Entrega
 

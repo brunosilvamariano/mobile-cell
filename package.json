@@ -18,6 +18,7 @@
     "test:inputs": "node tests/phone.input.mjs && node tests/money.input.mjs && node tests/product.money.mjs",
     "test:catalog-installments": "node tests/catalog.installment.mjs && node tests/catalog.installment.editor.mjs && node tests/product.card-fee.database.mjs",
     "test:product-versions": "node tests/product.versions.database.mjs",
+    "test:operations": "node tests/report.period.mjs && node tests/operation.input.mjs && node tests/operations.panel.mjs && node tests/finance.panel.mjs && node tests/ticket.pdf.mjs && node tests/operation.tickets.database.mjs",
     "test:db": "node tests/admin.database.mjs",
     "test:members": "node tests/admin.members.mjs",
     "test:images": "node tests/catalog.images.mjs",

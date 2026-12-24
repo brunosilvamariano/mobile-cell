@@ -30,7 +30,7 @@ export default function FinancialEntryEditor({
           titleId="finance-entry-title"
           title="Outras entradas e despesas"
           eyebrow="FINANCEIRO"
-          description="Registre compras de aparelhos, despesas da loja e outras entradas."
+          description="Registre despesas avulsas da loja e outras entradas."
           busy={busy}
           onClose={onClose}
         />
@@ -65,7 +65,7 @@ export default function FinancialEntryEditor({
           <label>
             Tipo
             <AdminSelect name="kind" disabled={busy}>
-              <option value="expense">Saída / compra ou despesa</option>
+              <option value="expense">Saída / despesa avulsa</option>
               <option value="income">Outra entrada</option>
             </AdminSelect>
           </label>
@@ -99,11 +99,11 @@ export default function FinancialEntryEditor({
               minLength={3}
               required
               maxLength={250}
-              placeholder="Ex.: compra de aparelhos ou conta da loja"
+              placeholder="Ex.: aluguel, transporte ou conta da loja"
               disabled={busy}
             />
           </label>
-          <p className="admin-panel-copy">As vendas entram automaticamente pelas baixas dos pedidos. Este lançamento não altera o estoque; registre a entrada dos aparelhos em Produtos, na opção Registrar movimentação.</p>
+          <p className="admin-panel-copy">As vendas entram automaticamente pelas baixas dos pedidos. Para compras de aparelhos com fornecedor, estoque e pagamento, use Protocolos → Registrar compra. Este lançamento avulso não altera o estoque.</p>
           {error && (
             <p role="alert" className="admin-error">
               {error}

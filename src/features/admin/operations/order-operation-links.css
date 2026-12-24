@@ -1,0 +1,7 @@
+.order-operation-links > header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:15px; }
+.order-operation-links > header > h3 { margin:0; color:#172235; font-size:16px; }
+.order-operation-links > p { font-size:11px; color:#526176; line-height:1.8; }
+.admin-modal-inner .order-operation-links .order-operation-link { width:100%; display:flex; justify-content:space-between; align-items:center; gap:15px; margin-top:8px; padding:12px 14px; border:1px solid #dce3ed; border-radius:8px; background:#f7f9fc; text-align:left; }
+.order-operation-link > span:first-child { display:grid; gap:5px; }
+.order-operation-link strong { color:#194bdb; font-size:12px; font-weight:650; }
+.order-operation-link small { color:#526176; font-size:10px; }

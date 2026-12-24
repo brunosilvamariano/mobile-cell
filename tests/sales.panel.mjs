@@ -28,6 +28,8 @@ function load(filename) {
 const { StoreProvider } = load(path.resolve("src/components/store/StoreProvider.tsx"));
 const { default: SalesPanel, summarizeSales, filterSales } = load(path.resolve("src/features/admin/SalesPanel.tsx"));
 const { default: FinancialEntryEditor } = load(path.resolve("src/features/admin/FinancialEntryEditor.tsx"));
+const { default: AdminPeriodFilter } = load(path.resolve("src/features/admin/AdminPeriodFilter.tsx"));
+const { resolveReportPeriod } = load(path.resolve("src/features/admin/report-period.ts"));
 const store = { id: "store-a", name: "Loja local", slug: "loja-local", domain: "local.example.test", logoPath: null, logoUrl: "/store-generic.svg", iconUrl: "/store-generic.svg", phone: "", instagram: "", directions: "", googleReviews: "", address: "", city: "", hours: "", email: "", isLegacy: false };
 const order = (id, overrides = {}) => ({ id, store_id: store.id, created_by: "seller-a", seller_name: "Vendedor A", customer: "Cliente " + id, contact: "47900001111", created_at: "2026-12-24T01:30:00Z", notes: "Nota interna que não deve ser exibida", status: "confirmed", total: 10000, payment_method: "store_credit", installment_count: 3, down_payment: 1000, ...overrides });
 const installment = (id, order_id, number, amount, due_date, overrides = {}) => ({ id, order_id, store_id: store.id, number, amount, due_date, created_at: "2026-12-23T12:00:00Z", ...overrides });
@@ -68,11 +70,33 @@ test("filters find client, product, payment method, settlement and attributed se
   assert.deepEqual(filterSales(rows, { ...defaults, status: "open" }).map(row => row.order.id), ["loan"]);
   assert.deepEqual(filterSales(rows, { ...defaults, status: "paid", seller: "seller-b" }).map(row => row.order.id), ["pix"]);
 });
+
+test("sales periods use Sao Paulo creation day and retain the current receipts of those sales", () => {
+  const all = summarizeSales({ ...data, orders: [order("december", { created_at: "2027-01-01T01:30:00Z" }), order("january", { created_at: "2027-01-01T03:00:00Z" })] }, store.id);
+  const defaults = { search: "", status: "all", method: "all", seller: "all" };
+  assert.deepEqual(filterSales(all, { ...defaults, period: resolveReportPeriod("custom", "2026-12-31", "2026-12-31") }).map(row => row.order.id), ["december"]);
+  assert.deepEqual(filterSales(all, { ...defaults, period: resolveReportPeriod("custom", "2027-01-01", "2027-01-31") }).map(row => row.order.id), ["january"]);
+  assert.deepEqual(filterSales(all, { ...defaults, period: resolveReportPeriod("custom", "2027-01-31", "2027-01-01") }), []);
+  const loan = filterSales(summarizeSales(data, store.id), { ...defaults, search: "João", period: resolveReportPeriod("custom", "2026-12-23", "2026-12-23") })[0];
+  assert.equal(loan.received, 4000); assert.equal(loan.balance, 6000);
+});
 test("real sales panel presents totals, entry and monthly progress without internal cost or receipt payload", () => {
   const html = render(React.createElement(SalesPanel, { ...data, manager: true, onOpen() { throw Error("SSR must not open orders"); } })), content = text(html);
-  for (const value of ["Total vendido", "R$ 170,00", "Recebido", "R$ 110,00", "Saldo a receber", "R$ 60,00", "João da Loja", "1/3 parcelas pagas", "Entrada R$ 10,00 · recebida", "28/02/2027", "23/12/2026", "Abrir venda"]) assert.ok(content.includes(value), value);
+  for (const value of ["Total vendido", "R$ 170,00", "Recebido destas vendas", "R$ 110,00", "Saldo destas vendas", "R$ 60,00", "João da Loja", "1/3 parcelas pagas", "Entrada R$ 10,00 · recebida", "28/02/2027", "23/12/2026", "Abrir venda", "Período das vendas", "inclusive baixas de outras datas"]) assert.ok(content.includes(value), value);
   assert.match(html, /aria-label="Vendedor responsável"/);
   assert.doesNotMatch(html, /NÃO MOSTRAR|ITEM FORA DA LOJA|987654321|876543210|765432109|unit_cost|entry-receipt|void-receipt|Nota interna/);
+});
+
+test("period control exposes custom dates and invalid ranges without treating them as all time", () => {
+  const props = { value: "custom", from: "2027-01-31", to: "2027-01-01", onChange() {}, onFromChange() {}, onToChange() {}, label: "Período dos registros" };
+  const invalid = render(React.createElement(AdminPeriodFilter, props));
+  assert.match(invalid, /type="date"/);
+  assert.match(invalid, /aria-invalid="true"/);
+  assert.match(invalid, /role="alert"/);
+  assert.match(text(invalid), /A data inicial deve ser anterior ou igual à data final/);
+  const valid = render(React.createElement(AdminPeriodFilter, { ...props, from: "2027-01-01", to: "2027-01-31" }));
+  assert.doesNotMatch(valid, /aria-invalid="true"|role="alert"/);
+  assert.match(text(valid), /01\/01\/2027 a 31\/01\/2027/);
 });
 test("seller view omits manager filter and empty state explains the confirmation workflow", () => {
   const staff = render(React.createElement(SalesPanel, { ...data, orders: [data.orders[0]], manager: false, onOpen() {} }));
@@ -88,8 +112,9 @@ test("manual entry wording preserves API kinds and clearly separates sales and i
   const content = text(html);
   assert.match(content, /Outras entradas e despesas/);
   assert.match(content, /As vendas entram automaticamente pelas baixas dos pedidos/);
-  assert.match(content, /Este lançamento não altera o estoque/);
+  assert.match(content, /Este lançamento(?: avulso)? não altera o estoque/);
+  assert.match(content, /Protocolos.*Registrar compra/);
   assert.match(html, /value="expense"/); assert.match(html, /value="income"/);
-  assert.match(content, /Saída \/ compra ou despesa/); assert.match(content, /Outra entrada/);
+  assert.match(content, /Saída \/ despesa avulsa/); assert.match(content, /Outra entrada/);
 });
 console.log(`Sales summary, active receipts, filtered orders and manual-entry SSR checks passed (${checks} scenarios; no network).`);
