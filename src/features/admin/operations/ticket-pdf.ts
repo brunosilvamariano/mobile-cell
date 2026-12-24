@@ -1,6 +1,7 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { operationKindLabels, operationStatusLabels, type OperationTicket, type OperationTicketDetail } from "./types";
 import { assertTicketScope, ticketDate, ticketEventLabel, ticketTime } from "./ticket-presentation";
+import { invoiceAmounts } from "../invoices/invoice-xml";
 
 export type TicketPdfStore = { id: string; name: string; phone?: string; email?: string; address?: string; city?: string };
 const maximumMoney = 9000000000000;
@@ -124,7 +125,29 @@ export async function buildTicketPdf(detail: OperationTicketDetail, store: Ticke
   if (ticket.title) pair("Assunto", ticket.title);
   pair("Motivo / observações", ticket.reason || "Sem observações adicionais.");
 
-  if (detail.items.length) {
+  if (detail.invoice) {
+    const document = detail.invoice.document;
+    section("Documento de compra");
+    pair("NF-e / série / emissão", document.number + " / " + document.series + " / " + ticketDate(document.issued_on));
+    pair("Chave informada no XML", document.key);
+    pair("Fornecedor / CPF ou CNPJ", document.supplier.name + " · " + document.supplier.document);
+    pair("Destinatário / CPF ou CNPJ", document.recipient.name + " · " + document.recipient.document);
+    for (const item of document.items) {
+      const binding = detail.invoice.mappings.find(row => row.line === item.line);
+      ensure(90); text(item.line + ". " + item.name,10,true);
+      pair("Código / quantidade / unidade na nota",item.code + " · " + item.quantity.replace(".",",") + " " + item.unit);
+      pair("Valor unitário original / total bruto", "R$ " + item.unit_price.replace(".",",") + " / " + money(item.product_total));
+      if(item.discount) pair("Desconto do item",money(item.discount));
+      if(item.freight) pair("Frete do item",money(item.freight));
+      if(item.insurance) pair("Seguro do item",money(item.insurance));
+      if(item.other) pair("Outras despesas do item",money(item.other));
+      if(binding) pair("Vínculo com o estoque",binding.product_name + " · " + binding.stock_quantity + " unidades");
+    }
+    section("Valores originais da nota");
+    for(const [label,amount] of invoiceAmounts(document)) pair(label,money(amount));
+    text("Valores transcritos do XML, sem recálculo de impostos. Campos informativos podem estar incluídos nos produtos. Documento de controle interno, sem consulta ou validação fiscal.",9,false,muted);
+  }
+  if (!detail.invoice && detail.items.length) {
     section("Produtos vinculados"); tableHead();
     for (const item of detail.items) {
       const rows = wrap(item.name, regular, 9, 246), height = Math.max(rows.length * 13.5, 20) + 12;

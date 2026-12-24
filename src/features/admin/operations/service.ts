@@ -24,6 +24,7 @@ export async function loadOperationTicket(storeId: string, id: string): Promise<
   const { data, error } = await clientFor(storeId).rpc("tenant_operation_ticket_detail", { p_store_id: storeId, p_id: id });
   if (error || !data || data.ticket?.store_id !== storeId || data.ticket.id !== id) throw new Error(error?.message || "O protocolo não está disponível para seu acesso nesta loja.");
   if (!Array.isArray(data.items) || !Array.isArray(data.events) || [...data.items, ...data.events].some(row => row.store_id !== storeId || row.ticket_id !== id)) throw new Error("Os dados deste protocolo estão incompletos. Tente atualizar.");
+  if (data.invoice && (data.invoice.store_id !== storeId || data.invoice.ticket_id !== id || data.ticket.kind !== "purchase" || data.invoice.document.total !== data.ticket.amount)) throw new Error("Não foi possível conferir o documento desta compra.");
   return data;
 }
 export async function processOperationTicket(storeId: string, id: string, action: OperationAction, note: string, date: string): Promise<void> {

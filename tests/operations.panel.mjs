@@ -32,7 +32,7 @@ const hooks = { ...React,
     });
   },
 };
-const inert = new Map(["AdminIcon", "AdminSelect", "AdminPeriodFilter", "OperationTicketEditor"].map(name => [name, function InertComponent() { return null; }]));
+const inert = new Map(["AdminIcon", "AdminSelect", "AdminPeriodFilter", "OperationTicketEditor", "InvoiceImporter"].map(name => [name, function InertComponent() { return null; }]));
 function load(filename) {
   if (modules.has(filename)) return modules.get(filename).exports;
   const module = { exports: {} }; modules.set(filename, module);

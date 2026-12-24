@@ -9,6 +9,7 @@ import { reportDay, resolveReportPeriod, type PeriodPreset } from "../report-per
 import { shortDate } from "../order-payments";
 import type { AdminProduct, Order, OrderItem } from "../types";
 import OperationTicketEditor from "./OperationTicketEditor";
+import InvoiceImporter from "../invoices/InvoiceImporter";
 import { loadOperationReport } from "./service";
 import { operationKindLabels, operationStatusLabels, type OperationKind, type OperationReport, type OperationStatus } from "./types";
 import "./operations.css";
@@ -26,7 +27,7 @@ export default function OperationsPanel({ manager, connected, products, orders, 
   const [kind, setKind] = useState<OperationKind | "all">("all"), [status, setStatus] = useState<OperationStatus | "all">("all"), [search, setSearch] = useState("");
   const [page, setPage] = useState(0), [retry, setRetry] = useState(0), [loading, setLoading] = useState(false), [error, setError] = useState("");
   const [data, setData] = useState<{ key: string; revision: unknown; report: OperationReport } | null>(null);
-  const [editor, setEditor] = useState<"purchase" | "return" | null>(null);
+  const [editor, setEditor] = useState<"purchase" | "return" | "invoice" | null>(null);
   const request = useRef(0), alive = useRef(true), scope = useRef(store.id);
   scope.current = store.id;
   const range = resolveReportPeriod(period, from, to);
@@ -69,6 +70,7 @@ export default function OperationsPanel({ manager, connected, products, orders, 
   return <section className="operation-panel" aria-label="Protocolos das operações">
     <div className="operation-topline"><div><h2>Protocolos da loja</h2><p>Compras, vendas e atendimentos organizados em um histórico.</p></div><div className="operation-primary-actions">
       {manager && <button type="button" disabled={!connected || !ownProducts.length} onClick={() => setEditor("purchase")}><AdminIcon name="products"/>Registrar compra</button>}
+      {manager && <button type="button" className="admin-quiet invoice-import-trigger" disabled={!connected} onClick={() => setEditor("invoice")}><AdminIcon name="download"/>Importar XML de compra</button>}
       {availableOrders.length > 0 && <button type="button" className="admin-quiet" disabled={!connected} onClick={() => setEditor("return")}><AdminIcon name="orders"/>Abrir devolução</button>}
     </div></div>
     {manager && connected && !ownProducts.length && <p className="operation-field-note">Cadastre os produtos no catálogo para registrar compras de estoque.</p>}
@@ -91,6 +93,7 @@ export default function OperationsPanel({ manager, connected, products, orders, 
       {report.count > pageSize && <div className="operation-pagination" role="group" aria-label="Paginação dos protocolos"><button type="button" className="admin-quiet" disabled={page === 0 || loading} onClick={() => setPage(value => Math.max(0, value - 1))}>Anterior</button><span>Página {page + 1} de {Math.ceil(report.count / pageSize)}</span><button type="button" className="admin-quiet" disabled={last >= report.count || loading} onClick={() => setPage(value => value + 1)}>Próxima</button></div>}
     </>}
     <p className="operation-field-note">Os valores dos protocolos são referências da operação. O Financeiro reúne os recebimentos e pagamentos registrados.{!manager && " Seu acesso mostra apenas os protocolos das suas vendas e atendimentos."}</p>
-    {editor && (editor !== "purchase" || manager) && connected && <OperationTicketEditor kind={editor} products={products} orders={orders} items={items} onClose={() => setEditor(null)} onCreated={created}/>}
+    {editor === "invoice" && manager && connected && <InvoiceImporter products={products} onClose={() => setEditor(null)} onCatalogSaved={onSaved} onCreated={created}/>}
+    {editor && editor !== "invoice" && (editor !== "purchase" || manager) && connected && <OperationTicketEditor kind={editor} products={products} orders={orders} items={items} onClose={() => setEditor(null)} onCreated={created}/>}
   </section>;
 }

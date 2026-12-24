@@ -23,12 +23,14 @@
     "test:members": "node tests/admin.members.mjs",
     "test:images": "node tests/catalog.images.mjs",
     "test:import-list": "node tests/import.list.mjs",
+    "test:invoices": "node tests/invoice.database.mjs",
     "test:stores": "node tests/store.resolution.mjs",
     "test:store-http": "node tests/store.http.mjs",
     "test:storefront": "node tests/storefront.isolation.mjs && node tests/storefront.identity.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.1",
+    "fast-xml-parser": "5.12.2",
     "next": "^16.4.6",
     "pdf-lib": "1.17.1",
     "qrcode": "1.5.4",

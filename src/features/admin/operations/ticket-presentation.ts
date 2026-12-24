@@ -48,4 +48,5 @@ export function assertTicketScope(detail: OperationTicketDetail, storeId: string
     || detail.events.some(event => event.store_id !== storeId || event.ticket_id !== id)) {
     throw new Error("Não foi possível conferir os dados deste protocolo. Atualize para tentar novamente.");
   }
+  if (detail.invoice && (detail.invoice.store_id !== storeId || detail.invoice.ticket_id !== id || detail.ticket.kind !== "purchase" || detail.invoice.access_key !== detail.invoice.document?.key || detail.invoice.document.total !== detail.ticket.amount || !Array.isArray(detail.invoice.document.items) || !Array.isArray(detail.invoice.mappings))) throw new Error("Não foi possível conferir o documento de compra desta loja.");
 }

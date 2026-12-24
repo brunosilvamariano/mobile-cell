@@ -287,6 +287,7 @@ export default function AdminApp() {
           onEdit={setEditor}
           onMove={setStockProduct}
           onHistory={setHistoryProduct}
+          onOpenTicket={setSelectedTicketId}
         />
       )}
       {tab === "orders" && <OrdersPanel orders={orders} installments={snapshot?.installments || []} payments={snapshot?.payments || []} manager={canManage} busy={busy} onSaved={refresh} onOpen={setSelectedOrder} onTransition={(id,status)=>void run("transition_order",{p_id:id,p_status:status})}/>}

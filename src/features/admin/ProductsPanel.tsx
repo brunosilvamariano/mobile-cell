@@ -12,8 +12,9 @@ import AdminDialog from "./AdminDialog";
 import AdminMoneyInput from "./AdminMoneyInput";
 import StockHistory from "./StockHistory";
 import ListImporter from "./ListImporter";
+import InvoiceImporter from "./invoices/InvoiceImporter";
 import {mutate} from "./service";
-type Props={products:AdminProduct[];movements:Movement[];search:string;onSearch:(value:string)=>void;connected:boolean;canManage:boolean;initialFocus?:string;onEdit:(product:AdminProduct)=>void;onMove:(product:AdminProduct|null)=>void;onHistory:(product:AdminProduct)=>void;onSaved:()=>Promise<void>};
+type Props={products:AdminProduct[];movements:Movement[];search:string;onSearch:(value:string)=>void;connected:boolean;canManage:boolean;initialFocus?:string;onEdit:(product:AdminProduct)=>void;onMove:(product:AdminProduct|null)=>void;onHistory:(product:AdminProduct)=>void;onSaved:()=>Promise<void>;onOpenTicket?:(id:string)=>void};
 function QuickEdit({product,onClose,onSaved,onFull}:{product:AdminProduct;onClose:()=>void;onSaved:()=>Promise<void>;onFull:()=>void}){
  const store=useStore();
  const [busy,setBusy]=useState(false),[error,setError]=useState("");
@@ -49,8 +50,8 @@ function QuickEdit({product,onClose,onSaved,onFull}:{product:AdminProduct;onClos
   </form>
  </div></AdminDialog>;
 }
-export default function ProductsPanel({products,movements,search,onSearch,connected,canManage,initialFocus="all",onEdit,onMove,onHistory,onSaved}:Props){
- const [importing,setImporting]=useState(false);
+export default function ProductsPanel({products,movements,search,onSearch,connected,canManage,initialFocus="all",onEdit,onMove,onHistory,onSaved,onOpenTicket}:Props){
+ const [importing,setImporting]=useState(false),[importingInvoice,setImportingInvoice]=useState(false);
  const [view,setView]=useState("catalog"),[category,setCategory]=useState("all"),[attention,setAttention]=useState(initialFocus),[quick,setQuick]=useState<AdminProduct|null>(null);
  const filtered=products.filter(p=>normalize(p.name+" "+p.category).includes(normalize(search))&&(category==="all"||p.category===category)&&(attention==="all"||(attention==="empty"&&p.stock===0)||(attention==="low"&&p.stock<=2)||(attention==="battery"&&p.category==="Seminovo"&&p.battery_health==null)));
  const groups=Object.values(filtered.reduce<Record<string,{name:string;category:string;variants:AdminProduct[]}>>((all,p)=>{const key=modelName(p)+"::"+p.category;all[key]??={name:modelName(p),category:p.category,variants:[]};all[key].variants.push(p);return all;},{}));
@@ -67,7 +68,7 @@ export default function ProductsPanel({products,movements,search,onSearch,connec
  const startingPrice=prices.length?Math.min(...prices):null;
  const closeMenu=(event:MouseEvent<HTMLButtonElement>)=>event.currentTarget.closest("details")?.removeAttribute("open");
  return <div className="studio-products">
-  <div className="studio-section-bar"><div className="studio-view-tabs" role="group" aria-label="Visualização de produtos"><button aria-pressed={view==="catalog"} onClick={()=>setView("catalog")}>Catálogo <span>{products.length}</span></button>{canManage&&<button aria-pressed={view==="history"} onClick={()=>setView("history")}>Movimentações</button>}</div><div>{canManage&&<button type="button" className="admin-quiet" disabled={!connected} onClick={()=>setImporting(true)}>Importar lista</button>}<span className="studio-caption">{connected?products.reduce((sum,product)=>sum+product.stock,0):"—"} unidades em estoque</span></div></div>
+  <div className="studio-section-bar"><div className="studio-view-tabs" role="group" aria-label="Visualização de produtos"><button aria-pressed={view==="catalog"} onClick={()=>setView("catalog")}>Catálogo <span>{products.length}</span></button>{canManage&&<button aria-pressed={view==="history"} onClick={()=>setView("history")}>Movimentações</button>}</div><div>{canManage&&<button type="button" className="admin-quiet invoice-import-trigger" disabled={!connected} onClick={()=>setImportingInvoice(true)}>Importar XML de compra</button>}{canManage&&<button type="button" className="admin-quiet" disabled={!connected} onClick={()=>setImporting(true)}>Importar lista</button>}<span className="studio-caption">{connected?products.reduce((sum,product)=>sum+product.stock,0):"—"} unidades em estoque</span></div></div>
   {view==="history"?<StockHistory movements={movements} products={products}/>:<>
    <div className="studio-catalog-toolbar"><label className="studio-search-field"><AdminIcon name="search"/><input aria-label="Pesquisar produtos" value={search} placeholder="Buscar modelo…" onChange={event=>onSearch(event.target.value)}/></label><div className="reference-category-tabs" role="group" aria-label="Condição dos produtos">{[["all","Todos"],["Lacrado","Lacrados"],["Seminovo","Seminovos"],["Apple Watch","Apple Watch"]].map(([value,label])=><button key={value} aria-pressed={category===value} onClick={()=>setCategory(value)}>{label}</button>)}</div><AdminSelect aria-label="Pendências do catálogo" value={attention} onChange={event=>setAttention(event.target.value)}><option value="all">Disponibilidade</option><option value="empty">Sem estoque</option><option value="low">Estoque baixo</option><option value="battery">Bateria a informar</option></AdminSelect></div>
    {selectedGroup&&base?<div className="studio-catalog-split"><section className="studio-models" aria-label="Modelos"><header><span>MODELOS</span><small>{groups.length}</small></header><div>{groups.map(group=>{const prices=group.variants.map(product=>product.price).filter((price):price is number=>price!==null);return <button key={group.name+group.category} className="admin-quiet" aria-pressed={group===selectedGroup} onClick={()=>setSelected(group.name+"::"+group.category)}><img src={group.variants[0].photos[0]} alt="" width={76} height={82}/><span><strong>{group.name}</strong><small>{prices.length?"A partir de "+money(Math.min(...prices)):"Preço sob consulta"}</small><span className="reference-model-condition">{group.category}</span></span></button>;})}</div></section>
@@ -78,6 +79,7 @@ export default function ProductsPanel({products,movements,search,onSearch,connec
     <div className="reference-product-footer">{canManage?<button className="admin-quiet" onClick={()=>onEdit(base)}>Gerenciar fotos e cores <AdminIcon name="external"/></button>:<span>Catálogo compartilhado com a equipe.</span>}<span>{base.warranty||"Garantia sob consulta"}</span></div>
    </section></div>:<div className="studio-empty"><h2>Nenhum produto encontrado</h2><p>Tente outro modelo ou ajuste os filtros.</p><button className="admin-quiet" onClick={()=>{onSearch("");setAttention("all");setCategory("all");}}>Limpar filtros</button></div>}
   </>}
+  {importingInvoice&&canManage&&connected&&<InvoiceImporter products={products} onClose={()=>setImportingInvoice(false)} onCatalogSaved={onSaved} onCreated={async id=>{await onSaved();setImportingInvoice(false);onOpenTicket?.(id);}}/>}
   {quick&&<QuickEdit product={quick} onSaved={onSaved} onClose={()=>setQuick(null)} onFull={()=>{onEdit(quick);setQuick(null);}}/>}
   {importing&&canManage&&connected&&<ListImporter products={products} onClose={()=>setImporting(false)} onSaved={onSaved} onEdit={onEdit}/>}
  </div>;

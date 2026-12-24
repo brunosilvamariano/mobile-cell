@@ -1,4 +1,5 @@
 import type { Entry } from "../types";
+import type { PurchaseInvoice } from "../invoices/invoice-xml";
 
 export type OperationKind = "purchase" | "sale" | "cancellation" | "refund" | "return";
 export type OperationStatus = "open" | "resolved" | "cancelled";
@@ -19,7 +20,7 @@ export type OperationTicketEvent = {
   id: string; store_id: string; ticket_id: string; actor_id: string | null;
   actor_name: string; action: string; note: string; created_at: string;
 };
-export type OperationTicketDetail = { ticket: OperationTicket; items: OperationTicketItem[]; events: OperationTicketEvent[] };
+export type OperationTicketDetail = { ticket: OperationTicket; items: OperationTicketItem[]; events: OperationTicketEvent[]; invoice?: PurchaseInvoice | null };
 export type OperationReport = { count: number; counts: Record<OperationKind | "open", number>; tickets: OperationTicket[] };
 export type FinanceEntryRow = Entry & { ticket_id?: string | null; ticket_number?: string | null; payment_id?: string | null };
 export type FinanceReport = { count: number; income: number; expense: number; entries: FinanceEntryRow[] };

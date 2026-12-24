@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useStore } from "@/components/store/StoreProvider";
 import { money } from "@/lib/format";
+import { getSupabase } from "@/lib/supabase/browser";
+import InvoiceSummary from "../invoices/InvoiceSummary";
 import AdminDialog from "../AdminDialog";
 import AdminDrawerHeader from "../AdminDrawerHeader";
 import AdminIcon from "../AdminIcon";
@@ -67,6 +69,19 @@ export default function OperationTicketDetails({ id, manager, onClose, onSaved, 
     } catch (e) { if (alive.current && scope.current === key) setError(e instanceof Error ? e.message : "Não foi possível gerar o PDF. Atualize o protocolo e tente novamente."); }
     finally { if (alive.current && scope.current === key) setPdfBusy(false); }
   }
+  async function downloadXml() {
+    if (!current?.invoice || working || loading) return;
+    setPdfBusy(true); setError("");
+    try {
+      const client = getSupabase(store.id); if (!client) throw new Error("Conecte o painel para baixar o documento.");
+      const result = await client.from("tenant_purchase_invoices").select("xml_original").eq("store_id",store.id).eq("ticket_id",id).single();
+      if (result.error || !result.data?.xml_original) throw new Error("Não foi possível baixar o XML original.");
+      if (!alive.current || scope.current !== key) return;
+      const url = URL.createObjectURL(new Blob([result.data.xml_original],{type:"application/xml;charset=utf-8"})), anchor = document.createElement("a");
+      anchor.href = url; anchor.download = "compra-" + current.invoice.access_key + ".xml"; document.body.append(anchor); anchor.click(); anchor.remove(); window.setTimeout(() => URL.revokeObjectURL(url),30000);
+    } catch (failure) { if(alive.current && scope.current === key) setError(failure instanceof Error ? failure.message : "Não foi possível baixar o documento."); }
+    finally { if(alive.current && scope.current === key) setPdfBusy(false); }
+  }
 
   return <AdminDialog onClose={() => { if (!working) onClose(); }} labelledBy="operation-ticket-title"><div className="admin-modal-inner operation-ticket-details">
     <AdminDrawerHeader titleId="operation-ticket-title" title={ticket ? "Protocolo " + ticket.number : "Protocolo da operação"} eyebrow="CONTROLE DA LOJA" description={ticket ? operationKindLabels[ticket.kind] : "Carregando as informações do atendimento."} busy={working} onClose={onClose}/>
@@ -81,7 +96,8 @@ export default function OperationTicketDetails({ id, manager, onClose, onSaved, 
         {ticket.legacy && <p className="ticket-detail-note">Este protocolo organiza um registro anterior. A data da ocorrência e o histórico original foram preservados.</p>}
         {ticket.order_id && onOpenOrder && <button type="button" className="admin-quiet ticket-origin-link" disabled={working} onClick={() => { onClose(); onOpenOrder(ticket.order_id!); }}>Abrir pedido de origem #{ticket.order_id.slice(0, 8)} <AdminIcon name="external"/></button>}
       </section>
-      {current.items.length > 0 && <section className="ticket-detail-section" aria-label="Itens do protocolo"><header><AdminIcon name="products"/><h3>Produtos vinculados</h3><small>{units} {units === 1 ? "unidade" : "unidades"}</small></header><div className="admin-table-wrap"><table className="ticket-detail-items"><thead><tr><th>Produto</th><th>Qtd.</th><th>Unitário</th><th>Subtotal</th></tr></thead><tbody>{current.items.map(item => <tr key={item.id}><td>{item.name}</td><td>{item.quantity}</td><td>{money(item.unit_amount)}</td><td>{money(item.unit_amount * item.quantity)}</td></tr>)}</tbody></table></div></section>}
+      {current.invoice && <><InvoiceSummary invoice={current.invoice.document} mappings={current.invoice.mappings}/><button type="button" className="admin-quiet invoice-original-action" disabled={working || loading} onClick={() => void downloadXml()}><AdminIcon name="download"/>Baixar XML original da compra</button></>}
+      {!current.invoice && current.items.length > 0 && <section className="ticket-detail-section" aria-label="Itens do protocolo"><header><AdminIcon name="products"/><h3>Produtos vinculados</h3><small>{units} {units === 1 ? "unidade" : "unidades"}</small></header><div className="admin-table-wrap"><table className="ticket-detail-items"><thead><tr><th>Produto</th><th>Qtd.</th><th>Unitário</th><th>Subtotal</th></tr></thead><tbody>{current.items.map(item => <tr key={item.id}><td>{item.name}</td><td>{item.quantity}</td><td>{money(item.unit_amount)}</td><td>{money(item.unit_amount * item.quantity)}</td></tr>)}</tbody></table></div></section>}
       <section className="ticket-detail-section" aria-label="Situação registrada"><header><AdminIcon name="history"/><h3>Situação registrada</h3></header><div className="ticket-reference-amount"><span>{ticket.kind === "purchase" ? "Valor da compra" : "Valor de referência"}</span><strong>{money(ticket.amount)}</strong></div>
         {ticket.kind === "purchase" && <dl className="ticket-process-summary"><div className={ticket.received_at ? "is-done" : ""}><dt>Entrada no estoque</dt><dd>{ticket.received_at ? "Registrada em " + ticketDate(ticket.received_at) : "Aguardando recebimento"}</dd></div><div className={ticket.paid_on ? "is-done" : ""}><dt>Pagamento da compra</dt><dd>{ticket.paid_on ? "Registrado em " + ticketDate(ticket.paid_on) : "Aguardando pagamento"}</dd></div></dl>}
         {ticket.kind === "return" && <p className="ticket-detail-note">{ticket.received_at ? "Retorno dos itens ao estoque registrado em " + ticketTime(ticket.received_at) + "." : "O retorno dos produtos ao estoque ainda não foi registrado."} O reembolso é acompanhado nos recebimentos e estornos do pedido.</p>}

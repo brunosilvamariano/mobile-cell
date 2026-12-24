@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {createRequire} from 'node:module';
+import ts from 'typescript';
+import {invoiceXml,invoiceKey} from './fixtures/invoice.sample.mjs';
+const require=createRequire(import.meta.url),cache=new Map();
+export function load(file){file=path.resolve(file);if(!path.extname(file))file+='.ts';if(cache.has(file))return cache.get(file).exports;if(file.endsWith('.json'))return JSON.parse(fs.readFileSync(file,'utf8'));const module={exports:{}};cache.set(file,module);const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;new Function('require','module','exports',code)(specifier=>specifier.startsWith('@/')?load(path.join('src',specifier.slice(2))):specifier.startsWith('.')?load(path.join(path.dirname(file),specifier)):require(specifier),module,module.exports);return module.exports;}
+const {parseInvoiceXml:parse,invoiceCents:cents,suggestedStockQuantity:suggest,invoiceAmounts}=load('src/features/admin/invoices/invoice-xml.ts');
+let checks=0;function check(fn){fn();checks++;}
+const xml=invoiceXml(),d=parse(xml);
+check(()=>{assert.equal(d.key,invoiceKey);assert.equal(d.supplier.name,'FORNECEDOR TESTE & CIA');assert.equal(d.items.length,2);assert.equal(d.total,164000);assert.equal(d.totals.vProd,150000);assert.equal(d.totals.vDesc,1000);assert.equal(d.items[0].unit_price,'333.3333333333');assert.equal(d.items[0].product_total,100000);assert.equal(suggest(d.items[0]),'3');});
+check(()=>{assert.equal(cents('1000.01','teste'),100001);assert.equal(cents('000.00','teste'),0);assert.throws(()=>cents('1.234','teste'));assert.throws(()=>cents('-1.00','teste'));assert.throws(()=>cents('1e3','teste'));assert.throws(()=>cents('1,00','teste'));});
+check(()=>{assert.equal(suggest({...d.items[0],unit:'CX'}),'');assert.equal(suggest({...d.items[0],quantity:'1.5000'}),'');assert.equal(suggest({...d.items[0],quantity:'0.0000'}),'');});
+check(()=>{assert.throws(()=>parse('<!DOCTYPE x [<!ENTITY e SYSTEM "file:///etc/passwd">]>'+xml),/declarações/);assert.throws(()=>parse(xml.replace('<xNome>FORNECEDOR','<!ENTITY e "x"><xNome>FORNECEDOR')),/declarações/);});
+check(()=>{assert.throws(()=>parse('<invalid>'));assert.throws(()=>parse(' '));assert.throws(()=>parse('x'.repeat(1000001)));});
+check(()=>{assert.throws(()=>parse(xml.replace('<mod>55</mod>','<mod>65</mod>')));assert.throws(()=>parse(xml.replace('<tpNF>1</tpNF>','<tpNF>0</tpNF>')));assert.throws(()=>parse(xml.replace('<finNFe>1</finNFe>','<finNFe>4</finNFe>')));});
+check(()=>{assert.throws(()=>parse(xml.replace('<nNF>123</nNF>','<nNF>124</nNF>')),/chave/);assert.throws(()=>parse(xml.replace('<CNPJ>12345678000199</CNPJ>','<CNPJ>22345678000199</CNPJ>')));});
+check(()=>{assert.throws(()=>parse(xml.replace('2026-12-24T10:30:00-03:00','2026-02-30T10:30:00-03:00')),/Data/);assert.throws(()=>parse(xml.replace('<vProd>1500.00</vProd>','<vProd>1499.99</vProd>')),/soma/);});
+check(()=>{assert.throws(()=>parse(xml.replace('nItem="2"','nItem="1"')),/numeração/);assert.throws(()=>parse(xml.replace('<qCom>3.0000</qCom>','<qCom>0.0000</qCom>')));assert.throws(()=>parse(xml.replace('<vDesc>10.00</vDesc>','<vDesc>-10.00</vDesc>')));});
+check(()=>{const namespaced=xml.replace('<NFe>','<n:NFe xmlns:n="http://www.portalfiscal.inf.br/nfe">').replace('</NFe>','</n:NFe>');assert.equal(parse(namespaced).total,164000);});
+check(()=>{assert.equal(parse('\uFEFF'+xml).total,164000);const reordered={...d,totals:Object.fromEntries(Object.entries(d.totals).reverse())};assert.deepEqual(invoiceAmounts(reordered),invoiceAmounts(d));});
+check(()=>{const single=xml.replace(/<det nItem="2">[\s\S]*?<\/det>/,'').replace('<vProd>1500.00</vProd>','<vProd>1000.00</vProd>');assert.equal(parse(single).items.length,1);});
+check(()=>{const newest=parse(xml.replace('</ICMSTot>','</ICMSTot><vNFTot>1650.00</vNFTot>'));assert.equal(newest.total,165000);assert.equal(newest.totals.vNF,164000);assert.ok(invoiceAmounts(newest).some(([label,amount])=>label.includes('vNFTot')&&amount===165000));});
+check(()=>{assert.throws(()=>parse(xml.replace('<ide>','<ide><mod>55</mod>')),/modelo/);assert.throws(()=>parse(xml.replace('<vProd>1500.00</vProd>','<vProd>1500.00</vProd><vProd>1500.00</vProd>')));});
+const {buildTicketPdf}=load('src/features/admin/operations/ticket-pdf.ts');
+const store='00000000-0000-4000-8000-000000000001',id='11111111-1111-4111-8111-111111111111';
+const detail={ticket:{id,store_id:store,number:'CMP-202612-000001',kind:'purchase',status:'open',amount:d.total,party_name:d.supplier.name,actor_name:'Gestor de teste',title:'NF-e 123',reason:'Compra conferida',contact:'',occurred_on:d.issued_on,created_at:d.issued_at},items:[],events:[],invoice:{store_id:store,ticket_id:id,access_key:d.key,document:d,mappings:[{line:1,product_id:'a',product_name:'Modelo A',stock_quantity:3}],created_at:d.issued_at,created_by:id}};
+const bytes=await buildTicketPdf(detail,{id:store,name:'Loja de teste'});assert.ok(bytes.length>2000);checks++;
+await assert.rejects(()=>buildTicketPdf({...detail,invoice:{...detail.invoice,store_id:'other'}},{id:store,name:'Loja de teste'}));checks++;
+console.log(`Invoice XML/PDF checks passed (${checks} scenarios; exact decimals, original totals, namespace/single item, internal-only parsing, malformed/DTD rejection and document scope; no network).`);

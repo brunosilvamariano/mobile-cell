@@ -1,0 +1,26 @@
+.admin-modal-inner.invoice-importer{width:min(1160px,100%);padding:0;background:#fff}
+.admin-modal-inner.invoice-importer>.admin-drawer-heading{margin:0;padding:28px 32px}
+.invoice-import-body{padding:28px 32px}
+.invoice-upload{padding:22px;border-radius:12px;background:#edf3ff;color:#194bdb}
+.invoice-upload p,.invoice-note{font-size:12px;line-height:1.8;color:#526176}
+.invoice-upload input{background:#fff}
+.invoice-summary{margin:26px 0;color:#172235;min-width:0}
+.invoice-summary>header>span{font-size:9px;letter-spacing:.15em;color:#194bdb}
+.invoice-summary h3{font-size:22px;margin:10px 0 22px}
+.invoice-parties{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:0 0 26px}
+.invoice-parties dt,.invoice-totals dt{font-size:11px;color:#526176}
+.invoice-parties dd{margin:7px 0;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.invoice-parties small{font-size:11px;color:#526176}
+.invoice-key{grid-column:1/-1}.invoice-key dd{font-size:12px;letter-spacing:.04em}
+.invoice-items{min-width:700px}.invoice-items td{vertical-align:top}
+.invoice-items small{display:block;margin-top:7px;color:#526176;font-size:10px;line-height:1.6}
+.invoice-totals{display:grid;gap:12px;max-width:540px;margin:24px 0 24px auto}
+.invoice-totals>div{display:flex;justify-content:space-between;gap:18px}.invoice-totals dd{margin:0;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.invoice-totals>.invoice-grand-total{padding:18px 0;border-top:1px solid #dbe3ee}.invoice-grand-total dd{color:#194bdb;font-size:23px;font-weight:700}.invoice-grand-total dt{font-weight:600;color:#172235}
+.invoice-bindings{margin:30px 0}.invoice-bindings>header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:20px}.invoice-bindings h3{font-size:20px;margin:0 0 8px}.invoice-bindings p{font-size:12px;color:#526176;line-height:1.8;margin:0}
+.invoice-binding{display:grid;gap:10px;background:#f6f8fc;border-radius:10px;padding:20px;margin:12px 0}.invoice-binding>small{color:#526176;font-size:11px}.invoice-binding .admin-select{width:100%}
+.invoice-confirm{margin-top:22px;line-height:1.7}
+.admin-modal-inner.invoice-importer>.invoice-import-footer{position:sticky;bottom:0;z-index:3;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:12px;padding:20px 32px;margin:0;border-top:1px solid #dbe3ee;background:#fff;box-shadow:0 -8px 18px #ffffffed}
+.studio-shell button.invoice-import-trigger{border:1px solid #194bdb;border-radius:8px;background:#fff;color:#194bdb;padding:10px 14px;font-weight:600}
+.invoice-original-action{display:inline-flex;gap:8px;align-items:center;margin:12px 0;color:#194bdb}
+@media(max-width:700px){.invoice-import-body{padding:22px 18px}.admin-modal-inner.invoice-importer>.admin-drawer-heading{padding:24px 18px}.admin-modal-inner.invoice-importer>.invoice-import-footer{padding:16px 18px}.invoice-parties{grid-template-columns:1fr}.invoice-bindings>header{align-items:flex-start;flex-direction:column}.invoice-binding{padding:16px}.invoice-upload{padding:18px}}

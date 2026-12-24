@@ -12,6 +12,8 @@ No menu **Protocolos**, cada operação recebe um identificador por loja, tipo e
 
 ## Compra de estoque
 
+Para registrar uma compra a partir da nota, use **Importar XML de compra**, disponível em Produtos e Protocolos. O fluxo conserva o XML e seus valores e exige conferir os vínculos com o estoque. Consulte [a importação interna de notas](compras-xml.md).
+
 1. Cadastre o produto no catálogo, se necessário.
 2. Abra **Protocolos → Registrar compra** e informe fornecedor, data, itens, quantidade e custo unitário.
 3. Após conferir os aparelhos recebidos, escolha **Registrar entrada no estoque** no protocolo. A confirmação adiciona as unidades e preserva o movimento de estoque.
