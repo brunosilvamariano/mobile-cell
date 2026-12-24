@@ -1,0 +1,12 @@
+.product-installment-editor { margin-top: 24px; padding-top: 20px; border-top: 1px solid #e9e1d9; }
+.product-installment-editor > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 18px; }
+.product-installment-editor h4 { margin: 0; color: #373035; font-size: 13px; font-weight: 600; }
+.product-installment-mode { display: flex; gap: 18px; }
+.admin-modal-inner .product-installment-mode button { min-height: 34px; padding: 5px 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; box-shadow: none; color: #857d83; font-size: 11px; font-weight: 500; }
+.admin-modal-inner .product-installment-mode button:hover { background: transparent; color: #584475; }
+.admin-modal-inner .product-installment-mode button[aria-pressed="true"] { border-bottom-color: #9d83b8; color: #584475; }
+.product-installment-editor input[readonly] { color: #67566f; cursor: default; }
+.product-installment-help { margin-top: 12px; }
+.product-installment-help p { display: flex; flex-wrap: wrap; gap: 5px 18px; margin: 0; color: #81777f; font-size: 11px; line-height: 1.8; }
+.product-installment-help strong { color: #584475; font-size: 12px; font-weight: 500; }
+.product-installment-help small { display: block; margin-top: 5px; font-size: 10px; line-height: 1.8; }

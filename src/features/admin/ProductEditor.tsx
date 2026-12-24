@@ -15,6 +15,9 @@ import ProductCardPreview from "./ProductCardPreview";
 import { buildProductPreview, initialPreviewFields, type ProductPreviewFields } from "./product-preview";
 import { PRODUCT_TEXT_LIMITS, productTextErrors, validateProductImage } from "@/lib/product-standards";
 import { formatMoneyInput, parseMoneyInputCents } from "@/lib/money-input";
+import { money } from "@/lib/format";
+import { calculateCatalogInstallment } from "./catalog-installment";
+import "./product-installment.css";
 type Props = {
   product: AdminProduct | null;
   catalog?: AdminProduct[];
@@ -28,6 +31,8 @@ export default function ProductEditor({ product, catalog = [], onClose, onSaved 
     [busy, setBusy] = useState(false);
   const [activeSection,setActiveSection]=useState("info");
   const [previewFields, setPreviewFields] = useState(() => initialPreviewFields(product));
+  const [installmentMode, setInstallmentMode] = useState<"automatic" | "manual">(product ? "manual" : "automatic");
+  const manualInstallmentInitialized = useRef(Boolean(product));
   const [cost, setCost] = useState(() => formatMoneyInput(String((product?.cost ?? 0) / 100)));
   const [pendingPhoto, setPendingPhoto] = useState<{ url: string; color?: string } | null>(null);
   const [previewColor, setPreviewColor] = useState("");
@@ -36,13 +41,29 @@ export default function ProductEditor({ product, catalog = [], onClose, onSaved 
   function updateField(name: keyof ProductPreviewFields, value: string) {
     setPreviewFields(previous => ({ ...previous, [name]: value }));
   }
+  let automaticInstallment: ReturnType<typeof calculateCatalogInstallment> | null = null;
+  let calculationError = "";
+  if (previewFields.price.trim()) {
+    try { automaticInstallment = calculateCatalogInstallment(previewFields.price, previewFields.months); }
+    catch (e) { calculationError = e instanceof Error ? e.message : "Confira o preço e o número de parcelas."; }
+  }
+  const automatic = installmentMode === "automatic";
+  const calculatedValue = automaticInstallment ? formatMoneyInput(String(automaticInstallment.amount / 100)) : "";
+  const effectiveInstallment = automatic ? calculatedValue : previewFields.installment;
+  function changeInstallmentMode(mode: "automatic" | "manual") {
+    if (mode === "manual" && !manualInstallmentInitialized.current) {
+      updateField("installment", calculatedValue);
+      manualInstallmentInitialized.current = true;
+    }
+    setInstallmentMode(mode); setError("");
+  }
   const id = useRef(product?.id || crypto.randomUUID());
   const [category, setCategory] = useState(product?.category || "Lacrado");
   const [colorNames, setColorNames] = useState(product ? productColors(product).join(", ") : "");
   const [colorPhotos, setColorPhotos] = useState<Record<string, string>>(Object.fromEntries(Object.entries(product?.color_photos || {}).map(([color,photo])=>[product ? currentColor(product,color) : color,photo])));
   const offeredColors = [...new Set(colorNames.split(",").map(color => color.trim()).filter(Boolean))];
   const preview = buildProductPreview({
-    id: id.current, storeId: store.id, category, fields: previewFields,
+    id: id.current, storeId: store.id, category, fields: { ...previewFields, installment: effectiveInstallment },
     photos: pendingPhoto && !pendingPhoto.color ? [...photos, pendingPhoto.url] : photos,
     colors: offeredColors,
     colorPhotos: pendingPhoto?.color ? { ...colorPhotos, [pendingPhoto.color]: pendingPhoto.url } : colorPhotos,
@@ -100,6 +121,11 @@ export default function ProductEditor({ product, catalog = [], onClose, onSaved 
             try {
               const invalidText = Object.values(productTextErrors({ name: String(data.get("name") ?? ""), warranty: String(data.get("warranty") ?? ""), description: String(data.get("description") ?? "") }))[0];
               if (invalidText) throw new Error(invalidText);
+              const rawPrice = String(data.get("price") ?? "").trim();
+              const rawInstallment = String(data.get("installment") ?? "").trim();
+              const installment = automatic
+                ? rawPrice ? calculateCatalogInstallment(rawPrice, String(data.get("months") ?? "")).amount : null
+                : rawInstallment ? cents("installment") : null;
               await mutate(store.id, "save_product", {
                 p_product: {
                   id: id.current,
@@ -109,11 +135,9 @@ export default function ProductEditor({ product, catalog = [], onClose, onSaved 
                   battery_health: category === "Seminovo" && data.get("battery_health") !== "" ? Number(data.get("battery_health")) : null,
                   colors: offeredColors,
                   color_photos: Object.fromEntries(Object.entries(colorPhotos).filter(([color]) => offeredColors.includes(color))),
-                  price: String(data.get("price") ?? "").trim() ? cents("price") : null,
+                  price: rawPrice ? cents("price") : null,
                   cost: cents("cost", true),
-                  installment: String(data.get("installment") ?? "").trim()
-                    ? cents("installment")
-                    : null,
+                  installment,
                   months: Number(data.get("months")),
                   warranty: data.get("warranty") || null,
                   active: data.get("active") === "on",
@@ -145,7 +169,12 @@ export default function ProductEditor({ product, catalog = [], onClose, onSaved 
         <fieldset className="admin-general-photos"><legend>Fotos gerais do modelo</legend><p className="admin-field-note">A foto principal aparece antes de escolher uma cor. Ao escolher a cor, o cliente vê a foto correspondente.</p><div className="admin-photo-grid">{photos.map((photo,index)=><div key={photo}><img src={photo} alt={"Foto "+(index+1)}/>{index===0?<span className="admin-photo-primary">Principal</span>:<button type="button" className="admin-quiet" disabled={busy} onClick={()=>{setPhotos(previous=>[previous[index],...previous.filter((_,i)=>i!==index)]);setPreviewColor("");}}>Usar como principal</button>}<button type="button" className="admin-quiet" disabled={busy} onClick={()=>setPhotos(previous=>previous.filter((_,i)=>i!==index))}>Remover</button></div>)}</div><AdminImageUpload label={busy?"Enviando imagem…":"Adicionar foto"} disabled={busy} onFile={file=>void upload(file)}/></fieldset>
       </section>
       <section className="premium-editor-section" id="product-section-pricing"><header><span>03</span><div><h3>Preço e publicação</h3><p>As condições que o cliente encontrará no catálogo.</p></div></header>
-        <div className="admin-form-grid"><label>Preço à vista (R$)<AdminMoneyInput name="price" value={previewFields.price} minCents={1} disabled={busy} onValueChange={value=>updateField("price",value)}/><small>Em branco: valor sob consulta.</small></label><label>Custo por unidade (R$)<AdminMoneyInput name="cost" value={cost} onValueChange={setCost} required disabled={busy}/><small>Visível somente para a gestão.</small></label><label>Valor da parcela (R$)<AdminMoneyInput name="installment" value={previewFields.installment} minCents={1} disabled={busy} onValueChange={value=>updateField("installment",value)}/></label><label>Número de parcelas<input name="months" type="number" min="1" max="48" value={previewFields.months} onChange={event=>updateField("months",event.target.value)} required/></label></div>
+        <div className="admin-form-grid"><label>Preço à vista (R$)<AdminMoneyInput name="price" value={previewFields.price} minCents={1} disabled={busy} onValueChange={value=>updateField("price",value)}/><small>Em branco: valor sob consulta.</small></label><label>Custo por unidade (R$)<AdminMoneyInput name="cost" value={cost} onValueChange={setCost} required disabled={busy}/><small>Visível somente para a gestão.</small></label></div>
+        <section className="product-installment-editor" aria-labelledby="product-installment-heading">
+          <header><h4 id="product-installment-heading">Condição parcelada</h4><div className="product-installment-mode" role="group" aria-label="Cálculo da parcela"><button type="button" aria-pressed={automatic} disabled={busy} onClick={()=>changeInstallmentMode("automatic")}>Automático</button><button type="button" aria-pressed={!automatic} disabled={busy} onClick={()=>changeInstallmentMode("manual")}>Manual</button></div></header>
+          <div className="admin-form-grid"><label>Número de parcelas<input name="months" type="number" min="1" max="48" step="1" value={previewFields.months} disabled={busy} onChange={event=>updateField("months",event.target.value)} required/></label><label>Valor da parcela (R$)<AdminMoneyInput key={installmentMode} name="installment" value={effectiveInstallment} minCents={1} readOnly={automatic} disabled={busy} aria-describedby="product-installment-help" onValueChange={value=>{if(!automatic)updateField("installment",value);}}/></label></div>
+          <div id="product-installment-help" className="product-installment-help" aria-live="polite">{automatic ? automaticInstallment ? <><p><strong>{automaticInstallment.count}× de {money(automaticInstallment.amount)}</strong><span>Total parcelado: {money(automaticInstallment.total)}</span></p><small>{automaticInstallment.rounding > 0 ? "Arredondamento para cima ao centavo: " + money(automaticInstallment.rounding) + " no total. " : "Calculado a partir do preço à vista. "}Selecione Manual para ajustar.</small></> : <p className={calculationError ? "admin-standard-error" : undefined}>{calculationError || "Informe o preço à vista e o número de parcelas para calcular."}</p> : <p>Valor definido manualmente. Para recalcular ao mudar o preço ou as parcelas, selecione Automático.</p>}</div>
+        </section>
         <label className="admin-check admin-publication-choice"><input name="active" type="checkbox" defaultChecked={product?.active??false}/><span><strong>Publicar no catálogo da loja</strong><small>O produto ficará disponível para os clientes.</small></span></label>
         <p className="admin-field-note">O estoque é movimentado pela ação Estoque do catálogo. Salvar o cadastro preserva a quantidade existente.</p>
       </section>

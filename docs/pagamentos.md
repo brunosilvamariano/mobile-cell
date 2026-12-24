@@ -12,6 +12,10 @@ A validação informa quando uma imagem é pequena ou inválida antes de enviar.
 
 A prévia usa o card da vitrine em miniatura. O título ocupa até duas linhas; o nome completo fica disponível nos detalhes. Confira o resultado antes de salvar.
 
+Em **Preço e publicação → Condição parcelada**, o modo **Automático** divide o preço à vista pelo número de parcelas (de 1 a 48). O campo, a prévia e o salvamento usam o mesmo valor. Quando necessário, a parcela é arredondada para cima ao centavo e o painel mostra o total e a diferença de arredondamento antes de salvar.
+
+Escolha **Manual** para personalizar a parcela. O valor manual é preservado ao alternar os modos durante a edição. Produtos novos começam no automático; ao reabrir um produto cadastrado, o painel mantém a condição salva no manual. Se quiser recalcular, selecione Automático novamente. O custo por unidade não participa desse cálculo.
+
 ## Criar e confirmar o pedido
 
 1. Abra **Pedidos → Criar pedido**. Informe o cliente, telefone com DDD, produtos e quantidades.

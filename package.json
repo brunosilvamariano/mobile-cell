@@ -16,6 +16,7 @@
     "test:sales": "node tests/sales.panel.mjs",
     "test:admin-select": "node tests/admin.select-position.mjs",
     "test:inputs": "node tests/phone.input.mjs && node tests/money.input.mjs && node tests/product.money.mjs",
+    "test:catalog-installments": "node tests/catalog.installment.mjs && node tests/catalog.installment.editor.mjs",
     "test:db": "node tests/admin.database.mjs",
     "test:members": "node tests/admin.members.mjs",
     "test:images": "node tests/catalog.images.mjs",
