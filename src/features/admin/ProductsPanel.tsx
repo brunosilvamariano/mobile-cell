@@ -1,19 +1,43 @@
 "use client";
 import { useStore } from "@/components/store/StoreProvider";
-import {useState,type MouseEvent} from "react";
+import {useRef,useState,type MouseEvent} from "react";
 import {money,normalize} from "@/lib/format";
+import {formatMoneyInput,parseMoneyInputCents} from "@/lib/money-input";
 import {modelName,variantLabel,productColors,photosForColor,colorHex,colorDescription} from "@/lib/product-models";
 import type {AdminProduct,Movement} from "./types";
 import AdminSelect from "./AdminSelect";
 import AdminIcon from "./AdminIcon";
 import AdminDialog from "./AdminDialog";
+import AdminMoneyInput from "./AdminMoneyInput";
 import StockHistory from "./StockHistory";
 import {mutate} from "./service";
 type Props={products:AdminProduct[];movements:Movement[];search:string;onSearch:(value:string)=>void;connected:boolean;canManage:boolean;initialFocus?:string;onEdit:(product:AdminProduct)=>void;onMove:(product:AdminProduct|null)=>void;onHistory:(product:AdminProduct)=>void;onSaved:()=>Promise<void>};
 function QuickEdit({product,onClose,onSaved,onFull}:{product:AdminProduct;onClose:()=>void;onSaved:()=>Promise<void>;onFull:()=>void}){
  const store=useStore();
  const [busy,setBusy]=useState(false),[error,setError]=useState("");
- return <AdminDialog onClose={onClose} labelledBy="quick-title"><div className="admin-modal-inner"><header><div><span className="premium-overline">EDIÇÃO RÁPIDA</span><h2 id="quick-title">{product.name}</h2></div><button type="button" className="admin-quiet" onClick={onClose}>Fechar</button></header><form onSubmit={async e=>{e.preventDefault();const data=new FormData(e.currentTarget);setBusy(true);setError("");try{await mutate(store.id, "save_product",{p_product:{...product,price:data.get("price")?Math.round(Number(data.get("price"))*100):null,battery_health:product.category==="Seminovo"?(data.get("battery_health")===""?null:Number(data.get("battery_health"))):null,active:data.get("active")==="on"}});await onSaved();onClose();}catch(err){setError(err instanceof Error?err.message:"Não foi possível salvar.");}finally{setBusy(false);}}}><label>Preço à vista (R$)<input name="price" type="number" min="0.01" step="0.01" defaultValue={product.price==null?"":product.price/100}/></label>{product.category==="Seminovo"&&<label>Saúde da bateria (%)<input name="battery_health" type="number" min="0" max="100" step="1" defaultValue={product.battery_health??""}/><small>Preencha somente o percentual verificado no aparelho.</small></label>}<label className="admin-check"><input type="checkbox" name="active" defaultChecked={product.active}/> Publicado no site</label>{error&&<p role="alert" className="admin-error">{error}</p>}<footer><button type="button" className="admin-quiet" disabled={busy} onClick={onFull}>Abrir cadastro completo</button><button disabled={busy}>{busy?"Salvando…":"Salvar alterações"}</button></footer></form></div></AdminDialog>;
+ const [price,setPrice]=useState(()=>product.price==null?"":formatMoneyInput(String(product.price/100)));
+ const submitting=useRef(false);
+ return <AdminDialog onClose={()=>{if(!busy)onClose();}} labelledBy="quick-title"><div className="admin-modal-inner">
+  <header><div><span className="premium-overline">EDIÇÃO RÁPIDA</span><h2 id="quick-title">{product.name}</h2></div><button type="button" className="admin-quiet" disabled={busy} onClick={onClose}>Fechar</button></header>
+  <form onSubmit={async event=>{
+   event.preventDefault();if(submitting.current)return;submitting.current=true;
+   const data=new FormData(event.currentTarget);setBusy(true);setError("");
+   try{
+    const rawPrice=String(data.get("price")??"").trim();
+    const amount=rawPrice?parseMoneyInputCents(rawPrice):null;
+    if(amount!==null&&amount<1)throw new Error("Informe um preço maior que zero ou deixe em branco para sob consulta.");
+    await mutate(store.id,"save_product",{p_product:{...product,price:amount,battery_health:product.category==="Seminovo"?(data.get("battery_health")===""?null:Number(data.get("battery_health"))):null,active:data.get("active")==="on"}});
+    await onSaved();onClose();
+   }catch(err){setError(err instanceof Error?err.message:"Não foi possível salvar.");}
+   finally{submitting.current=false;setBusy(false);}
+  }}>
+   <label>Preço à vista (R$)<AdminMoneyInput name="price" value={price} onValueChange={value=>{setPrice(value);setError("");}} minCents={1} disabled={busy}/><small>Em branco: valor sob consulta.</small></label>
+   {product.category==="Seminovo"&&<label>Saúde da bateria (%)<input name="battery_health" type="number" min="0" max="100" step="1" defaultValue={product.battery_health??""} disabled={busy}/><small>Preencha somente o percentual verificado no aparelho.</small></label>}
+   <label className="admin-check"><input type="checkbox" name="active" defaultChecked={product.active} disabled={busy}/> Publicado no site</label>
+   {error&&<p role="alert" className="admin-error">{error}</p>}
+   <footer><button type="button" className="admin-quiet" disabled={busy} onClick={onFull}>Abrir cadastro completo</button><button disabled={busy}>{busy?"Salvando…":"Salvar alterações"}</button></footer>
+  </form>
+ </div></AdminDialog>;
 }
 export default function ProductsPanel({products,movements,search,onSearch,connected,canManage,initialFocus="all",onEdit,onMove,onHistory,onSaved}:Props){
  const [view,setView]=useState("catalog"),[category,setCategory]=useState("all"),[attention,setAttention]=useState(initialFocus),[quick,setQuick]=useState<AdminProduct|null>(null);

@@ -1,6 +1,7 @@
 "use client";
 import { useStore } from "@/components/store/StoreProvider";
 import AdminSelect from "./AdminSelect";
+import AdminMoneyInput from "./AdminMoneyInput";
 import AdminDrawerHeader from "./AdminDrawerHeader";
 import AdminImageUpload from "./AdminImageUpload";
 import AdminIcon from "./AdminIcon";
@@ -13,6 +14,7 @@ import { colorPhotoMap, currentColor, productColors } from "@/lib/product-models
 import ProductCardPreview from "./ProductCardPreview";
 import { buildProductPreview, initialPreviewFields, type ProductPreviewFields } from "./product-preview";
 import { PRODUCT_TEXT_LIMITS, productTextErrors, validateProductImage } from "@/lib/product-standards";
+import { formatMoneyInput, parseMoneyInputCents } from "@/lib/money-input";
 type Props = {
   product: AdminProduct | null;
   catalog?: AdminProduct[];
@@ -26,6 +28,7 @@ export default function ProductEditor({ product, catalog = [], onClose, onSaved 
     [busy, setBusy] = useState(false);
   const [activeSection,setActiveSection]=useState("info");
   const [previewFields, setPreviewFields] = useState(() => initialPreviewFields(product));
+  const [cost, setCost] = useState(() => formatMoneyInput(String((product?.cost ?? 0) / 100)));
   const [pendingPhoto, setPendingPhoto] = useState<{ url: string; color?: string } | null>(null);
   const [previewColor, setPreviewColor] = useState("");
   const pendingPhotoUrl = useRef<string | null>(null);
@@ -89,8 +92,11 @@ export default function ProductEditor({ product, catalog = [], onClose, onSaved 
             setBusy(true);
             setError("");
             const data = new FormData(event.currentTarget);
-            const cents = (key: string) =>
-              Math.round(Number(data.get(key)) * 100);
+            const cents = (key: string, allowZero = false) => {
+              const amount = parseMoneyInputCents(String(data.get(key) ?? ""));
+              if (!allowZero && amount < 1) throw new Error("Informe um valor maior que zero ou deixe o preço em branco para consulta.");
+              return amount;
+            };
             try {
               const invalidText = Object.values(productTextErrors({ name: String(data.get("name") ?? ""), warranty: String(data.get("warranty") ?? ""), description: String(data.get("description") ?? "") }))[0];
               if (invalidText) throw new Error(invalidText);
@@ -103,9 +109,9 @@ export default function ProductEditor({ product, catalog = [], onClose, onSaved 
                   battery_health: category === "Seminovo" && data.get("battery_health") !== "" ? Number(data.get("battery_health")) : null,
                   colors: offeredColors,
                   color_photos: Object.fromEntries(Object.entries(colorPhotos).filter(([color]) => offeredColors.includes(color))),
-                  price: data.get("price") ? cents("price") : null,
-                  cost: cents("cost"),
-                  installment: data.get("installment")
+                  price: String(data.get("price") ?? "").trim() ? cents("price") : null,
+                  cost: cents("cost", true),
+                  installment: String(data.get("installment") ?? "").trim()
                     ? cents("installment")
                     : null,
                   months: Number(data.get("months")),
@@ -139,7 +145,7 @@ export default function ProductEditor({ product, catalog = [], onClose, onSaved 
         <fieldset className="admin-general-photos"><legend>Fotos gerais do modelo</legend><p className="admin-field-note">A foto principal aparece antes de escolher uma cor. Ao escolher a cor, o cliente vê a foto correspondente.</p><div className="admin-photo-grid">{photos.map((photo,index)=><div key={photo}><img src={photo} alt={"Foto "+(index+1)}/>{index===0?<span className="admin-photo-primary">Principal</span>:<button type="button" className="admin-quiet" disabled={busy} onClick={()=>{setPhotos(previous=>[previous[index],...previous.filter((_,i)=>i!==index)]);setPreviewColor("");}}>Usar como principal</button>}<button type="button" className="admin-quiet" disabled={busy} onClick={()=>setPhotos(previous=>previous.filter((_,i)=>i!==index))}>Remover</button></div>)}</div><AdminImageUpload label={busy?"Enviando imagem…":"Adicionar foto"} disabled={busy} onFile={file=>void upload(file)}/></fieldset>
       </section>
       <section className="premium-editor-section" id="product-section-pricing"><header><span>03</span><div><h3>Preço e publicação</h3><p>As condições que o cliente encontrará no catálogo.</p></div></header>
-        <div className="admin-form-grid"><label>Preço à vista (R$)<input name="price" type="number" min="0.01" step="0.01" inputMode="decimal" value={previewFields.price} onChange={event=>updateField("price",event.target.value)} placeholder="0,00"/><small>Em branco: valor sob consulta.</small></label><label>Custo por unidade (R$)<input name="cost" type="number" min="0" step="0.01" inputMode="decimal" defaultValue={(product?.cost||0)/100} required/><small>Visível somente para a gestão.</small></label><label>Valor da parcela (R$)<input name="installment" type="number" min="0.01" step="0.01" inputMode="decimal" value={previewFields.installment} onChange={event=>updateField("installment",event.target.value)} placeholder="0,00"/></label><label>Número de parcelas<input name="months" type="number" min="1" max="48" value={previewFields.months} onChange={event=>updateField("months",event.target.value)} required/></label></div>
+        <div className="admin-form-grid"><label>Preço à vista (R$)<AdminMoneyInput name="price" value={previewFields.price} minCents={1} disabled={busy} onValueChange={value=>updateField("price",value)}/><small>Em branco: valor sob consulta.</small></label><label>Custo por unidade (R$)<AdminMoneyInput name="cost" value={cost} onValueChange={setCost} required disabled={busy}/><small>Visível somente para a gestão.</small></label><label>Valor da parcela (R$)<AdminMoneyInput name="installment" value={previewFields.installment} minCents={1} disabled={busy} onValueChange={value=>updateField("installment",value)}/></label><label>Número de parcelas<input name="months" type="number" min="1" max="48" value={previewFields.months} onChange={event=>updateField("months",event.target.value)} required/></label></div>
         <label className="admin-check admin-publication-choice"><input name="active" type="checkbox" defaultChecked={product?.active??false}/><span><strong>Publicar no catálogo da loja</strong><small>O produto ficará disponível para os clientes.</small></span></label>
         <p className="admin-field-note">O estoque é movimentado pela ação Estoque do catálogo. Salvar o cadastro preserva a quantidade existente.</p>
       </section>

@@ -15,8 +15,10 @@ for (const [variable,path] of [['details','model-details.json'],['colorImages','
 }
 const modelsUrl = moduleUrl(compile(modelsSource));
 const models = await import(modelsUrl);
+const moneyUrl = moduleUrl(compile(fs.readFileSync('src/lib/money-input.ts','utf8')));
 const helperCode = compile(fs.readFileSync('src/features/admin/product-preview.ts','utf8'))
-  .replace(/from (["'])@\/lib\/product-models\1/,'from ' + JSON.stringify(modelsUrl));
+  .replace(/from (["'])@\/lib\/product-models\1/,'from ' + JSON.stringify(modelsUrl))
+  .replace(/from (["'])@\/lib\/money-input\1/,'from ' + JSON.stringify(moneyUrl));
 const {initialPreviewFields,buildProductPreview} = await import(moduleUrl(helperCode));
 const storeId = '00000000-0000-4000-8000-000000000001', foreignStore = '00000000-0000-4000-8000-000000000002';
 const saved = (overrides={}) => ({id:'sku128',store_id:storeId,name:'iPhone 13 · 128 GB',category:'Seminovo',photos:['/general.webp'],colors:['Azul','Rosa'],color_photos:{Azul:'/blue.webp'},description:'Aparelho revisado',price:190090,installment:18190,months:12,warranty:'3 meses de garantia',battery_health:89,cost:125000,stock:4,active:true,...overrides});
@@ -27,7 +29,7 @@ const test=(name,run)=>{try{run();checks++;}catch(error){error.message=name+': '
 test('new and edited form fields preserve real values without fabricated defaults',()=>{
   assert.deepEqual(initialPreviewFields(null),{name:'',price:'',installment:'',months:'12',warranty:'',battery_health:'',description:''});
   const fields=initialPreviewFields(saved());
-  assert.deepEqual(fields,{name:'iPhone 13 · 128 GB',price:'1900.9',installment:'181.9',months:'12',warranty:'3 meses de garantia',battery_health:'89',description:'Aparelho revisado'});
+  assert.deepEqual(fields,{name:'iPhone 13 · 128 GB',price:'1.900,90',installment:'181,90',months:'12',warranty:'3 meses de garantia',battery_health:'89',description:'Aparelho revisado'});
   assert.equal(initialPreviewFields(saved({category:'Lacrado',battery_health:100})).battery_health,'');
   assert.equal(initialPreviewFields(saved({price:null,installment:null,warranty:null,battery_health:0})).battery_health,'0');
   const blank=buildProductPreview(base());
@@ -59,11 +61,18 @@ test('neither the draft nor peer public DTOs expose internal inventory or tenant
   for (const dto of [product,...group.variants]) for (const privateField of ['cost','stock','store_id','active']) assert.equal(Object.hasOwn(dto,privateField),false,privateField+' must stay private');
 });
 test('blank, malformed, negative and zero prices stay under consultation without NaN or fake zero',()=>{
-  for (const value of ['', ' ', '-', '-1', '-0', '0', '0.00', '0,00', 'NaN', 'Infinity', 'abc', '0x10', '1e3', '1.000,00','99999999999999999999999999999999','0.001']) {
+  for (const value of ['', ' ', '-', '-1', '-0', '0', '0.00', '0,00', 'NaN', 'Infinity', 'abc', '0x10', '1e3', '1.000','99999999999999999999999999999999','0.001']) {
     const {product}=buildProductPreview(base({fields:{...initialPreviewFields(null),price:value,installment:value}}));
     assert.equal(product.price,null,JSON.stringify(value)); assert.equal(product.installment,null,JSON.stringify(value));
   }
   assert.equal(buildProductPreview(base({fields:{...initialPreviewFields(null),price:'0.01'}})).product.price,1);
+});
+
+test('Brazilian formatted prices match exact saved centavos in the live preview',()=>{
+  const draft=buildProductPreview(base({fields:{...initialPreviewFields(saved()),price:'R$ 2.499,29',installment:'208,33'}}));
+  assert.equal(draft.product.price,249929); assert.equal(draft.product.installment,20833);
+  const reopened=buildProductPreview(base({fields:initialPreviewFields(saved())}));
+  assert.equal(reopened.product.price,190090); assert.equal(reopened.product.installment,18190);
 });
 test('months and used-device battery obey bounds without treating an empty string as zero',()=>{
   const fields=initialPreviewFields(null);

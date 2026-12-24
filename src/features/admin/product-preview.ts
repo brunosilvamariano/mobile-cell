@@ -1,6 +1,7 @@
 import type { Product } from "@/data/catalog";
 import { groupProducts, type ProductGroup } from "@/lib/product-models";
 import type { AdminProduct } from "./types";
+import { formatMoneyInput, parseMoneyInputCents } from "@/lib/money-input";
 
 export type ProductPreviewFields = {
   name: string;
@@ -15,8 +16,8 @@ export type ProductPreviewFields = {
 export function initialPreviewFields(product: AdminProduct | null): ProductPreviewFields {
   return {
     name: product?.name ?? "",
-    price: product?.price == null ? "" : String(product.price / 100),
-    installment: product?.installment == null ? "" : String(product.installment / 100),
+    price: product?.price == null ? "" : formatMoneyInput(String(product.price / 100)),
+    installment: product?.installment == null ? "" : formatMoneyInput(String(product.installment / 100)),
     months: String(product?.months ?? 12),
     warranty: product?.warranty ?? "",
     battery_health: product?.category === "Seminovo" && product.battery_health != null ? String(product.battery_health) : "",
@@ -32,10 +33,10 @@ function numeric(value: string): number | null {
 }
 
 function cents(value: string): number | null {
-  const parsed = numeric(value);
-  if (parsed === null || parsed <= 0) return null;
-  const amount = Math.round(parsed * 100);
-  return Number.isSafeInteger(amount) && amount > 0 ? amount : null;
+  try {
+    const amount = parseMoneyInputCents(value);
+    return amount > 0 ? amount : null;
+  } catch { return null; }
 }
 
 function boundedInteger(value: string, min: number, max: number): number | null {
