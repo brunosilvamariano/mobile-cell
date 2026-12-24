@@ -14,7 +14,9 @@ A prévia usa o card da vitrine em miniatura. O título ocupa até duas linhas; 
 
 Em **Preço e publicação → Condição parcelada**, o modo **Automático** divide o preço à vista pelo número de parcelas (de 1 a 48). O campo, a prévia e o salvamento usam o mesmo valor. Quando necessário, a parcela é arredondada para cima ao centavo e o painel mostra o total e a diferença de arredondamento antes de salvar.
 
-Escolha **Manual** para personalizar a parcela. O valor manual é preservado ao alternar os modos durante a edição. Produtos novos começam no automático; ao reabrir um produto cadastrado, o painel mantém a condição salva no manual. Se quiser recalcular, selecione Automático novamente. O custo por unidade não participa desse cálculo.
+Informe a **taxa total da maquininha (%)** correspondente à quantidade de parcelas e escolha quem absorve a taxa. Em **Cliente**, o cálculo inclui o repasse para preservar o preço líquido: por exemplo, R$ 1.000 com taxa de 5% em 3 parcelas resulta em 3× R$ 350,88. Em **Loja**, o preço é dividido sem acrescentar a taxa, que é descontada do líquido estimado. O painel mostra o total ao cliente, a tarifa e o recebimento líquido estimados; as condições efetivas dependem da operadora.
+
+Escolha **Manual** para personalizar a parcela. A taxa passa a ser usada somente na estimativa do líquido, sem alterar o valor manual. O rascunho manual é preservado ao alternar modos durante a edição. Taxa, responsável e modo de cálculo ficam salvos por produto e também são respeitados na edição rápida. Produtos anteriores a essa configuração mantêm suas condições, com taxa zero e modo manual até o gestor alterar. O custo por unidade não participa desse cálculo.
 
 ## Criar e confirmar o pedido
 

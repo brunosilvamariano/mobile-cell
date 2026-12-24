@@ -48,17 +48,17 @@ function nodes(root, predicate) {
   if (!root || typeof root !== 'object') return [];
   return [...(predicate(root) ? [root] : []), ...React.Children.toArray(root.props?.children).flatMap(child => nodes(child, predicate))];
 }
-function editor(quick = false) {
-  return (quick ? QuickEdit : ProductEditor)({ product, catalog: [product], onClose() { closed++; }, async onSaved() { saved++; }, onFull() {} });
+function editor(quick = false, currentProduct = product) {
+  return (quick ? QuickEdit : ProductEditor)({ product:currentProduct, catalog: [currentProduct], onClose() { closed++; }, async onSaved() { saved++; }, onFull() {} });
 }
 const originalFormData = globalThis.FormData;
 globalThis.FormData = class {
   constructor(values) { this.values = values; }
   get(name) { return this.values[name] ?? null; }
 };
-async function submit(values, quick = false) {
+async function submit(values, quick = false, currentProduct = product) {
   calls = []; saved = 0; closed = 0;
-  const form = nodes(editor(quick), node => node.type === 'form')[0]; assert.ok(form);
+  const form = nodes(editor(quick,currentProduct), node => node.type === 'form')[0]; assert.ok(form);
   await form.props.onSubmit({ preventDefault() {}, currentTarget: values });
 }
 let scenarios = 0;
@@ -115,6 +115,24 @@ try {
     for (const price of ['0,00', '-1', '1.234', '1e3']) {
       await submit(fields({ price }), true); assert.equal(calls.length, 0); assert.equal(saved, 0); assert.equal(closed, 0);
     }
+  });
+  await test('quick price editing honors saved automatic fees while manual conditions remain untouched',async()=>{
+    const automatic={...product,price:100000,months:3,installment_mode:'automatic',card_fee_bps:500,card_fee_payer:'customer'};
+    await submit(fields({price:'1.000,00'}),true,automatic);
+    assert.equal(calls.length,1);
+    assert.equal(calls[0][2].p_product.installment,35088);
+    assert.equal(calls[0][2].p_product.card_fee_bps,500);
+    assert.equal(calls[0][2].p_product.card_fee_payer,'customer');
+    assert.equal(calls[0][2].p_product.installment_mode,'automatic');
+    assert.equal(calls[0][2].p_product.cost,product.cost);
+    await submit(fields({price:'1.000,00'}),true,{...automatic,card_fee_payer:'store'});
+    assert.equal(calls[0][2].p_product.installment,33334);
+    await submit(fields({price:'1.000,00'}),true,{...automatic,installment_mode:'manual'});
+    assert.equal(calls[0][2].p_product.installment,product.installment);
+    await submit(fields({price:''}),true,automatic);
+    assert.equal(calls[0][2].p_product.price,null);assert.equal(calls[0][2].p_product.installment,null);
+    await submit(fields({price:'90.000.000.000,00'}),true,automatic);
+    assert.equal(calls.length,0,'An overflowing fee repasse must not reach the RPC.');
   });
 } finally { globalThis.FormData = originalFormData; }
 console.log(`Product money checks passed (${scenarios} scenarios; real full/quick editor submissions, exact localized centavos, consultation and private preview data; no network).`);

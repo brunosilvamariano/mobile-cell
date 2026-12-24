@@ -71,6 +71,10 @@ function mount(current = null) {
   };
   owner.selectMode = label => { const button = owner.mode(label); assert.ok(button); button.props.onClick(); return owner.render(); };
   owner.preview = () => nodes(owner.tree, node => node.type === inert.get('ProductCardPreview'))[0].props.group.variants.find(row => row.id === nodes(owner.tree, node => node.type === inert.get('ProductCardPreview'))[0].props.productId);
+  owner.estimate = () => {
+    const summary = nodes(owner.tree, node => node.type === 'dl' && node.props.className === 'product-fee-estimate')[0];
+    return nodes(summary, node => node.type === 'dd').map(node => String(node.props.children).replace(/\s/g, ''));
+  };
   owner.submit = async values => {
     mutations = []; saved = 0; closed = 0;
     const form = nodes(owner.tree, node => node.type === 'form')[0];
@@ -99,7 +103,7 @@ try {
     owner.input('installment').props.onValueChange('999,00'); owner.render();
     assert.equal(owner.mode('Automático').props['aria-pressed'], true, 'automatic-field blur callbacks cannot change mode');
     assert.equal(owner.input('installment').props.value, '300,00');
-    for (const key of ['cost', 'stock', 'store_id']) assert.equal(Object.hasOwn(owner.preview(), key), false);
+    for (const key of ['cost', 'stock', 'store_id', 'card_fee_bps', 'card_fee_payer', 'installment_mode']) assert.equal(Object.hasOwn(owner.preview(), key), false);
   });
   await test('the first manual edit starts from the calculation and stays fixed as price/count change', () => {
     const owner = mount().change('price', '1.000,00').change('months', '3');
@@ -154,6 +158,86 @@ try {
     }
     await automatic.submit(formValues({ price: '0,02', months: '3' }));
     assert.equal(mutations.length, 0, 'cannot fabricate zero-cent installments');
+  });
+  await test('the fee and payer update automatic installments and preserve private preview data', () => {
+    const owner = mount().change('price', '1.000,00').change('months', '3').change('card_fee_rate', '5');
+    assert.equal(owner.input('card_fee_payer').props.value, 'customer');
+    assert.equal(owner.input('installment').props.value, '350,88');
+    assert.equal(owner.preview().installment, 35088);
+    assert.deepEqual(owner.estimate(), ['R$52,64', 'R$1.000,00']);
+    owner.input('card_fee_rate').props.onBlur(); owner.render();
+    assert.equal(owner.input('card_fee_rate').props.value, '5,00');
+    assert.equal(owner.input('installment').props.value, '350,88');
+    owner.change('card_fee_payer', 'store');
+    assert.equal(owner.input('installment').props.value, '333,34');
+    assert.equal(owner.preview().installment, 33334);
+    assert.deepEqual(owner.estimate(), ['R$50,01', 'R$950,01']);
+    owner.change('card_fee_payer', 'customer').change('card_fee_rate', '10');
+    assert.equal(owner.input('installment').props.value, '370,38');
+    const previewGroup = nodes(owner.tree, node => node.type === inert.get('ProductCardPreview'))[0].props.group;
+    for (const row of previewGroup.variants) {
+      for (const key of ['cost', 'stock', 'store_id', 'card_fee_bps', 'card_fee_payer', 'installment_mode']) assert.equal(Object.hasOwn(row, key), false);
+    }
+  });
+  await test('manual values and empty drafts survive fee, payer, price and count changes', () => {
+    const owner = mount().change('price', '1.000,00').change('months', '3').change('card_fee_rate', '5').selectMode('Manual');
+    assert.equal(owner.input('installment').props.value, '350,88', 'first manual draft starts with the fee-adjusted amount');
+    owner.change('installment', '400,25').change('card_fee_rate', '7,50').change('card_fee_payer', 'store').change('price', '1.200,00').change('months', '4');
+    assert.equal(owner.input('installment').props.value, '400,25');
+    assert.equal(owner.preview().installment, 40025);
+    assert.deepEqual(owner.estimate(), ['R$120,08', 'R$1.480,92'], 'manual estimates use the custom total without rewriting its amount');
+    owner.selectMode('Automático'); assert.equal(owner.input('installment').props.value, '300,00');
+    owner.change('card_fee_payer', 'customer').selectMode('Manual');
+    assert.equal(owner.input('installment').props.value, '400,25');
+    owner.change('installment', '').selectMode('Automático').change('card_fee_rate', '4,25').change('card_fee_payer', 'store').selectMode('Manual');
+    assert.equal(owner.input('installment').props.value, ''); assert.equal(owner.preview().installment, null);
+  });
+  await test('reopening persisted calculation preferences restores automatic mode, fee and preview', () => {
+    const owner = mount(product({ installment: 35088, card_fee_bps: 500, card_fee_payer: 'customer', installment_mode: 'automatic' }));
+    assert.equal(owner.mode('Automático').props['aria-pressed'], true);
+    assert.equal(owner.input('card_fee_rate').props.value, '5,00');
+    assert.equal(owner.input('card_fee_payer').props.value, 'customer');
+    assert.equal(owner.input('installment').props.readOnly, true);
+    assert.equal(owner.input('installment').props.value, '350,88'); assert.equal(owner.preview().installment, 35088);
+    owner.change('price', '1.200,00');
+    assert.equal(owner.input('installment').props.value, '421,06');
+    owner.selectMode('Manual');
+    assert.equal(owner.input('installment').props.value, '421,06', 'first manual edit of a reopened automatic product starts from the current calculation');
+    owner.change('price', '1.500,00');
+    assert.equal(owner.input('installment').props.value, '421,06', 'the newly initialized manual draft stays fixed');
+    const legacy = mount(product());
+    assert.equal(legacy.mode('Manual').props['aria-pressed'], true);
+    assert.equal(legacy.input('card_fee_rate').props.value, '0,00');
+    assert.equal(legacy.input('card_fee_payer').props.value, 'store');
+    assert.equal(legacy.input('installment').props.value, '399,99');
+  });
+  await test('saving uses the latest fee and payer and persists all preferences with exact centavos', async () => {
+    const owner = mount().change('price', '900').change('months', '3').change('card_fee_rate', '2');
+    await owner.submit(formValues({ card_fee_rate: '5,00', card_fee_payer: 'customer' }));
+    assert.equal(mutations.length, 1); assert.equal(saved, 1); assert.equal(closed, 1);
+    let payload = mutations[0][2].p_product;
+    assert.deepEqual([payload.price, payload.months, payload.installment], [100000, 3, 35088]);
+    assert.deepEqual([payload.card_fee_bps, payload.card_fee_payer, payload.installment_mode], [500, 'customer', 'automatic']);
+    await owner.submit(formValues({ card_fee_rate: '5,00', card_fee_payer: 'store' }));
+    payload = mutations[0][2].p_product;
+    assert.deepEqual([payload.installment, payload.card_fee_bps, payload.card_fee_payer, payload.installment_mode], [33334, 500, 'store', 'automatic']);
+    const manual = mount(product());
+    await manual.submit(formValues({ card_fee_rate: '5,00', card_fee_payer: 'customer', installment: '400,25' }));
+    payload = mutations[0][2].p_product;
+    assert.deepEqual([payload.installment, payload.card_fee_bps, payload.card_fee_payer, payload.installment_mode], [40025, 500, 'customer', 'manual']);
+    assert.equal(Object.hasOwn(payload, 'stock'), false);
+  });
+  await test('invalid rates never reach the save mutation in automatic or manual mode', async () => {
+    for (const owner of [mount().change('price', '1.000,00').change('months', '3'), mount(product())]) {
+      for (const rate of ['100', '100,00', '-5', '1.234', '5,000', '1e1', '%', 'R$ 5']) {
+        owner.change('card_fee_rate', rate);
+        assert.equal(owner.input('card_fee_rate').props['aria-invalid'], true, rate);
+        await owner.submit(formValues({ card_fee_rate: rate, card_fee_payer: 'customer' }));
+        assert.equal(mutations.length, 0, 'invalid rate ' + JSON.stringify(rate)); assert.equal(saved, 0); assert.equal(closed, 0);
+      }
+      await owner.submit(formValues({ card_fee_rate: '5', card_fee_payer: 'other-store' }));
+      assert.equal(mutations.length, 0, 'unrecognized payer is never persisted');
+    }
   });
 } finally { globalThis.FormData = OriginalFormData; }
 console.log(`Catalog installment editor checks passed (${scenarios} scenarios; real transitions, preserved manual drafts, public preview and exact save payloads; no network).`);

@@ -20,6 +20,9 @@ export type AdminProduct = {
   cost: number;
   stock: number;
   installment: number | null;
+  card_fee_bps?: number;
+  card_fee_payer?: "customer" | "store";
+  installment_mode?: "automatic" | "manual";
   months: number;
   warranty: string | null;
   active: boolean;

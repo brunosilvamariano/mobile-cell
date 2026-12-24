@@ -16,7 +16,7 @@ import { buildProductPreview, initialPreviewFields, type ProductPreviewFields } 
 import { PRODUCT_TEXT_LIMITS, productTextErrors, validateProductImage } from "@/lib/product-standards";
 import { formatMoneyInput, parseMoneyInputCents } from "@/lib/money-input";
 import { money } from "@/lib/format";
-import { calculateCatalogInstallment } from "./catalog-installment";
+import { calculateCatalogInstallment, estimateCatalogFee, formatCardFeeBps, formatCardFeeInput, parseCardFeeInput, type CardFeePayer } from "./catalog-installment";
 import "./product-installment.css";
 type Props = {
   product: AdminProduct | null;
@@ -31,8 +31,10 @@ export default function ProductEditor({ product, catalog = [], onClose, onSaved 
     [busy, setBusy] = useState(false);
   const [activeSection,setActiveSection]=useState("info");
   const [previewFields, setPreviewFields] = useState(() => initialPreviewFields(product));
-  const [installmentMode, setInstallmentMode] = useState<"automatic" | "manual">(product ? "manual" : "automatic");
-  const manualInstallmentInitialized = useRef(Boolean(product));
+  const [installmentMode, setInstallmentMode] = useState<"automatic" | "manual">(product?.installment_mode ?? (product ? "manual" : "automatic"));
+  const [cardFee, setCardFee] = useState(() => formatCardFeeBps(product?.card_fee_bps ?? 0));
+  const [feePayer, setFeePayer] = useState<CardFeePayer>(product?.card_fee_payer ?? (product ? "store" : "customer"));
+  const manualInstallmentInitialized = useRef(Boolean(product && product.installment_mode !== "automatic"));
   const [cost, setCost] = useState(() => formatMoneyInput(String((product?.cost ?? 0) / 100)));
   const [pendingPhoto, setPendingPhoto] = useState<{ url: string; color?: string } | null>(null);
   const [previewColor, setPreviewColor] = useState("");
@@ -43,13 +45,27 @@ export default function ProductEditor({ product, catalog = [], onClose, onSaved 
   }
   let automaticInstallment: ReturnType<typeof calculateCatalogInstallment> | null = null;
   let calculationError = "";
+  let feeBps = 0, feeError = "";
+  try { feeBps = parseCardFeeInput(cardFee); }
+  catch (e) { feeError = e instanceof Error ? e.message : "Confira a taxa da maquininha."; }
   if (previewFields.price.trim()) {
-    try { automaticInstallment = calculateCatalogInstallment(previewFields.price, previewFields.months); }
+    try { automaticInstallment = calculateCatalogInstallment(previewFields.price, previewFields.months, cardFee, feePayer); }
     catch (e) { calculationError = e instanceof Error ? e.message : "Confira o preço e o número de parcelas."; }
   }
   const automatic = installmentMode === "automatic";
   const calculatedValue = automaticInstallment ? formatMoneyInput(String(automaticInstallment.amount / 100)) : "";
   const effectiveInstallment = automatic ? calculatedValue : previewFields.installment;
+  let manualEstimate: { amount: number; count: number; total: number; fee: number; net: number } | null = null;
+  if (!automatic && effectiveInstallment.trim() && !feeError && /^\d+$/.test(previewFields.months.trim())) {
+    try {
+      const count = Number(previewFields.months);
+      if (Number.isInteger(count) && count >= 1 && count <= 48) {
+        const amount = parseMoneyInputCents(effectiveInstallment), total = amount * count;
+        if (amount > 0) manualEstimate = { amount, count, total, ...estimateCatalogFee(total, feeBps) };
+      }
+    } catch { /* Invalid draft values are validated before saving. */ }
+  }
+  const estimate = automatic ? automaticInstallment : manualEstimate;
   function changeInstallmentMode(mode: "automatic" | "manual") {
     if (mode === "manual" && !manualInstallmentInitialized.current) {
       updateField("installment", calculatedValue);
@@ -123,8 +139,12 @@ export default function ProductEditor({ product, catalog = [], onClose, onSaved 
               if (invalidText) throw new Error(invalidText);
               const rawPrice = String(data.get("price") ?? "").trim();
               const rawInstallment = String(data.get("installment") ?? "").trim();
+              const rawFee = String(data.get("card_fee_rate") ?? cardFee);
+              const savedFeeBps = parseCardFeeInput(rawFee);
+              const savedFeePayer = String(data.get("card_fee_payer") ?? feePayer);
+              if (savedFeePayer !== "customer" && savedFeePayer !== "store") throw new Error("Escolha quem absorve a taxa da maquininha.");
               const installment = automatic
-                ? rawPrice ? calculateCatalogInstallment(rawPrice, String(data.get("months") ?? "")).amount : null
+                ? rawPrice ? calculateCatalogInstallment(rawPrice, String(data.get("months") ?? ""), rawFee, savedFeePayer).amount : null
                 : rawInstallment ? cents("installment") : null;
               await mutate(store.id, "save_product", {
                 p_product: {
@@ -138,6 +158,9 @@ export default function ProductEditor({ product, catalog = [], onClose, onSaved 
                   price: rawPrice ? cents("price") : null,
                   cost: cents("cost", true),
                   installment,
+                  card_fee_bps: savedFeeBps,
+                  card_fee_payer: savedFeePayer,
+                  installment_mode: installmentMode,
                   months: Number(data.get("months")),
                   warranty: data.get("warranty") || null,
                   active: data.get("active") === "on",
@@ -172,8 +195,13 @@ export default function ProductEditor({ product, catalog = [], onClose, onSaved 
         <div className="admin-form-grid"><label>Preço à vista (R$)<AdminMoneyInput name="price" value={previewFields.price} minCents={1} disabled={busy} onValueChange={value=>updateField("price",value)}/><small>Em branco: valor sob consulta.</small></label><label>Custo por unidade (R$)<AdminMoneyInput name="cost" value={cost} onValueChange={setCost} required disabled={busy}/><small>Visível somente para a gestão.</small></label></div>
         <section className="product-installment-editor" aria-labelledby="product-installment-heading">
           <header><h4 id="product-installment-heading">Condição parcelada</h4><div className="product-installment-mode" role="group" aria-label="Cálculo da parcela"><button type="button" aria-pressed={automatic} disabled={busy} onClick={()=>changeInstallmentMode("automatic")}>Automático</button><button type="button" aria-pressed={!automatic} disabled={busy} onClick={()=>changeInstallmentMode("manual")}>Manual</button></div></header>
-          <div className="admin-form-grid"><label>Número de parcelas<input name="months" type="number" min="1" max="48" step="1" value={previewFields.months} disabled={busy} onChange={event=>updateField("months",event.target.value)} required/></label><label>Valor da parcela (R$)<AdminMoneyInput key={installmentMode} name="installment" value={effectiveInstallment} minCents={1} readOnly={automatic} disabled={busy} aria-describedby="product-installment-help" onValueChange={value=>{if(!automatic)updateField("installment",value);}}/></label></div>
-          <div id="product-installment-help" className="product-installment-help" aria-live="polite">{automatic ? automaticInstallment ? <><p><strong>{automaticInstallment.count}× de {money(automaticInstallment.amount)}</strong><span>Total parcelado: {money(automaticInstallment.total)}</span></p><small>{automaticInstallment.rounding > 0 ? "Arredondamento para cima ao centavo: " + money(automaticInstallment.rounding) + " no total. " : "Calculado a partir do preço à vista. "}Selecione Manual para ajustar.</small></> : <p className={calculationError ? "admin-standard-error" : undefined}>{calculationError || "Informe o preço à vista e o número de parcelas para calcular."}</p> : <p>Valor definido manualmente. Para recalcular ao mudar o preço ou as parcelas, selecione Automático.</p>}</div>
+          <div className="admin-form-grid"><label>Número de parcelas<input name="months" type="number" min="1" max="48" step="1" value={previewFields.months} disabled={busy} onChange={event=>updateField("months",event.target.value)} required/></label><label>Taxa total da maquininha (%)<span className="product-card-fee-input"><input name="card_fee_rate" type="text" inputMode="decimal" autoComplete="off" value={cardFee} placeholder="0,00" maxLength={12} disabled={busy} aria-invalid={Boolean(feeError) || undefined} aria-describedby={feeError ? "product-card-fee-note product-card-fee-error" : "product-card-fee-note"} onChange={event=>{setCardFee(event.target.value);setError("");}} onBlur={()=>{try{setCardFee(formatCardFeeInput(cardFee));}catch{/* Keep invalid input visible for correction. */}}}/><span aria-hidden="true">%</span></span><small id="product-card-fee-note">Use a taxa da operadora para esta quantidade de parcelas.</small>{feeError&&<small id="product-card-fee-error" className="admin-standard-error">{feeError}</small>}</label></div>
+          <div className="admin-form-grid product-card-fee-choices"><label>Quem absorve a taxa<AdminSelect name="card_fee_payer" value={feePayer} disabled={busy} onChange={event=>{setFeePayer(event.target.value as CardFeePayer);setError("");}}><option value="customer">Cliente — repassar a taxa</option><option value="store">Loja — absorver a taxa</option></AdminSelect></label><label>Valor da parcela (R$)<AdminMoneyInput key={installmentMode} name="installment" value={effectiveInstallment} minCents={1} readOnly={automatic} disabled={busy} aria-describedby="product-installment-help" onValueChange={value=>{if(!automatic)updateField("installment",value);}}/></label></div>
+          <div id="product-installment-help" className="product-installment-help" aria-live="polite">
+            {automatic ? automaticInstallment ? <><p><strong>{automaticInstallment.count}× de {money(automaticInstallment.amount)}</strong><span>Total ao cliente: {money(automaticInstallment.total)}</span></p><small>{feePayer === "customer" ? "A taxa é incluída nas parcelas para preservar o preço líquido da loja. " : "A loja absorve a taxa, descontada do recebimento estimado. "}{automaticInstallment.rounding > 0 && "Arredondamento: " + money(automaticInstallment.rounding) + " no total. "}Selecione Manual para ajustar.</small></> : <p className={calculationError ? "admin-standard-error" : undefined}>{calculationError || "Informe o preço à vista e o número de parcelas para calcular."}</p> : <>{manualEstimate&&<p><strong>{manualEstimate.count}× de {money(manualEstimate.amount)}</strong><span>Total ao cliente: {money(manualEstimate.total)}</span></p>}<p>No modo Manual, a taxa não altera a parcela. Ela serve para estimar o líquido da loja.</p></>}
+            {estimate && <dl className="product-fee-estimate"><div><dt>Taxa estimada</dt><dd>{money(estimate.fee)}</dd></div><div><dt>Líquido estimado da loja</dt><dd>{money(estimate.net)}</dd></div></dl>}
+            {estimate && <small>A taxa, a escolha e o modo de cálculo ficam salvos neste produto. Estimativa pela taxa informada; confira as condições da operadora.</small>}
+          </div>
         </section>
         <label className="admin-check admin-publication-choice"><input name="active" type="checkbox" defaultChecked={product?.active??false}/><span><strong>Publicar no catálogo da loja</strong><small>O produto ficará disponível para os clientes.</small></span></label>
         <p className="admin-field-note">O estoque é movimentado pela ação Estoque do catálogo. Salvar o cadastro preserva a quantidade existente.</p>

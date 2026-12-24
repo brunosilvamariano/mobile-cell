@@ -1,6 +1,7 @@
 import type { AdminProduct, BrandRow, Member, Order, Entry, Movement, OrderItem, OrderEvent, StorefrontSettings, OrderInstallment, OrderPayment, OrderPaymentPlan, ReceiptMethod, PixSettings } from "@/features/admin/types";
 type Table<T> = { Row: T; Insert: Partial<T>; Update: Partial<T>; Relationships: [] };
 type ProductArgs = { p_product: Record<string, unknown> };
+type PrivateProductPricing = "card_fee_bps" | "card_fee_payer" | "installment_mode";
 type MemberArgs = { p_email: string; p_display_name: string; p_role: string; p_active: boolean };
 export type Database = {
   public: {
@@ -19,10 +20,10 @@ export type Database = {
       stores: Table<{ id: string; client_id: string; name: string; slug: string; domain: string | null; active: boolean; created_at: string; updated_at: string }>;
     };
     Views: {
-      tenant_staff_products: { Row: AdminProduct; Relationships: [] };
+      tenant_staff_products: { Row: Omit<AdminProduct, PrivateProductPricing>; Relationships: [] };
       tenant_staff_order_items: { Row: OrderItem; Relationships: [] };
-      store_products: { Row: Omit<AdminProduct, "cost" | "stock" | "active" | "store_id">; Relationships: [] };
-      store_catalog: { Row: Omit<AdminProduct, "cost" | "stock" | "active">; Relationships: [] };
+      store_products: { Row: Omit<AdminProduct, "cost" | "stock" | "active" | "store_id" | PrivateProductPricing>; Relationships: [] };
+      store_catalog: { Row: Omit<AdminProduct, "cost" | "stock" | "active" | PrivateProductPricing>; Relationships: [] };
     };
     Functions: {
       store_role: { Args: { p_store_id: string }; Returns: string | null };

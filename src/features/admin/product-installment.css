@@ -10,3 +10,12 @@
 .product-installment-help p { display: flex; flex-wrap: wrap; gap: 5px 18px; margin: 0; color: #81777f; font-size: 11px; line-height: 1.8; }
 .product-installment-help strong { color: #584475; font-size: 12px; font-weight: 500; }
 .product-installment-help small { display: block; margin-top: 5px; font-size: 10px; line-height: 1.8; }
+.product-card-fee-input { display: block; position: relative; min-width: 0; }
+.admin-modal-inner .product-card-fee-input input { padding-inline-end: 34px; font-variant-numeric: tabular-nums; }
+.product-card-fee-input > span { position: absolute; inset-inline-end: 13px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #817a75; font-size: 12px; }
+.product-card-fee-input input[aria-invalid="true"] { border-color: #ad5f48; }
+.product-card-fee-choices { margin-top: 16px; }
+.product-fee-estimate { display: flex; flex-wrap: wrap; gap: 14px 30px; margin: 14px 0 0; }
+.product-fee-estimate > div { display: grid; gap: 4px; }
+.product-fee-estimate dt { color: #81777f; font-size: 10px; }
+.product-fee-estimate dd { margin: 0; color: #584475; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
