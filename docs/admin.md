@@ -52,6 +52,8 @@ A logo aceita PNG, JPG ou WebP de até 5 MB, é preparada para armazenamento e f
 
 ## Produtos e fotos
 
+Para cadastrar a partir de uma lista de texto, use **Produtos → Importar lista**. O reconhecimento é local, sem API paga, com revisão e prévia antes do cadastro. Os novos itens começam ocultos e com estoque zero. Consulte [a importação de listas](importar-lista.md).
+
 Cadastre os produtos na própria loja, com fotos, capacidade ou tamanho, preço, parcelas, garantia e publicação. Cada variante mantém seu identificador, enquanto a vitrine agrupa as opções do mesmo modelo em um card.
 
 No cadastro completo, digite somente o **nome do modelo** e selecione uma ou várias **capacidades** (por exemplo, 128, 256 e 512 GB). Em **Preço e publicação**, alterne as abas para preencher preço, custo, bateria dos seminovos, parcelamento, taxa e visibilidade de cada versão. As imagens, cores, descrição e garantia são comuns às versões selecionadas. Os valores financeiros e a bateria são independentes.
