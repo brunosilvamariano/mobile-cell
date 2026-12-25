@@ -40,6 +40,7 @@ export type Database = {
       tenant_save_product: { Args: ProductArgs & { p_store_id: string }; Returns: undefined };
       tenant_save_product_versions: { Args: { p_store_id: string; p_products: Record<string, unknown>[] }; Returns: undefined };
       tenant_adjust_stock: { Args: { p_store_id: string; p_product_id: string; p_quantity: number; p_reason: string }; Returns: undefined };
+      tenant_correct_purchase_products: { Args: { p_store_id: string; p_id: string; p_request_id: string; p_expected_revision: number; p_items: Record<string, unknown>[]; p_note: string }; Returns: number };
       tenant_create_order: { Args: { p_store_id: string; p_customer: string; p_contact: string; p_notes: string; p_items: { product_id: string; quantity: number }[] }; Returns: string };
       tenant_create_order_v2: { Args: { p_store_id: string; p_customer: string; p_contact: string; p_notes: string; p_items: { product_id: string; quantity: number }[]; p_payment: OrderPaymentPlan }; Returns: string };
       tenant_receive_installment: { Args: { p_store_id: string; p_installment_id: string; p_paid_on: string; p_method: ReceiptMethod; p_request_id: string }; Returns: string };

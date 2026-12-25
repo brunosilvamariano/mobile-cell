@@ -33,7 +33,7 @@ function validate(detail: OperationTicketDetail, store: TicketPdfStore) {
       || !validMoney(item.unit_amount) || !validMoney(item.unit_amount * item.quantity)) throw new Error("Confira os produtos e valores deste protocolo.");
   }
   for (const event of detail.events) {
-    if (!validString(event.actor_name, 200) || !validString(event.action, 80) || !validString(event.note, 4000, true)
+    if (!validString(event.actor_name, 200) || !validString(event.action, 80) || !validString(event.note, event.action === "correct_products" ? 120000 : 4000, true)
       || !Number.isFinite(new Date(event.created_at).getTime())) throw new Error("Atualize o histórico deste protocolo antes de gerar o PDF.");
   }
   if (ticket.paid_on && ticketDate(ticket.paid_on) === "Data indisponível" || ticket.received_at && !Number.isFinite(new Date(ticket.received_at).getTime())) throw new Error("Confira as datas registradas neste protocolo.");

@@ -18,7 +18,7 @@ export function availableTicketActions(ticket: OperationTicket, items: Operation
 }
 export function ticketEventLabel(action: string) {
   const labels: Record<string, string> = {
-    created: "Protocolo aberto", opened: "Protocolo aberto", create: "Protocolo aberto",
+    created: "Protocolo aberto", opened: "Protocolo aberto", create: "Protocolo aberto", correct_products: "Produtos corrigidos e estoque transferido",
     legacy: "Registro anterior identificado", imported: "Registro anterior identificado", backfill: "Registro anterior identificado",
     receive_stock: "Entrada de estoque registrada", stock_received: "Entrada de estoque registrada",
     pay_purchase: "Pagamento da compra registrado", purchase_paid: "Pagamento da compra registrado",

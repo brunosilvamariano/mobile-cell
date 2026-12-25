@@ -5,6 +5,9 @@ import { useStore } from "@/components/store/StoreProvider";
 import { money } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase/browser";
 import InvoiceSummary from "../invoices/InvoiceSummary";
+import PurchaseProductCorrection, { type PurchaseCorrectionInput } from "./PurchaseProductCorrection";
+import { mutate } from "../service";
+import type { AdminProduct } from "../types";
 import AdminDialog from "../AdminDialog";
 import AdminDrawerHeader from "../AdminDrawerHeader";
 import AdminIcon from "../AdminIcon";
@@ -15,13 +18,13 @@ import { operationKindLabels, operationStatusLabels, type OperationAction, type 
 import { assertTicketScope, availableTicketActions, ticketActionLabel, ticketDate, ticketEventLabel, ticketTime } from "./ticket-presentation";
 import "./ticket-details.css";
 
-type Props = { id: string; manager: boolean; onClose: () => void; onSaved: () => Promise<void>; onOpenOrder?: (id: string) => void };
+type Props = { id: string; manager: boolean; products: AdminProduct[]; onClose: () => void; onSaved: () => Promise<void>; onOpenOrder?: (id: string) => void };
 const actionNotices: Record<OperationAction, string> = {
   receive_stock: "Entrada dos itens registrada no estoque.", pay_purchase: "Pagamento da compra registrado no financeiro.",
   close: "Atendimento concluído e mantido no histórico.", cancel: "Protocolo cancelado e mantido no histórico.",
 };
 
-export default function OperationTicketDetails({ id, manager, onClose, onSaved, onOpenOrder }: Props) {
+export default function OperationTicketDetails({ id, manager, products, onClose, onSaved, onOpenOrder }: Props) {
   const store = useStore(), key = store.id + ":" + id;
   const scope = useRef(key), revision = useRef(0), alive = useRef(true), submitting = useRef<string | null>(null), actionAnchor = useRef<HTMLFormElement>(null);
   scope.current = key;
@@ -29,6 +32,7 @@ export default function OperationTicketDetails({ id, manager, onClose, onSaved, 
   const [loading, setLoading] = useState(true), [busy, setBusy] = useState(false), [pdfBusy, setPdfBusy] = useState(false);
   const [error, setError] = useState(""), [notice, setNotice] = useState("");
   const [action, setAction] = useState<OperationAction | null>(null), [note, setNote] = useState(""), [date, setDate] = useState(reportToday);
+  const [correcting,setCorrecting] = useState(false);
   const reload = useCallback(async () => {
     const request = ++revision.current, requestKey = store.id + ":" + id;
     setLoading(true); setDetail(null);
@@ -40,7 +44,7 @@ export default function OperationTicketDetails({ id, manager, onClose, onSaved, 
     } finally { if (alive.current && scope.current === requestKey && request === revision.current) setLoading(false); }
   }, [store.id, id]);
   useEffect(() => {
-    alive.current = true; setDetail(null); setLoading(true); setBusy(false); setPdfBusy(false); setAction(null); setNote(""); setNotice(""); setError("");
+    alive.current = true; setDetail(null); setLoading(true); setBusy(false); setPdfBusy(false); setAction(null); setCorrecting(false); setNote(""); setNotice(""); setError("");
     void reload().catch(e => { if (alive.current && scope.current === key) setError(e instanceof Error ? e.message : "Não foi possível carregar este protocolo."); });
     return () => { alive.current = false; revision.current++; };
   }, [reload, key]);
@@ -54,7 +58,18 @@ export default function OperationTicketDetails({ id, manager, onClose, onSaved, 
 
   function beginAction(next: OperationAction) {
     if (working || loading || !actions.includes(next)) return;
-    setAction(next); setNote(""); setDate(reportToday()); setError(""); setNotice("");
+    setAction(next); setCorrecting(false); setNote(""); setDate(reportToday()); setError(""); setNotice("");
+  }
+  async function correctProducts(input: PurchaseCorrectionInput) {
+    if (!manager || !current || ticket?.kind !== "purchase" || !ticket.received_at || !["open","resolved"].includes(ticket.status) || submitting.current === key || working || loading) return;
+    submitting.current=key;setBusy(true);setError("");setNotice("");let registered=false;
+    try {
+      await mutate(store.id,"correct_purchase_products",{...input,p_id:id});registered=true;
+      await Promise.all([reload(),onSaved()]);
+      if(alive.current && scope.current===key){setCorrecting(false);setNotice("Produtos corrigidos e estoque transferido. O pagamento da compra foi preservado.");}
+    } catch(e) {
+      if(alive.current && scope.current===key){setError(registered ? "A correção foi registrada. Atualize o protocolo para conferir os vínculos e os saldos." : e instanceof Error ? e.message : "Não foi possível confirmar a correção. Atualize o protocolo antes de tentar novamente.");await reload().catch(()=>{});setCorrecting(false);}
+    } finally {if(submitting.current===key)submitting.current=null;if(alive.current && scope.current===key)setBusy(false);}
   }
   async function download() {
     if (!current || working || loading) return;
@@ -104,6 +119,7 @@ export default function OperationTicketDetails({ id, manager, onClose, onSaved, 
         {!manager && ticket.status === "open" && <p className="ticket-detail-note">O responsável pela loja pode registrar o recebimento dos itens, o pagamento da compra ou a conclusão deste atendimento.</p>}
         {actions.length > 0 && <div className="ticket-process-actions" aria-label="Ações do protocolo">{actions.map(option => <button key={option} type="button" className={option === "cancel" ? "admin-quiet ticket-cancel-action" : "admin-quiet"} disabled={working || loading} onClick={() => beginAction(option)}>{ticketActionLabel(option, ticket)}</button>)}</div>}
       </section>
+      {manager && ticket.kind === "purchase" && ticket.received_at && ["open","resolved"].includes(ticket.status) && current.items.length>0 && <section className="ticket-detail-section purchase-correction-section"><header><AdminIcon name="products"/><h3>Correção dos produtos</h3></header>{correcting ? <PurchaseProductCorrection key={key+":"+(ticket.products_revision ?? 0)} detail={current} products={products} busy={working} onCancel={()=>{setCorrecting(false);setError("");}} onSubmit={correctProducts}/> : <><p className="ticket-detail-note">Vinculou o recebimento ao modelo errado? Transfira as unidades para o produto correto, mantendo os valores e o pagamento já registrado.</p><button type="button" className="admin-quiet" disabled={working || loading} onClick={()=>{setAction(null);setCorrecting(true);setError("");setNotice("");}}>Corrigir produtos da compra</button></>}</section>}
       {action && actions.includes(action) && <form ref={actionAnchor} className={"ticket-process-form" + (action === "cancel" ? " is-cancellation" : "")} onSubmit={async event => {
         event.preventDefault(); if (submitting.current === key || working || loading || !current || !actions.includes(action)) return;
         const form = new FormData(event.currentTarget), freshNote = String(form.get("note") ?? "").trim(), freshDate = String(form.get("date") ?? reportToday());

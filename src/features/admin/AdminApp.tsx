@@ -348,7 +348,7 @@ export default function AdminApp() {
           onReturn={() => { setReturnOrderId(selectedOrder.id); setSelectedOrder(null); }}
         />
       )}
-      {selectedTicketId && snapshot && <OperationTicketDetails key={store.id + selectedTicketId} id={selectedTicketId} manager={canManage} onClose={() => setSelectedTicketId(null)} onSaved={refresh} onOpenOrder={id => void openOrderById(id)}/>}
+      {selectedTicketId && snapshot && <OperationTicketDetails key={store.id + selectedTicketId} id={selectedTicketId} manager={canManage} products={snapshot.products} onClose={() => setSelectedTicketId(null)} onSaved={refresh} onOpenOrder={id => void openOrderById(id)}/>}
       {returnOrderId && snapshot && <OperationTicketEditor kind="return" initialOrderId={returnOrderId} products={rows} orders={orders} items={snapshot.items} onClose={() => setReturnOrderId(null)} onCreated={async id => { await refresh(); setReturnOrderId(null); setSelectedTicketId(id); }}/>}
       {editor !== undefined && canManage && (
         <ProductEditor

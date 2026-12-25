@@ -73,3 +73,24 @@
   .ticket-reference-amount > strong { font-size:23px; }
   .ticket-detail-footer { flex-wrap:wrap; }
 }
+.ticket-detail-section.purchase-correction-section{border-top:3px solid #194bdb}
+.purchase-correction-section>button{margin-top:12px;color:#194bdb}
+.purchase-correction{display:grid;gap:22px;padding-top:12px}
+.purchase-correction>*{min-width:0}.purchase-correction-row>*{min-width:0}
+.purchase-correction>header>span{font-size:10px;font-weight:700;letter-spacing:.12em;color:#194bdb}
+.purchase-correction>header h3{margin:8px 0;font-size:21px}
+.purchase-correction>header p,.purchase-correction-row p,.purchase-correction-preview p{font-size:12px;line-height:1.8;color:#526176;margin:6px 0}
+.purchase-correction-row{display:grid;gap:14px;padding:20px;background:#f4f7fc;border-radius:10px}
+.purchase-correction-row small{display:block;color:#526176;font-size:11px;margin-bottom:6px}
+.purchase-correction-row strong{font-size:14px;overflow-wrap:anywhere}
+.purchase-correction label{display:grid;min-width:0;gap:9px;font-size:13px;color:#26354b}
+.purchase-correction label.admin-check{display:flex;align-items:flex-start;gap:10px;line-height:1.7}
+.purchase-correction .admin-check input{flex:0 0 auto;width:17px;height:17px;margin:3px 0;accent-color:#194bdb}
+.purchase-correction textarea{width:100%;box-sizing:border-box;padding:13px;border:1px solid #dbe3ee;border-radius:8px;background:white;font:inherit;resize:vertical;line-height:1.7}
+.purchase-correction-preview{padding:20px 0;border-top:1px solid #dbe3ee;border-bottom:1px solid #dbe3ee}
+.purchase-correction-preview h4{margin:0 0 14px;font-size:16px}
+.purchase-correction-preview table{width:100%;border-collapse:collapse;font-size:12px}
+.purchase-correction-preview th,.purchase-correction-preview td{padding:12px 9px;text-align:left;border-bottom:1px solid #e3eaf4;line-height:1.6}
+.purchase-correction-preview th{color:#526176;font-weight:500}.purchase-correction-preview .is-out{color:#a72d3b;font-weight:600;white-space:nowrap}.purchase-correction-preview .is-in{color:#147151;font-weight:600;white-space:nowrap}
+.purchase-correction>footer{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;padding-top:8px}
+@media(max-width:700px){.purchase-correction-row{padding:15px}.purchase-correction>footer{display:grid}.purchase-correction-preview table{min-width:440px}}

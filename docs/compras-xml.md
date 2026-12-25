@@ -28,6 +28,14 @@ Registrar a nota não movimenta estoque nem caixa. Após conferir os aparelhos, 
 
 A chave é única por loja. Repetir a importação do mesmo documento retorna o protocolo existente, sem criar outro estoque ou pagamento. Uma chave já registrada com conteúdo divergente é recusada; os dados existentes não são substituídos. O cancelamento de um protocolo não libera a chave para outra importação nem cancela uma NF-e.
 
-## Validação
+## Correção após receber os aparelhos
+
+Em **Protocolos → compra → Corrigir produtos da compra**, o gestor escolhe os produtos corretos e confere a prévia dos saldos. O motivo e a confirmação são obrigatórios. A opção atende compras manuais e por XML, inclusive concluídas e pagas; não permite mudar quantidades nem valores. O painel mantém a comparação com a descrição do XML nos vínculos alterados.
+
+A confirmação transfere o saldo líquido entre os produtos e atualiza os itens e os vínculos do protocolo em uma única transação. Se faltar estoque na origem, nenhuma alteração é aplicada. O número da compra, seu recebimento, o status, os valores, o lançamento financeiro e o documento original são preservados. O histórico e o PDF mostram quem corrigiu, quando, por quê e os produtos anteriores e novos. A revisão do protocolo bloqueia confirmações desatualizadas; repetir uma requisição não duplica a transferência nem o pagamento.
+
+Se os saldos já foram corrigidos por movimentações manuais, reconcilie esses ajustes antes de confirmar outra transferência. A correção não presume que uma movimentação manual pertença a esta compra.
+
+## Testes da importação e da correção
 
 `npm run test:invoices` verifica leitura de XML, decimais, rejeição de DTD/documentos inválidos, PDF, isolamento por loja, acesso de vendedores, imutabilidade, transação atômica, duplicidade e valores de estoque/financeiro. Os testes usam dados sintéticos e PostgreSQL em memória, sem documentos reais ou comunicação com a SEFAZ.

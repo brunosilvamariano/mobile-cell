@@ -10,7 +10,7 @@ export type OperationTicket = {
   title: string; reason: string; amount: number; occurred_on: string;
   created_by: string | null; actor_name: string; created_at: string;
   received_at: string | null; received_by: string | null; paid_on: string | null;
-  financial_entry_id: string | null; legacy: boolean; request_id: string | null; resolution?: string;
+  financial_entry_id: string | null; legacy: boolean; request_id: string | null; resolution?: string; products_revision?: number;
 };
 export type OperationTicketItem = {
   id: string; store_id: string; ticket_id: string; product_id: string | null;

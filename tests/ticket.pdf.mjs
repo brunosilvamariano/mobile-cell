@@ -102,4 +102,9 @@ await test('dates use São Paulo and filenames cannot contain a path', () => {
   assert.equal(ticketPdfFilename(sample().ticket), 'protocolo-CMP-202612-000001.pdf');
   assert.doesNotMatch(ticketPdfFilename({ number: '../bad\\path?name' }), /\.\.|[\\/?]/);
 });
+await test('correction PDF shows new links and preserves long before/after history',async()=>{
+  const detail=sample();detail.ticket.status='resolved';detail.ticket.received_at='2026-12-24T12:00:00Z';detail.ticket.paid_on='2026-12-24';
+  detail.events.push({...detail.events[0],id:'correction',action:'correct_products',note:'Vínculo corrigido.\n'+Array.from({length:60},(_,i)=>`LINHA-${i} · iPhone 13 Pro Max 256 GB -> iPhone 13 256 GB; unidades transferidas.`).join('\n')+'\nPagamento original preservado.'});
+  const result=await pdfText(await buildTicketPdf(detail,store));assert.match(result.text,/Produtos corrigidos e estoque transferido/);assert.match(result.text,/LINHA-59/);assert.match(result.text,/Pagamento original preservado/);assert.ok(result.pages.length>2);
+});
 console.log(`Operation ticket PDF checks passed (${scenarios} scenarios; real multi-page PDFs, scoped data, reference amounts, dates and explicit action availability; no network).`);
