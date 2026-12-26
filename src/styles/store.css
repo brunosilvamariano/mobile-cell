@@ -2211,24 +2211,18 @@ footer .footer-banner {
 .developer-credit {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
+  color: #000;
   white-space: nowrap;
 }
 .developer-credit > span {
-  border-left: 1px solid #bfcada;
-  padding-left: 12px;
-}
-.developer-credit small,
-.developer-credit strong {
-  display: block;
-}
-.developer-credit small {
-  font-size: 0.65rem;
-  color: #526984;
+  font-size: 0.7rem;
   line-height: 1.5;
 }
-.developer-credit strong {
-  font-size: 0.95rem;
+.developer-credit > img {
+  display: block;
+  width: 150px;
+  height: auto;
 }
 @media (max-width: 640px) {
   .footer-bottom .wrap {

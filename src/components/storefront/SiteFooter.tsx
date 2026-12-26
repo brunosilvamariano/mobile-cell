@@ -100,27 +100,18 @@ export function SiteFooter({
           <span>© {store.name}. Todos os direitos reservados.</span>
           <a
             className="developer-credit"
-            href="https://brunomarianosilva.com.br/"
+            href="https://www.clarideias.com.br/"
             target="_blank"
             rel="noopener noreferrer"
           >
-            <svg
-              width="34"
-              height="38"
-              viewBox="0 0 38 40"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path
-                fillRule="evenodd"
-                d="M3 2h8v14a11 11 0 1 1-8 10.6V2Zm11 21a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"
-              />
-              <path d="m30 1 1.8 5.2L37 8l-5.2 1.8L30 15l-1.8-5.2L23 8l5.2-1.8L30 1Z" />
-            </svg>
-            <span>
-              <small>Desenvolvido com ❤️ por</small>
-              <strong>Bruno Mariano</strong>
-            </span>
+            <span>Uma ideia da</span>
+            <img
+              src="/clarideias-black.png"
+              alt="Clarideias Digitais"
+              width="150"
+              height="36"
+              loading="lazy"
+            />
           </a>
         </div>
       </div>
