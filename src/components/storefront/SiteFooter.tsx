@@ -106,10 +106,10 @@ export function SiteFooter({
           >
             <span>Uma ideia da</span>
             <img
-              src="/clarideias-black.png"
+              src="/clarideias-digitais.png"
               alt="Clarideias Digitais"
               width="150"
-              height="36"
+              height="35"
               loading="lazy"
             />
           </a>
